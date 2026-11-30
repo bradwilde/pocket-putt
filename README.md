@@ -1,20 +1,55 @@
 # Crazy Shot
 
-Crazy Shot is a single-screen mini-golf puzzle game for ModRetro Chromatic and Game Boy Color. The planned course has 18 numbered holes. This prototype has two. Hole 01 (par 2) bends around a millpond and can be aced with a single bank. Hole 02 (par 3) winds past a twin-arch stone aqueduct. Two timber banks can reach the cup in one, or two short putts can open a direct finish.
+A bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each hole fits on one screen. The short aim guide ends at the rail, so you have to read the bounce yourself. Miss by a few pixels? Play the next shot from where the ball stops.
 
-Each released putt counts as one stroke. A miss leaves the ball where it stops and turns the sight towards the cup for the next putt. The scoreboard adds the strokes from both holes. Par is a difficulty guide. The round scorecard lists each hole and the total. A top-five finish earns a place on Park Records. Confirm three initials to save the entry on the cartridge. The last initials are remembered and earlier entries keep their places on ties. Scores carried over from the original unnamed leaderboard are labelled OLD.
+[![A putt banks off two timber rails beside the aqueduct and drops into the cup on Hole 02](design/previews/Crazy-Shot-Bank.gif)](design/previews/Crazy-Shot-Gameplay.webm)
+
+**[Watch a full round with sound · 24 seconds](design/previews/Crazy-Shot-Gameplay.webm)**
+
+Recorded from the game ROM. A near miss and a tap-in at the millpond, a double bank at the aqueduct, then three initials on the Park Records board. Listen for the knock off the timber and the little jingle when the ball drops.
+
+## The course
+
+The prototype has two playable holes of a planned 18. Each hole has a landmark to help you read the shot.
+
+| Hole 01 · Par 2 | Hole 02 · Par 3 |
+| --- | --- |
+| <img src="design/previews/Hole-01-playable.png" alt="The first tee beside a windmill and pond" width="240"> | <img src="design/previews/Hole-02-playable.png" alt="The second tee below a stone aqueduct and two angled timber rails" width="240"> |
+| The direct route is blocked. One well-aimed bank can reach the cup. | Two angled rails set up a double bank. Short putts give you another way through. |
+
+Every putt counts as one stroke. Par gives you a target for each hole. **Park Records ranks the five lowest round totals** and saves them on the cartridge. A qualifying round earns three initials. Earlier rounds keep their place on a tie. Your last initials carry over to the next entry. Older scores saved before initials were introduced appear as `OLD`.
+
+## Controls
 
 | Action | Chromatic | Browser |
 | --- | --- | --- |
-| Start a round from the title screen | Start | Enter |
-| Aim in two-degree clicks, or hold to sweep | Left / Right | ← / → |
+| Start a round | Start | Enter |
+| Aim in two-degree steps, or hold to sweep | Left / Right | ← / → |
 | Short putt | Tap A | Tap Z |
-| Full putt | Hold A until the full-shot prompt, then release | Hold and release Z |
-| Return to the tee, keeping all strokes already taken | B | X |
-| Next hole, continue from the scorecard, or play again from Park Records | A | Z |
-| Change the selected initial | Up / Down | ↑ / ↓ |
-| Confirm a letter or go back one letter | A / B | Z / X |
+| Full putt | Hold A until “Release for full”, then release | Hold Z, then release |
+| Return to the tee, keeping the strokes already taken | B | X |
+| Advance after a hole, continue from the scorecard, or play again | A | Z |
+| Change a letter when entering initials | Up / Down | ↑ / ↓ |
+| Confirm a letter / go back one letter | A / B | Z / X |
 
-The [course design guide](design/course-design.md) records the art direction and how each hole gets its own landmark. Open `project.gbsproj` in GB Studio 4.3.2 to edit the game. The putting engine lives in `plugins/putting/engine`, with the course and sprites in `assets`.
+## Play or build
 
-Run `tests/playtest_title.py`, `tests/playtest.py` and `tests/playtest_audio.py` with the plugin's PyBoy Python environment against `build/CrazyShot.gbc`. They exercise the musical title loop, Start at five points in the intro, both shot strengths, continuation from a missed putt, bank geometry, scoring across holes, leaderboard persistence, replay and sound.
+With a copy of `CrazyShot.gbc`, open the file in a Game Boy Color emulator. On a Chromatic with a writable Codex demo cartridge, connect the handheld over USB in developer mode and choose **Homebrew** in MRUpdater to flash the ROM.
+
+To build from source, open [project.gbsproj](project.gbsproj) in **GB Studio 4.3.2**. Choose **Play** to run it, or **Export → Export ROM** to create a cartridge image in the local `build/` folder. The putting physics, sound effects and score handling live in the [putting engine](plugins/putting/engine). The [course design guide](design/course-design.md) explains how the landmarks, artwork and collision rails fit together.
+
+## Automated playtests
+
+Place the exported ROM at `build/CrazyShot.gbc`. From the repository root, run these with the Python environment that has the Chromatic plugin’s PyBoy emulator installed.
+
+```sh
+python tests/playtest_title.py
+python tests/playtest.py
+python tests/playtest_audio.py
+```
+
+The tests play the ROM. They start rounds at different points in the title music, line up bank shots on both holes, finish from a missed putt, check that scores survive a power cycle, and listen for the cup jingle and Park Records theme.
+
+## Licence
+
+Crazy Shot is released under the [MIT licence](LICENSE). The [third-party notices](licenses) cover the starter assets and runtime components.
