@@ -1,0 +1,111 @@
+{
+  "_resourceType": "scene",
+  "id": "72de8727-5025-58a7-8112-f4309e84f145",
+  "_index": 2,
+  "type": "TITLE",
+  "name": "Title Screen",
+  "symbol": "scene_title",
+  "x": -225,
+  "y": 0,
+  "width": 20,
+  "height": 18,
+  "backgroundId": "b536c11a-0fe0-5de9-a69c-ba59e2968b1e",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "33f21858-f327-525c-8978-8525224ef5c3",
+    "2feef0ae-3b63-5b81-b6b5-1e72234ce8ef",
+    "d2c325cb-5712-5cc5-ba80-36c535d2fcf0",
+    "efa0137f-a194-5149-baf7-757fdef53c4f",
+    "009fbce5-53f7-59d2-b16f-e4b739319f80",
+    "d5a1431a-1c92-5ba0-b8a8-b4e9e056e98f",
+    "99b8a3fa-742d-5518-a174-3e90404623f5"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 0,
+  "script": [
+    {
+      "id": "e9698b9c-1dd1-5ea3-b9dc-602ec6c0e4ea",
+      "command": "EVENT_SET_MUSIC_ROUTINE",
+      "args": {
+        "routine": 0
+      },
+      "children": {
+        "true": [
+          {
+            "id": "2250e433-b32c-5ee7-aec6-18b35ccc3a1f",
+            "command": "EVENT_GBVM_SCRIPT",
+            "args": {
+              "script": "VM_SET_CONST_UINT8 _title_music_cue, 0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "77dfa69b-9db2-5057-957f-82744fa43fbe",
+      "command": "EVENT_SET_MUSIC_ROUTINE",
+      "args": {
+        "routine": 1
+      },
+      "children": {
+        "true": [
+          {
+            "id": "fe5e3c3d-036b-510b-9c67-f82a82be72e4",
+            "command": "EVENT_GBVM_SCRIPT",
+            "args": {
+              "script": "VM_SET_CONST_UINT8 _title_music_cue, 1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "9211abd1-429a-51f0-8be4-5a233543c293",
+      "command": "EVENT_SET_MUSIC_ROUTINE",
+      "args": {
+        "routine": 2
+      },
+      "children": {
+        "true": [
+          {
+            "id": "48630278-1711-5540-b463-9465dcb02b62",
+            "command": "EVENT_GBVM_SCRIPT",
+            "args": {
+              "script": "VM_SET_CONST_UINT8 _title_music_cue, 2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "431eadc3-e2fe-5e6f-954d-87675409826b",
+      "command": "EVENT_SET_MUSIC_ROUTINE",
+      "args": {
+        "routine": 3
+      },
+      "children": {
+        "true": [
+          {
+            "id": "b0350f66-9a69-5760-b644-6ef73354c7e6",
+            "command": "EVENT_GBVM_SCRIPT",
+            "args": {
+              "script": "VM_SET_CONST_UINT8 _title_music_cue, 3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "d5acca17-4678-5fce-8daf-967631dc81a2",
+      "command": "EVENT_MUSIC_PLAY",
+      "args": {
+        "musicId": "77a4dcea-d97d-5bfb-9435-0fde14b2d90a"
+      }
+    }
+  ],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00168+"
+}

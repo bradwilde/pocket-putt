@@ -1,0 +1,8 @@
+/initial-project/
+/build/
+__pycache__/
+.DS_Store
+/save-states/
+/artifacts/
+/generated_images/
+/design/confluence/

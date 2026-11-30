@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "4073cf97-5476-5627-a8a2-276516d5006d",
+  "symbol": "trigger_start_round",
+  "prefabId": "",
+  "name": "Start round",
+  "x": 0,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "2510ce9c-c385-5f67-a6eb-ebbdd80d7ff4",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "12f07015-0a42-504a-8d39-3f689e13ad3a",
+        "x": {
+          "type": "number",
+          "value": 8
+        },
+        "y": {
+          "type": "number",
+          "value": 16
+        },
+        "direction": "down",
+        "fadeSpeed": "0"
+      }
+    }
+  ],
+  "leaveScript": []
+}

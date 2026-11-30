@@ -1,0 +1,31 @@
+{
+  "_resourceType": "scene",
+  "id": "12f07015-0a42-504a-8d39-3f689e13ad3a",
+  "_index": 0,
+  "type": "PUTTING",
+  "name": "Hole 01",
+  "symbol": "scene_start",
+  "x": 0,
+  "y": 0,
+  "width": 20,
+  "height": 18,
+  "backgroundId": "1e5f9d6a-bdbc-43e6-8c34-22f5bb5dea05",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "d55ab5b1-a115-50eb-9194-55ff6527ecc6",
+    "1cf2413c-e998-5b75-b2ce-9e418b297392",
+    "1f718857-a363-586c-baf7-79bcc9db0476",
+    "ac81333f-98cd-5170-9c8a-a9cfd429d74e",
+    "ff1033ce-7bbe-5bb6-9be4-f9fbf93ead55",
+    "c5332212-779e-55e7-9665-34d79e1b304b"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00168+"
+}

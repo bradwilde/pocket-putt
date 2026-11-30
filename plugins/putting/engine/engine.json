@@ -1,0 +1,22 @@
+{
+  "version": "4.3.0-e1",
+  "sceneTypes": [
+    {
+      "key": "PUTTING",
+      "label": "Putting Green",
+      "files": [
+        "src/states/putting.c",
+        "src/states/park_results.c"
+      ],
+      "collisionTiles": []
+    },
+    {
+      "key": "TITLE",
+      "label": "Park Entrance",
+      "files": [
+        "src/states/title.c"
+      ],
+      "collisionTiles": []
+    }
+  ]
+}

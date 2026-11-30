@@ -1,0 +1,31 @@
+{
+  "_resourceType": "scene",
+  "id": "eb931bd9-d4d0-4248-8bfd-204494086e82",
+  "_index": 1,
+  "type": "PUTTING",
+  "name": "Hole 02",
+  "symbol": "scene_switchback",
+  "x": 256,
+  "y": 0,
+  "width": 20,
+  "height": 18,
+  "backgroundId": "d4a40333-2c8a-43dc-82b7-8fdef4785e03",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "d86e25c7-8983-5acb-b1e4-233cd2fa72df",
+    "1cf2413c-e998-5b75-b2ce-9e418b297392",
+    "b56a7e67-0b43-5541-97d9-66e99819a8e4",
+    "519c45a6-241a-5898-8c49-7aca3f7cae85",
+    "972aac63-156c-5f27-b26b-57b9d923bf99",
+    "0352d21e-72ac-5c07-9fc6-476be7eb168b"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00168+"
+}

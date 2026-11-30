@@ -1,0 +1,189 @@
+#pragma bank 255
+
+#include <gb/cgb.h>
+#include <string.h>
+#include "system.h"
+#include "input.h"
+#include "music_manager.h"
+#include "park_results.h"
+#include "scores.inc"
+#include "park_art.inc"
+
+// The title scene references this same tracker asset.
+BANKREF_EXTERN(song_first_light_Data)
+extern const TRACK_T song_first_light_Data;
+
+enum { SUMMARY, ENTRY, RECORDS, PAGE_TILES = 20 * 18 };
+enum { WOOD = 4, GOLD = 5, ENAMEL = 6, PAPER = 7, BANK_ONE = 8 };
+enum { FONT = 64, ROW_TOP = 104, ROW_BOTTOM = 144, LARGE = 192, GLYPHS = 39 };
+static uint8_t page, cursor, repeat_delay;
+static uint16_t round_score;
+
+static void draw_page(uint8_t next) {
+    uint16_t offset = (uint16_t)next * PAGE_TILES;
+    page = next;
+    VBK_REG = 1;
+    set_bkg_tiles(0, 0, 20, 18, park_attributes + offset);
+    VBK_REG = 0;
+    set_bkg_tiles(0, 0, 20, 18, park_map + offset);
+}
+
+static uint8_t glyph_index(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'Z') return c - 'A' + 10;
+    if (c == '-') return 36;
+    if (c == '>') return 37;
+    return 38;
+}
+
+// Each letter has a single-tile face and a centred, two-tile-high plank face.
+// The latter carries the timber's top and bottom edges through the live text.
+static void load_letters(void) {
+    uint8_t tile[16];
+    for (uint8_t g = 0; g < GLYPHS; ++g) {
+        const uint8_t *bits = park_glyphs + (uint16_t)g * 8;
+        memset(tile, 0, sizeof(tile));
+        for (uint8_t y = 0; y < 8; ++y) tile[y * 2] = bits[y];
+        set_bkg_data(FONT + g, 1, tile);
+        memset(tile, 0, sizeof(tile));
+        tile[1] = 255;
+        for (uint8_t y = 3; y < 8; ++y) tile[y*2] = bits[y-3];
+        set_bkg_data(ROW_TOP + g, 1, tile);
+        memset(tile, 0, sizeof(tile));
+        for (uint8_t y = 0; y < 3; ++y) tile[y*2] = bits[y+5];
+        tile[12] = tile[13] = 255;
+        set_bkg_data(ROW_BOTTOM + g, 1, tile);
+    }
+}
+
+static void glyph_at(uint8_t x, uint8_t y, char c, uint8_t palette, uint8_t plank) {
+    uint8_t g = glyph_index(c);
+    uint8_t attr[2] = {BANK_ONE | palette, BANK_ONE | palette};
+    uint8_t tiles[2] = {plank ? ROW_TOP + g : FONT + g, ROW_BOTTOM + g};
+    uint8_t height = plank ? 2 : 1;
+    VBK_REG = 1;
+    set_bkg_tiles(x, y, 1, height, attr);
+    VBK_REG = 0;
+    set_bkg_tiles(x, y, 1, height, tiles);
+}
+
+static void number_at(uint8_t x, uint8_t y, uint16_t number, uint8_t palette, uint8_t plank) {
+    do {
+        glyph_at(x--, y, '0' + number % 10, palette, plank);
+        number /= 10;
+    } while (number);
+}
+
+static void draw_initials(void) {
+    for (uint8_t i = 0; i < INITIALS_COUNT; ++i) {
+        uint8_t tiles[64] = {0};
+        const uint8_t *bits = park_glyphs + (uint16_t)glyph_index(initials[i]) * 8;
+        for (uint8_t y = 0; y < 8; ++y) {
+            for (uint8_t x = 0; x < 8; ++x) {
+                if (!(bits[y] & (0x80 >> x))) continue;
+                uint8_t at = (y >> 2) * 32 + (x >> 2) * 16 + (y & 3) * 4;
+                uint8_t ink = 0xc0 >> ((x & 3) * 2);
+                tiles[at] |= ink;
+                tiles[at + 2] |= ink;
+            }
+        }
+        uint8_t base = LARGE + i * 4, col = 4 + i * 5;
+        uint8_t ids[4] = {base, base+1, base+2, base+3}, attr[4];
+        memset(attr, BANK_ONE | (cursor == i ? GOLD : ENAMEL), sizeof(attr));
+        VBK_REG = 1;
+        set_bkg_data(base, 4, tiles);
+        set_bkg_tiles(col, 8, 2, 2, attr);
+        VBK_REG = 0;
+        set_bkg_tiles(col, 8, 2, 2, ids);
+    }
+}
+
+static void show_records(void) {
+    display_off();
+    draw_page(RECORDS);
+    for (uint8_t i = 0; i < RANK_COUNT; ++i) {
+        uint8_t y = 7 + 2*i;
+        uint8_t palette = i == rank ? GOLD : WOOD;
+        if (i == rank) {
+            uint8_t attrs[40];
+            const uint8_t *original = park_attributes + RECORDS * PAGE_TILES + (uint16_t)y * 20;
+            for (uint8_t j = 0; j < sizeof(attrs); ++j) attrs[j] = GOLD | (original[j] & BANK_ONE);
+            VBK_REG = 1;
+            set_bkg_tiles(0, y, 20, 2, attrs);
+            VBK_REG = 0;
+            glyph_at(1, y, '>', GOLD, TRUE);
+        }
+        glyph_at(2, y, '1'+i, palette, TRUE);
+        if (records[i].total) {
+            for (uint8_t j = 0; j < INITIALS_COUNT; ++j)
+                glyph_at(6+j, y, records[i].name[j], palette, TRUE);
+            number_at(17, y, records[i].total, palette, TRUE);
+        } else {
+            glyph_at(6, y, '-', WOOD, TRUE);
+            glyph_at(17, y, '-', WOOD, TRUE);
+        }
+    }
+    DISPLAY_ON;
+    music_load(BANK(song_first_light_Data), &song_first_light_Data);
+}
+
+void park_results_open(uint16_t first, uint16_t second, uint16_t total) BANKED {
+    round_score = total;
+    load_records(total);
+    display_off();
+    VBK_REG = 0;
+    set_bkg_data(0, 128, park_tiles);
+    set_bkg_data(128, 128, park_tiles + 128u * 16);
+    VBK_REG = 1;
+    set_bkg_data(0, sizeof(park_tiles) / 16 - 256, park_tiles + 256u * 16);
+    load_letters();
+    set_bkg_palette(0, 8, park_palette);
+    draw_page(SUMMARY);
+    number_at(17, 9, first, PAPER, FALSE);
+    number_at(17, 11, second, PAPER, FALSE);
+    number_at(17, 14, total, PAPER, FALSE);
+    DISPLAY_ON;
+}
+
+uint8_t park_results_update(void) BANKED {
+    if (page == RECORDS) {
+        if (!INPUT_A_PRESSED) return FALSE;
+        music_stop();
+        return TRUE;
+    }
+    if (page == SUMMARY) {
+        if (!INPUT_A_PRESSED) return FALSE;
+        if (rank == RANK_COUNT) show_records();
+        else {
+            cursor = repeat_delay = 0;
+            display_off();
+            draw_page(ENTRY);
+            draw_initials();
+            DISPLAY_ON;
+        }
+        return FALSE;
+    }
+    if (INPUT_A_PRESSED) {
+        if (cursor == INITIALS_COUNT-1) {
+            save_record(round_score);
+            show_records();
+        } else {
+            ++cursor;
+            draw_initials();
+        }
+    } else if (INPUT_B_PRESSED && cursor) {
+        --cursor;
+        draw_initials();
+    } else {
+        uint8_t direction = joy & (J_UP | J_DOWN);
+        if (direction != J_UP && direction != J_DOWN) repeat_delay = 0;
+        else if ((joy_pressed & direction) || !repeat_delay) {
+            char c = initials[cursor];
+            if (direction == J_UP) initials[cursor] = c == 'Z' ? 'A' : c+1;
+            else initials[cursor] = c == 'A' ? 'Z' : c-1;
+            repeat_delay = (joy_pressed & direction) ? 18 : 5;
+            draw_initials();
+        } else --repeat_delay;
+    }
+    return FALSE;
+}
