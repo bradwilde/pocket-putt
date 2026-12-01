@@ -2,13 +2,12 @@
 
 <img src="design/previews/Crazy-Shot-Start-Screen.png" alt="Crazy Shot title screen with a golf ball on the green and the Press Start prompt" width="480">
 
-A bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each hole fits on one screen. The short aim guide ends at the rail, so you have to read the bounce yourself. Miss by a few pixels? Play the next shot from where the ball stops.
+A trick bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each hole fits on one screen. The short aim guide ends at the rail, so you have to read the bounce yourself. Miss by a few pixels? Play the next shot from where the ball stops.
 
 [![A putt banks off two timber rails beside the aqueduct and drops into the cup on Hole 02](design/previews/Crazy-Shot-Bank.gif)](design/previews/Crazy-Shot-Gameplay.webm)
 
 **[Watch a full round with sound · 24 seconds](design/previews/Crazy-Shot-Gameplay.webm)**
 
-Recorded from the game ROM. A near miss and a tap-in at the millpond, a double bank at the aqueduct, then three initials on the Park Records board. Listen for the knock off the timber and the little jingle when the ball drops.
 
 ## The course
 
@@ -50,7 +49,7 @@ python tests/playtest.py
 python tests/playtest_audio.py
 ```
 
-The tests play the ROM. They start rounds at different points in the title music, line up bank shots on both holes, finish from a missed putt, check that scores survive a power cycle, and listen for the cup jingle and Park Records theme.
+The tests play the ROM. They start rounds at different points in the title music, line up bank shots on both holes, finish from a missed putt, and listen for the cup jingle and Park Records theme.
 
 ## Licence
 
