@@ -8,6 +8,11 @@ A trick bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each
 
 **[Watch a full round with sound · 24 seconds](design/previews/Crazy-Shot-Gameplay.webm)**
 
+## Play in your browser
+
+1. [Download CrazyShot.gbc](https://github.com/garethjw/crazy-shot/releases/latest/download/CrazyShot.gbc).
+2. Open [binjgb](https://binji.github.io/binjgb/), choose **Upload**, and select the downloaded file. Select **CrazyShot.gbc** in the file list and click **Play**.
+3. Press **Enter** to start. Aim with **← / →**. Tap **X** for a short putt or hold and release **X** for a full one. **Z** returns you to the tee.
 
 ## The course
 
@@ -22,7 +27,7 @@ Every putt counts as one stroke. Par gives you a target for each hole. **Park Re
 
 ## Controls
 
-| Action | Chromatic | Browser |
+| Action | Chromatic | GB Studio web preview |
 | --- | --- | --- |
 | Start a round | Start | Enter |
 | Aim in two-degree steps, or hold to sweep | Left / Right | ← / → |
