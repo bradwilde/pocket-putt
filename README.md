@@ -1,5 +1,7 @@
 # Crazy Shot
 
+<img src="design/previews/Crazy-Shot-Start-Screen.png" alt="Crazy Shot title screen with a golf ball on the green and the Press Start prompt" width="480">
+
 A bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each hole fits on one screen. The short aim guide ends at the rail, so you have to read the bounce yourself. Miss by a few pixels? Play the next shot from where the ball stops.
 
 [![A putt banks off two timber rails beside the aqueduct and drops into the cup on Hole 02](design/previews/Crazy-Shot-Bank.gif)](design/previews/Crazy-Shot-Gameplay.webm)
