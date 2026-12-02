@@ -18,18 +18,17 @@ A trick bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each
 
 The source build has five playable holes of a planned 18. Each hole has a landmark to help you read the shot.
 
-| Hole 01 · Par 2 | Hole 02 · Par 3 |
-| --- | --- |
-| <img src="design/previews/Hole-01-playable.png" alt="The first tee beside a windmill and pond" width="240"> | <img src="design/previews/Hole-02-playable.png" alt="The second tee below a stone aqueduct and two angled timber rails" width="240"> |
-| The direct route is blocked. One well-aimed bank can reach the cup. | Two angled rails set up a double bank. Short putts give you another way through. |
-
-![The three new tees on the Game Boy Color screen](design/previews/Holes-03-05-playable.png)
-
 | Hole | Par | What to look for |
 | --- | --- | --- |
+| 01 | 2 | Look for the timber rail beside the millpond. A single bank can take the ball around the bend to the cup. |
+| 02 | 3 | Two angled rails beside the stone aqueduct set up a double bank. Short putts give you another way through. |
 | 03 | 2 | An apple tree splits the green. Its octagonal timber planter can take a bank from any side. |
 | 04 | 2 | A train stands across the green. Line up both open carriage doors to reach the pin. |
 | 05 | 3 | Follow the three bends past the bandstand. Short putts can set up the corners. |
+
+<img src="design/previews/Hole-01-playable.png" alt="Hole 01 beside the windmill and pond" width="240"> <img src="design/previews/Hole-02-playable.png" alt="Hole 02 below the aqueduct with two angled timber rails" width="240">
+
+![Holes 03, 04 and 05 on the Game Boy Color screen](design/previews/Holes-03-05-playable.png)
 
 Every putt counts as one stroke. Par gives you a target for each hole. **Park Records ranks the five lowest round totals** and saves them on the cartridge. A qualifying round earns three initials. Earlier rounds keep their place on a tie. Your last initials carry over to the next entry. The five-hole course starts a separate leaderboard. On an existing save, your last three initials carry over and your original two-hole scores stay on the cartridge.
 
