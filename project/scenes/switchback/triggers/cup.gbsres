@@ -4,7 +4,7 @@
   "id": "fb731b32-1b48-4b77-967f-ee7a860d7bf3",
   "symbol": "trigger_switchback_cup",
   "prefabId": "",
-  "name": "Replay course",
+  "name": "Next hole",
   "x": 5,
   "y": 5,
   "width": 1,
@@ -15,14 +15,14 @@
       "id": "84df3b60-963f-4fde-9b0f-0773e29e341b",
       "command": "EVENT_SWITCH_SCENE",
       "args": {
-        "sceneId": "12f07015-0a42-504a-8d39-3f689e13ad3a",
+        "sceneId": "0ad70b5b-e199-5a63-a45d-774b5f9c9ab9",
         "x": {
           "type": "number",
-          "value": 8
+          "value": 6
         },
         "y": {
           "type": "number",
-          "value": 16
+          "value": 14
         },
         "direction": "down",
         "fadeSpeed": "2"

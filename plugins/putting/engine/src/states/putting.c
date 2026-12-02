@@ -10,6 +10,9 @@
 #include "trigger.h"
 #include "data_manager.h"
 #include "data/scene_switchback.h"
+#include "data/scene_orchard.h"
+#include "data/scene_station.h"
+#include "data/scene_bandstand.h"
 #include "math.h"
 #include "angles.inc"
 #include "hud.inc"
@@ -27,6 +30,9 @@ typedef struct {
 } rail_row_t;
 #include "mill_rails.inc"
 #include "aqueduct_rails.inc"
+#include "orchard_rails.inc"
+#include "station_rails.inc"
+#include "bandstand_rails.inc"
 
 typedef struct {
     uint8_t tee_x, tee_y, cup_x, cup_y, initial_angle, par;
@@ -34,13 +40,21 @@ typedef struct {
     const rail_row_t *rows;
 } hole_t;
 enum { NO_RAIL = 255 };
-static const hole_t mill = {69, 129, 134, 44, 154, 2, 29, 135, mill_rows};
-static const hole_t aqueduct = {93, 126, 41, 42, 119, 3, 32, 133, aqueduct_rows};
+enum { MILL, AQUEDUCT, ORCHARD, STATION, BANDSTAND };
+static const hole_t course[COURSE_HOLES] = {
+    {69, 129, 134, 44, 154, 2, 29, 135, mill_rows},
+    {93, 126, 41, 42, 119, 3, 32, 133, aqueduct_rows},
+    {49, 119, 84, 47, 148, 2, 30, 132, orchard_rows},
+    {93, 119, 76, 46, 128, 2, 31, 132, station_rows},
+    {64, 36, 75, 123, 41, 3, 29, 134, bandstand_rows}
+};
 static const hole_t *hole;
+static uint8_t hole_index;
+static uint16_t scorecard[COURSE_HOLES];
 static int16_t bx, by, vx, vy;
 static uint8_t angle, tee_angle, roll_angle, state, remaining, fraction, repeat, hold_frames, hud_dirty;
 static uint8_t fanfare_pending, advance_requested;
-static uint16_t strokes, first_hole_strokes, round_total;
+static uint16_t strokes, round_total;
 static void play_contact(const uint8_t *effect) {
     music_play_sfx(CURRENT_BANK, effect, MUSIC_CH_2 | MUSIC_CH_4, MUSIC_SFX_PRIORITY_NORMAL);
 }
@@ -89,6 +103,29 @@ static void position(actor_t *actor, int16_t x, int16_t y) {
     actor->pos.y = PX_TO_SUBPX(y);
 }
 
+// The tree sits in an octagon with a 15 px apothem on the square faces.
+// Compare distances to the nearest square and bevel faces in ball-centre space.
+static uint8_t planter_face(int16_t x, int16_t y) {
+    int16_t dx = x - Q(67), dy = y - Q(82);
+    int16_t ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
+    if (ax >= Q(17) || ay >= Q(17)) return NO_RAIL;
+    int16_t bevel = ax + ay - Q(22);
+    if (bevel >= 363) return NO_RAIL;  // two pixels times sqrt(2), in Q7
+    int16_t square = (ax > ay ? ax : ay) - Q(15);
+    if ((int32_t)bevel * 181 >= (int32_t)square * 256)
+        return (dx < 0) == (dy < 0) ? 135 : 45;
+    return ax >= ay ? 90 : 0;
+}
+
+// Two sides of a carriage share the same doorway on both faces.
+static uint8_t carriage_face(int16_t x, int16_t y) {
+    if (y <= Q(71) || y >= Q(88)) return NO_RAIL;
+    if (x >= Q(89) && x <= Q(107)) return NO_RAIL;
+    int16_t jamb = x < Q(89) ? x - Q(89) : Q(107) - x;
+    int16_t sill = y < Q(80) ? Q(71) - y : y - Q(88);
+    return jamb >= sill ? 90 : 0;
+}
+
 // Sample the same inset outline for both the sight and the ball.
 static uint8_t rail_at(int16_t x, int16_t y) {
     if (y < Q(hole->top) || y > Q(hole->bottom)) return 0;
@@ -96,6 +133,8 @@ static uint8_t rail_at(int16_t x, int16_t y) {
     uint8_t eighth = (y & 127) >> 4;
     if (x < row->left + row->left_slope * (int16_t)eighth) return row->left_tangent;
     if (x > row->right + row->right_slope * (int16_t)eighth) return row->right_tangent;
+    if (hole_index == ORCHARD) return planter_face(x, y);
+    if (hole_index == STATION) return carriage_face(x, y);
     return NO_RAIL;
 }
 
@@ -173,8 +212,8 @@ static void roll_pixel(void) {
         advance_requested = FALSE;
         set_state(WIN);
         PLAYER.flags |= ACTOR_FLAG_HIDDEN;
-        if (hole == &mill) first_hole_strokes = strokes;
-        else hold_frames = 60;
+        scorecard[hole_index] = strokes;
+        if (hole_index == COURSE_HOLES - 1) hold_frames = 60;
         return;
     }
     if (bounced) play_contact(rail_knock);
@@ -185,12 +224,17 @@ static void roll_pixel(void) {
 }
 
 void putting_init(void) BANKED {
-    hole = (current_scene.ptr == (void *)&scene_switchback && current_scene.bank == BANK(scene_switchback))
-        ? &aqueduct : &mill;
+    #define IN_SCENE(name) (current_scene.ptr == (void *)&name && current_scene.bank == BANK(name))
+    if (IN_SCENE(scene_switchback)) hole_index = AQUEDUCT;
+    else if (IN_SCENE(scene_orchard)) hole_index = ORCHARD;
+    else if (IN_SCENE(scene_station)) hole_index = STATION;
+    else if (IN_SCENE(scene_bandstand)) hole_index = BANDSTAND;
+    else hole_index = MILL;
+    hole = &course[hole_index];
     tee_angle = hole->initial_angle;
     strokes = 0;
-    if (hole == &mill) {
-        first_hole_strokes = 0;
+    if (hole_index == MILL) {
+        memset(scorecard, 0, sizeof(scorecard));
         round_total = 0;
     }
     retee();
@@ -203,7 +247,7 @@ void putting_update(void) BANKED {
     }
     if (state == WIN) {
         if (INPUT_A_PRESSED) advance_requested = TRUE;
-        if (hole == &aqueduct && hold_frames && !--hold_frames) advance_requested = TRUE;
+        if (hole_index == COURSE_HOLES - 1 && hold_frames && !--hold_frames) advance_requested = TRUE;
         if (sfx_play_bank == SFX_STOP_BANK) {
             if (fanfare_pending) {
                 fanfare_pending = FALSE;
@@ -211,10 +255,10 @@ void putting_update(void) BANKED {
                                MUSIC_SFX_PRIORITY_NORMAL);
             } else if (advance_requested) {
                 advance_requested = FALSE;
-                if (hole == &mill) trigger_activate_at(hole->cup_x >> 3, hole->cup_y >> 3, TRUE);
+                if (hole_index + 1 < COURSE_HOLES) trigger_activate_at(hole->cup_x >> 3, hole->cup_y >> 3, TRUE);
                 else {
                     state = SCORECARD;
-                    park_results_open(first_hole_strokes, strokes, round_total);
+                    park_results_open(scorecard, round_total);
                     return;
                 }
             }

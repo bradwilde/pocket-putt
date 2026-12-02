@@ -17,6 +17,14 @@ AQUEDUCT_RIGHT = [
 ]
 
 
+ORCHARD_LEFT = [(37, 28), (20, 45), (20, 70), (28, 86), (19, 105), (19, 121), (32, 134)]
+ORCHARD_RIGHT = [(100, 28), (121, 49), (121, 108), (106, 123), (84, 134)]
+STATION_LEFT = [(55, 29), (38, 46), (39, 61), (35, 73), (35, 87), (50, 102), (54, 111), (58, 134)]
+STATION_RIGHT = [(106, 29), (126, 49), (125, 63), (138, 75), (138, 90), (144, 105), (141, 122), (129, 134)]
+BANDSTAND_LEFT = [(37, 27), (70, 60), (39, 91), (64, 116), (44, 136)]
+BANDSTAND_RIGHT = [(x + 34, y) for x, y in BANDSTAND_LEFT]
+
+
 def inset_faces(edge, side):
     """Offset each face by one ball radius, joining adjacent lines at their intersection."""
     faces = []
@@ -60,3 +68,6 @@ def write_rails(name, left_edge, right_edge):
 if __name__ == "__main__":
     write_rails("mill", LEFT_EDGE, RIGHT_EDGE)
     write_rails("aqueduct", AQUEDUCT_LEFT, AQUEDUCT_RIGHT)
+    write_rails("orchard", ORCHARD_LEFT, ORCHARD_RIGHT)
+    write_rails("station", STATION_LEFT, STATION_RIGHT)
+    write_rails("bandstand", BANDSTAND_LEFT, BANDSTAND_RIGHT)

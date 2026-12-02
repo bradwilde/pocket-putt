@@ -127,7 +127,7 @@ static void show_records(void) {
     music_load(BANK(song_first_light_Data), &song_first_light_Data);
 }
 
-void park_results_open(uint16_t first, uint16_t second, uint16_t total) BANKED {
+void park_results_open(const uint16_t *scorecard, uint16_t total) BANKED {
     round_score = total;
     load_records(total);
     display_off();
@@ -139,9 +139,12 @@ void park_results_open(uint16_t first, uint16_t second, uint16_t total) BANKED {
     load_letters();
     set_bkg_palette(0, 8, park_palette);
     draw_page(SUMMARY);
-    number_at(17, 9, first, PAPER, FALSE);
-    number_at(17, 11, second, PAPER, FALSE);
-    number_at(17, 14, total, PAPER, FALSE);
+    for (uint8_t i = 0; i < COURSE_HOLES; ++i) {
+        glyph_at(2, 9 + i, '0', PAPER, FALSE);
+        glyph_at(3, 9 + i, '1' + i, PAPER, FALSE);
+        number_at(17, 9 + i, scorecard[i], PAPER, FALSE);
+    }
+    number_at(17, 15, total, PAPER, FALSE);
     DISPLAY_ON;
 }
 

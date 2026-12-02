@@ -1,0 +1,31 @@
+{
+  "_resourceType": "actor",
+  "id": "4931b25a-26ef-5a49-b968-ebd12266fdc6",
+  "_index": 1,
+  "symbol": "actor_sight_2_h4",
+  "prefabId": "",
+  "name": "Sight 2",
+  "coordinateType": "tiles",
+  "x": 6,
+  "y": 10,
+  "frame": 0,
+  "animate": false,
+  "spriteSheetId": "e45222aa-1f26-4727-a649-4663916c37b8",
+  "paletteId": "",
+  "direction": "down",
+  "moveSpeed": 1,
+  "animSpeed": 15,
+  "isPinned": true,
+  "persistent": false,
+  "collisionGroup": "",
+  "collisionExtraFlags": [
+    "solid"
+  ],
+  "prefabScriptOverrides": {},
+  "script": [],
+  "startScript": [],
+  "updateScript": [],
+  "hit1Script": [],
+  "hit2Script": [],
+  "hit3Script": []
+}

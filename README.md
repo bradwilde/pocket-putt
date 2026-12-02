@@ -6,7 +6,7 @@ A trick bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each
 
 [![A putt banks off two timber rails beside the aqueduct and drops into the cup on Hole 02](design/previews/Crazy-Shot-Bank.gif)](design/previews/Crazy-Shot-Gameplay.webm)
 
-**[Watch a full round with sound · 24 seconds](design/previews/Crazy-Shot-Gameplay.webm)**
+**[Watch the original two-hole round with sound · 24 seconds](design/previews/Crazy-Shot-Gameplay.webm)**
 
 ## Play in your browser
 
@@ -16,14 +16,22 @@ A trick bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each
 
 ## The course
 
-The prototype has two playable holes of a planned 18. Each hole has a landmark to help you read the shot.
+The source build has five playable holes of a planned 18. Each hole has a landmark to help you read the shot.
 
 | Hole 01 · Par 2 | Hole 02 · Par 3 |
 | --- | --- |
 | <img src="design/previews/Hole-01-playable.png" alt="The first tee beside a windmill and pond" width="240"> | <img src="design/previews/Hole-02-playable.png" alt="The second tee below a stone aqueduct and two angled timber rails" width="240"> |
 | The direct route is blocked. One well-aimed bank can reach the cup. | Two angled rails set up a double bank. Short putts give you another way through. |
 
-Every putt counts as one stroke. Par gives you a target for each hole. **Park Records ranks the five lowest round totals** and saves them on the cartridge. A qualifying round earns three initials. Earlier rounds keep their place on a tie. Your last initials carry over to the next entry. Older scores saved before initials were introduced appear as `OLD`.
+![The three new tees on the Game Boy Color screen](design/previews/Holes-03-05-playable.png)
+
+| Hole | Par | What to look for |
+| --- | --- | --- |
+| 03 | 2 | An apple tree splits the green. Its octagonal timber planter can take a bank from any side. |
+| 04 | 2 | A train stands across the green. Line up both open carriage doors to reach the pin. |
+| 05 | 3 | Follow the three bends past the bandstand. Short putts can set up the corners. |
+
+Every putt counts as one stroke. Par gives you a target for each hole. **Park Records ranks the five lowest round totals** and saves them on the cartridge. A qualifying round earns three initials. Earlier rounds keep their place on a tie. Your last initials carry over to the next entry. The five-hole course starts a separate leaderboard. On an existing save, your last three initials carry over and your original two-hole scores stay on the cartridge.
 
 ## Controls
 
@@ -54,7 +62,7 @@ python tests/playtest.py
 python tests/playtest_audio.py
 ```
 
-The tests play the ROM. They start rounds at different points in the title music, line up bank shots on both holes, finish from a missed putt, and listen for the cup jingle and Park Records theme.
+The tests play the ROM. They start rounds at different points in the title music, play all five holes, bank off the tree planter, shoot through the carriage, finish the zigzag in one or three putts, check the saved five-hole scores after a power cycle, and listen for the cup jingle and Park Records theme.
 
 ## Licence
 

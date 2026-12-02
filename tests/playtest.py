@@ -1,6 +1,7 @@
-"""Exercise stroke play, both bank shots and saved rankings in the actual ROM."""
+"""Exercise stroke play, five holes and saved rankings in the actual ROM."""
 
 from io import BytesIO
+from math import dist
 import os
 import sys
 from pathlib import Path
@@ -88,8 +89,59 @@ def run_rounds(cart):
         game.tick(180)
         assert game.screen.image.tobytes() == before, "Results must wait for a button"
 
-    def check_card(first, second, board, player, prefill="AAA", initials="GJW"):
-        assert [number(17, y, 64) for y in (9, 11, 14)] == [first, second, first+second]
+    def check_hud_space():
+        # BG tiles are shared across the whole map. A scenery tile that also
+        # backs the HUD acquires changing letters whenever the player shoots.
+        for y in range(2, 18):
+            for x in range(20):
+                assert not (tile(x, y, 1) & 8 and 128 <= tile(x, y) < 152), (x, y)
+
+    def finish_new_holes(par_route=False):
+        for n, tee, turn in [(3, (49,119), 14), (4, (93,119), 13), (5, (64,36), -36)]:
+            next_screen()
+            assert ball() == tee, (n, ball())
+            check_hud_space()
+            capture(f"hole-0{n}")
+            if par_route:
+                at_tee = checkpoint()
+                assert putt()[-1] is not None, f"Hole {n} allows a straight shot"
+                restore(at_tee)
+                if n == 3:
+                    # The guide disappears at the planter rim. A two-bank
+                    # route uses the planter itself as its first contact.
+                    assert sum(game.get_sprite(j).on_screen for j in range(1,7)) < 6
+                    aim("right", 10)
+                    path = putt()
+                    assert path[-1] is None
+                    for contact in [(69,99), (95,125)]:
+                        assert min(dist(p, contact) for p in path if p) <= 3
+                    restore(at_tee)
+                    aim("right", 16)
+                    assert putt()[-1] == (49,31)
+                elif n == 4:
+                    aim("right", 25)
+                    assert putt(full=False)[-1] == (110,94)
+                else:
+                    aim("left", 27)
+                    assert putt(full=False)[-1] == (90,50)
+                    aim("right", 21)
+                    assert putt(full=False)[-1] == (66,67)
+            else:
+                aim("right" if turn > 0 else "left", abs(turn))
+            path = putt()
+            assert path[-1] is None, n
+            if n == 4:
+                crossing = [x for p in path if p for x,y in [p] if 73 <= y <= 86]
+                assert crossing and all(89 <= x <= 107 for x in crossing), crossing
+            if n == 5 and not par_route:
+                for corner in [(79,38), (85,74), (63,70)]:
+                    assert min(dist(p,corner) for p in path if p) <= 4, corner
+        game.tick(100)
+        return [2,2,3] if par_route else [1,1,1]
+
+    def check_card(first, second, board, player, prefill="AAA", initials="GJW", par_route=False):
+        scores = [first, second] + finish_new_holes(par_route)
+        assert [number(17, y, 64) for y in (*range(9,14),15)] == scores + [sum(scores)]
         stable()
         capture("summary")
         next_screen()
@@ -173,7 +225,7 @@ def run_rounds(cart):
         assert 69 <= setup[0] <= 75 and 71 <= setup[1] <= 77
         assert putt()[-1] is None
         game.tick(100)
-        check_card(2, 3, [("GJW", 5)], 0)
+        check_card(2, 3, [("GJW", 12)], 0, par_route=True)
         restore(hole_two)
 
         # A slightly wide first putt still leaves a playable tap-in.
@@ -201,7 +253,7 @@ def run_rounds(cart):
         assert wins == [6, 7], wins
         restore(hole_two)
         finish_second()
-        check_card(2, 1, [("GJW", 3)], 0)
+        check_card(2, 1, [("GJW", 6)], 0)
         game.stop(save=True)
         game = boot()
 
@@ -216,7 +268,7 @@ def run_rounds(cart):
         assert path[-1] is None
         next_screen()
         finish_second()
-        check_card(1, 1, [("ACE", 2), ("GJW", 3)], 0, "GJW", "ACE")
+        check_card(1, 1, [("ACE", 5), ("GJW", 6)], 0, "GJW", "ACE")
 
         # Re-tee while rolling. The shot still counts, and replay starts at zero.
         next_screen()
@@ -230,10 +282,10 @@ def run_rounds(cart):
         assert putt()[-1] is None
         next_screen()
         finish_second()
-        check_card(2, 1, [("ACE", 2), ("GJW", 3), ("PIP", 3)], 2, "ACE", "PIP")
+        check_card(2, 1, [("ACE", 5), ("GJW", 6), ("PIP", 6)], 2, "ACE", "PIP")
 
         # Fill the board, miss the cutoff, then displace the worst round.
-        expected = [("ACE", 2), ("GJW", 3), ("PIP", 3)]
+        expected = [("ACE", 5), ("GJW", 6), ("PIP", 6)]
         last = "PIP"
         for extra, initials in [(3, "KIT"), (4, "BOB"), (5, None), (4, None), (0, "GJW")]:
             next_screen()
@@ -244,25 +296,29 @@ def run_rounds(cart):
             assert putt()[-1] is None
             next_screen()
             finish_second()
-            rank = sum(score <= extra+2 for _, score in expected)
+            rank = sum(score <= extra+5 for _, score in expected)
             if initials:
-                expected.insert(rank, (initials, extra+2))
+                expected.insert(rank, (initials, extra+5))
                 expected = expected[:5]
             check_card(extra + 1, 1, expected, rank if initials else None, last, initials)
             if initials:
                 last = initials
-        print(f"Passed: short follow-up, full bank, re-tee scoring, replay, local records after power cycle, and {len(wins)} two-bank angles.")
+        print(f"Passed all five tees, planter rebounds, train passage, the triple bank, five-hole scorecards, short follow-up, full bank, re-tee scoring, replay, local records after power cycle, and {len(wins)} two-bank angles.")
     finally:
         game.stop(save=False)
 
 
 def check_legacy_save(cart):
-    # Real v1 slot layout, including a generation wrap between the two copies.
+    # Preserve the original cartridge's two-hole totals, including v1 and v2.
+    # The last player's initials survive an interrupted entry and a generation wrap.
     import struct
     ram = bytearray(32768)
     bank = 3 * 8192
-    ram[bank:bank+26] = (struct.pack("<BBB5H", 0xc5, 1, 255, 4, 6, 7, 9, 10) +
-                         struct.pack("<BBB5H", 0xc5, 1, 0, 3, 4, 6, 7, 9))
+    ram[bank:bank+13] = struct.pack("<BBB5H", 0xc5, 1, 0, 3, 4, 6, 7, 9)
+    for slot, name in enumerate((b"OLD", b"PIP")):
+        offset = bank + 64 + slot*31
+        record = struct.pack("<H3s", 2, name)
+        ram[offset:offset+31] = bytes((0xc5,2,(slot-1)%256)) + record*5 + name
     save = Path(str(cart) + ".ram")
     save.write_bytes(ram)
     for finish in (False, True):
@@ -277,28 +333,28 @@ def check_legacy_save(cart):
             game.tick(180)
             tap("start")
             game.tick(100)
-            for button, count in [("left", 6), ("right", 7)]:
+            for button, count in [("left",6),("right",7),("right",14),("right",13),("left",36)]:
                 for _ in range(count):
                     tap(button)
-                tap("a", 32)
-                game.tick(240)
+                tap("a",32)
+                game.tick(270)
                 tap("a")
-                game.tick(100)
-            tap("down")  # A wraps to Z. Simulate power loss before confirming.
+                game.tick(120)
+            tap("down")  # PIP becomes OIP.
             if finish:
                 for _ in range(3):
                     tap("a")
                 game.tick(45)
-                for row, (name, total) in enumerate([("ZAA", 2), ("OLD", 3), ("OLD", 4), ("OLD", 6), ("OLD", 7)]):
-                    start = 0x9800 + 32*(7 + row*2)
-                    assert list(game.memory[start+6:start+9]) == [104+10+ord(c)-65 for c in name]
-                    assert game.memory[start+17] == 104+total
+                start = 0x9800 + 32*7
+                assert list(game.memory[start+6:start+9]) == [104+10+ord(c)-65 for c in "OIP"]
+                assert game.memory[start+17] == 104+5
+                assert game.memory[start+64+17] == 104+36, "Old two-hole totals leaked into the board"
         finally:
             game.stop(save=True)
         data = save.read_bytes()
-        assert data[bank:bank+26] == ram[bank:bank+26]
-        assert (data[bank+64] == 0xc5) == finish, "Only a fully confirmed name can be committed"
-    print("Passed legacy saves, generation wrap, interrupted entry and named migration.")
+        assert data[bank:bank+256] == ram[bank:bank+256], "Overwrote legacy scores"
+        assert (data[bank+256] == 0xc5) == finish, "Only fully confirmed initials may be saved"
+    print("Passed two-hole save isolation, generation wrap, interrupted entry and initials carry-over.")
 
 
 if __name__ == "__main__":

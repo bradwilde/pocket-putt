@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "717cd395-7532-5f7c-b8ae-c6d8880cd3f1",
+  "symbol": "trigger_orchard_cup",
+  "prefabId": "",
+  "name": "Next hole",
+  "x": 10,
+  "y": 5,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "61523f71-9c6b-57f6-9bc3-d3d5198ea267",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "790b5899-f39d-5b15-bf32-371b58bfad68",
+        "x": {
+          "type": "number",
+          "value": 11
+        },
+        "y": {
+          "type": "number",
+          "value": 14
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

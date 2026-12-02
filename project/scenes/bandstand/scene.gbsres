@@ -1,0 +1,31 @@
+{
+  "_resourceType": "scene",
+  "id": "29a50790-5c5c-56df-9098-66d696205d90",
+  "_index": 5,
+  "type": "PUTTING",
+  "name": "Hole 05",
+  "symbol": "scene_bandstand",
+  "x": 1024,
+  "y": 0,
+  "width": 20,
+  "height": 18,
+  "backgroundId": "8e75c9d8-340c-58c5-92c1-27d237667dfa",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "3f8cf881-ddfc-53b2-8c32-c6e4b61533da",
+    "f14bad35-433e-529d-ba1b-3a9bab91b0f8",
+    "274975e1-cfbd-5a5e-8a29-28d0945bad54",
+    "e34de4da-dd06-5b00-9113-bdc3d5eb6c10",
+    "bd43771e-223a-5b19-ba0c-75cd56692602",
+    "ca33b328-f08a-53e2-ba6e-7a196f39b0ee"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00168+"
+}

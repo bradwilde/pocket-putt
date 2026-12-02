@@ -1,5 +1,5 @@
-// Both scenes leave bank 1 tiles 144..183 free for the two live HUD rows.
-enum { HUD_BASE = 144 };
+// Reserve 24 consecutive bank-one tiles for the two 12-tile live HUD rows.
+enum { HUD_BASE = 128, HUD_WIDTH = 12 };
 static uint8_t tile_buffer[20 * 16], map_row[20];
 static const uint8_t bank_one[20] = {8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8};
 
@@ -47,14 +47,14 @@ static void draw_hud(void) {
     char line[24] = "PAR 0 STROKES ";
     line[4] = '0' + hole->par;
     write_number(line + 14, strokes);
-    hud_line(8, 0, 12, HUD_BASE, line);
+    hud_line(8, 0, HUD_WIDTH, HUD_BASE, line);
     const char *hint = "TAP SHORT HOLD FULL";
     if (state == CHARGE) hint = hold_frames >= FULL_HOLD_FRAMES ? "RELEASE FOR FULL" : "RELEASE FOR SHORT";
     else if (state == ROLL) hint = "ROLLING";
     else if (state == WIN) {
-        if (hole == &mill) hint = strokes == 1 ? "ACE!  A NEXT HOLE" : "HOLED! A NEXT HOLE";
+        if (hole_index + 1 < COURSE_HOLES) hint = strokes == 1 ? "ACE!  A NEXT HOLE" : "HOLED! A NEXT HOLE";
         else hint = strokes == 1 ? "ACE! ROUND COMPLETE" : "ROUND COMPLETE";
     }
-    hud_line(8, 1, 12, (uint8_t)(HUD_BASE + 20u), hint);
+    hud_line(8, 1, HUD_WIDTH, HUD_BASE + HUD_WIDTH, hint);
     hud_dirty = 0;
 }
