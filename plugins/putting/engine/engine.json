@@ -7,7 +7,10 @@
       "files": [
         "src/states/putting.c",
         "src/states/park_results.c",
-        "src/states/clubhouse_guide.c"
+        "src/states/clubhouse_guide.c",
+        "src/states/clubhouse_book_bank_0.c",
+        "src/states/clubhouse_book_bank_1.c",
+        "src/states/clubhouse_book_bank_2.c"
       ],
       "collisionTiles": []
     },

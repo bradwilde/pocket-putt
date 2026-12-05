@@ -8,7 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 STATES = ROOT / "plugins/putting/engine/src/states"
 DMG = [(224, 248, 207), (134, 192, 108), (48, 104, 80), (7, 24, 33)]
 PAPER, GOLD, SHADE, INK = range(4)
-LANDMARKS = ("MILLPOND", "AQUEDUCT", "ORCHARD", "STATION", "BANDSTAND")
+LANDMARKS = (
+    "MILLPOND", "AQUEDUCT", "ORCHARD", "STATION", "BANDSTAND",
+    "TIDEPOOL", "PINBALL", "LOCKGATE", "ECLIPSE",
+)
 # Six scanlines per letter. The four-bit nibbles describe a four-pixel face.
 FONT = {
     " ": "000000", "!": "222202", "0": "699996", "1": "262227",
@@ -38,7 +41,7 @@ def strip(width):
     return Image.new("L", (width, 8), INK)
 
 
-# The five large numbers use a compact slanted sports face on the brass plate.
+# The large numbers use a compact slanted sports face on the brass plate.
 NUMBERS = (
     ("01110", "11011", "11011", "11011", "11011", "11011", "01110"),
     ("00110", "01110", "00110", "00110", "00110", "00110", "01111"),
@@ -46,6 +49,10 @@ NUMBERS = (
     ("11110", "00011", "00011", "01110", "00011", "00011", "11110"),
     ("00110", "01110", "11010", "11010", "11111", "00010", "00010"),
     ("11111", "11000", "11000", "11110", "00011", "00011", "11110"),
+    ("01110", "11000", "11000", "11110", "11011", "11011", "01110"),
+    ("11111", "00011", "00110", "00110", "01100", "01100", "01100"),
+    ("01110", "11011", "11011", "01110", "11011", "11011", "01110"),
+    ("01110", "11011", "11011", "01111", "00011", "00011", "01110"),
 )
 
 
@@ -66,10 +73,10 @@ def paint_hole_id(image, hole_index):
                     for y in range(top, bottom + 1):
                         draw.point((x + col + (12 - y) // 4, y), fill=INK)
     word(draw, 21, 1, "HOLE", GOLD)
-    for i in range(5):
-        x = 43 + i * 4
-        draw.rectangle((x, 3, x + 2, 4), fill=PAPER if i == hole_index else
-                       GOLD if i < hole_index else SHADE)
+    for i in range(len(LANDMARKS)):
+        x = 43 + i * 2
+        draw.line((x, 2, x, 5), fill=PAPER if i == hole_index else
+                  GOLD if i < hole_index else SHADE)
     word(draw, 19, 9, LANDMARKS[hole_index])
     draw.line((63, 1, 63, 14), fill=SHADE)
     plaque = plaque.convert("P")

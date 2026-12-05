@@ -9,58 +9,31 @@
 #include "palette.h"
 
 typedef struct {
-    uint16_t offset, tile_bytes, tile_count;
+    const uint8_t *data;
+    uint8_t bank;
+    uint16_t tile_count;
 } book_page_t;
 #include "clubhouse_pages.inc"
 
 enum { PAGE_COUNT = sizeof(book_pages) / sizeof(book_pages[0]), MAP_SIZE = 20 * 18 };
-static uint8_t tilemap[MAP_SIZE];
-
-typedef struct {
-    const uint8_t *next;
-    uint8_t count;
-    uint8_t repeat;
-} byte_stream_t;
-
-static uint8_t next_byte(byte_stream_t *s) {
-    if (!s->count) {
-        uint8_t command = *s->next++;
-        s->count = (command & 127u) + 1u;
-        s->repeat = command & 128u;
-    }
-    uint8_t value = *s->next;
-    if (!--s->count || !s->repeat) ++s->next;
-    return value;
-}
 
 static void draw_book_page(uint8_t index) {
-    const book_page_t *p = &book_pages[index];
-    byte_stream_t stream = {book_bytes + p->offset, 0, 0};
-    uint8_t pixels[16];
+    const book_page_t *page = &book_pages[index];
+    const uint8_t *map = page->data + page->tile_count * 16u;
+    uint8_t first_count = page->tile_count > 128u ? 128u : (uint8_t)page->tile_count;
+
     display_off();
     HIDE_SPRITES;
-    // Tile slots 0..127 in each bank belong exclusively to backgrounds.
-    // Sprite graphics and the putting state stay intact throughout the book.
-    for (uint16_t t = 0; t < p->tile_count; ++t) {
-        for (uint8_t i = 0; i != sizeof(pixels); ++i) pixels[i] = next_byte(&stream);
-        VBK_REG = t >> 7;
-        set_bkg_data(t & 127u, 1, pixels);
-    }
-    stream.next = book_bytes + p->offset + p->tile_bytes;
-    stream.count = 0;
-    for (uint16_t i = 0; i < MAP_SIZE; ++i) tilemap[i] = next_byte(&stream);
-    VBK_REG = 1;
-    for (uint8_t y = 0; y < 18; ++y) {
-        uint8_t attrs[20];
-        uint8_t *row = tilemap + (uint16_t)y * 20u;
-        for (uint8_t x = 0; x < 20; ++x) {
-            attrs[x] = row[x] & 128u ? 8u : 0u;
-            row[x] &= 127u;
-        }
-        set_bkg_tiles(0, y, 20, 1, attrs);
-    }
     VBK_REG = 0;
-    set_bkg_tiles(0, 0, 20, 18, tilemap);
+    SetBankedBkgData(0, first_count, page->data, page->bank);
+    SetBankedBkgTiles(0, 0, 20, 18, map, page->bank);
+    VBK_REG = 1;
+    if (page->tile_count > 128u) {
+        SetBankedBkgData(0, (uint8_t)(page->tile_count - 128u),
+                         page->data + 128u * 16u, page->bank);
+    }
+    SetBankedBkgTiles(0, 0, 20, 18, map + MAP_SIZE, page->bank);
+    VBK_REG = 0;
     set_bkg_palette(0, 1, book_palette);
     DISPLAY_ON;
 }

@@ -1,16 +1,19 @@
 """Verify course effects and the Park Records music in the ROM's stereo PCM."""
 from io import BytesIO
 from pathlib import Path
+import sys
 
 from pyboy import PyBoy
+
+from front_nine_routes import QUICK_ROUTES
 
 
 def playtest_audio(rom, full_board=False):
     ram = bytearray(32768)
     if full_board:
-        # Five five-stroke rounds fill the board. An equally good round skips initials.
+        # Five ten-stroke rounds fill the board. An equally good round skips initials.
         bank = 3 * 8192
-        ram[bank+256:bank+287] = bytes((0xc5, 3, 0)) + (bytes((5,0)) + b"ACE") * 5 + b"ACE"
+        ram[bank+384:bank+415] = bytes((0xc5, 4, 0)) + (bytes((10,0)) + b"ACE") * 5 + b"ACE"
     game = PyBoy(str(rom), ram_file=BytesIO(ram), window="null", sound_emulated=True, sound_volume=100)
     game.set_emulation_speed(0)
 
@@ -87,14 +90,18 @@ def playtest_audio(rom, full_board=False):
         if not full_board:
             tap("a")
         game.tick(120)
-        for n, turn, count in [(3,"right",14), (4,"right",13), (5,"left",36)]:
-            for _ in range(count):
-                tap(turn)
-            # Intermediate holes wait for A. The final jingle always finishes
-            # before the scorecard takes over, including when A is buffered.
-            runs = audible_runs("a", frames=310, held_frames=32, early_advance=full_board)
-            assert sum(runs) >= sum(celebration) + cup_length, (n, runs)
-            if n < 5:
+        for n, shots in enumerate(QUICK_ROUTES[2:], start=3):
+            for i, (clicks, held) in enumerate(shots):
+                for _ in range(abs(clicks)):
+                    tap("right" if clicks > 0 else "left")
+                if i+1 == len(shots):
+                    # Every cup should play its fanfare, even with an early A.
+                    runs = audible_runs("a", frames=310, held_frames=held, early_advance=full_board)
+                    assert sum(runs) >= sum(celebration) + cup_length, (n, runs)
+                else:
+                    audible_runs("a", frames=200, held_frames=held)
+                    assert game.get_sprite(0).on_screen, "Setup stroke unexpectedly sank"
+            if n < len(QUICK_ROUTES):
                 if not full_board:
                     tap("a")
                 game.tick(120)
@@ -119,7 +126,7 @@ def playtest_audio(rom, full_board=False):
 
 
 if __name__ == "__main__":
-    rom = Path(__file__).resolve().parents[1] / "build" / "CrazyShot.gbc"
+    rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build" / "CrazyShot.gbc"
     for full_board in (False, True):
         playtest_audio(rom, full_board)
-    print("Verified all five hole fanfares, buffered advance, Park Records music, quiet replay, putts, banks and cups.")
+    print("Verified all nine hole fanfares, buffered advance, Park Records music, quiet replay, putts, banks and cups.")

@@ -1,5 +1,5 @@
 // Only tiles 128..151 in VRAM bank 1 belong to the HUD. Course art supplies
-// the landmark name and number at the left. All five courses share palette 0.
+// the landmark name and number at the left. All holes share palette 0.
 enum { HUD_BASE = 128, HUD_WIDTH = 12, HUD_STATUS = HUD_BASE + HUD_WIDTH,
        METER_BASE = HUD_STATUS + 4 };
 static const uint8_t hud_attributes[24] = {

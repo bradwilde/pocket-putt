@@ -7,7 +7,7 @@ from pyboy import PyBoy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'design'))
-from build_clubhouse import book_page
+from build_clubhouse import book_page, PAGE_COUNT
 
 
 def playtest(rom):
@@ -34,13 +34,13 @@ def playtest(rom):
         game.tick(180)
         tap('select')
         assert_page(0)
-        for page in range(1, 6):
+        for page in range(1, PAGE_COUNT):
             tap('right')
             assert_page(page)
         tap('right')
         assert_page(0)
         tap('left')
-        assert_page(5)
+        assert_page(PAGE_COUNT - 1)
         tap('start')
         # Closing with Start returns to the title and consumes the button.
         title_sprite = game.get_sprite(0)
@@ -55,7 +55,7 @@ def playtest(rom):
         assert_page(1)
         tap('a')
         assert game.screen.image.tobytes() == saved, 'Closing the book changed the lie, aim, strokes, or course art'
-        print('Passed six pocket-book pages, both wrap directions, title return, and mid-hole resume.')
+        print('Passed all ten pocket-book pages, both wrap directions, title return, and mid-hole resume.')
     finally:
         game.stop(save=False)
 

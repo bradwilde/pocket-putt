@@ -1,0 +1,31 @@
+{
+  "_resourceType": "scene",
+  "id": "34d9494a-8351-5619-a2ed-dd82b38f0304",
+  "_index": 9,
+  "type": "PUTTING",
+  "name": "Hole 09",
+  "symbol": "scene_eclipse",
+  "x": 2048,
+  "y": 0,
+  "width": 20,
+  "height": 18,
+  "backgroundId": "23bc0156-2dad-5bb6-b134-4e5e02707eda",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "805cb3ef-f6d3-56b9-b753-420f83dcd473",
+    "323692e3-8e12-5e71-bab7-8e3ca59820be",
+    "b8176f51-458e-58bf-a915-c8586a83f430",
+    "027b217d-28fc-5043-bc22-51205ae5ed72",
+    "ad4a9a6d-51b0-57cb-8ec9-a9ad259f05cf",
+    "c7c55258-b882-5cfb-a29b-bc218acd505e"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00168+"
+}

@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "904a5a4e-3690-5fc8-8c04-fe9db36aaa0b",
+  "symbol": "trigger_lockgate_cup",
+  "prefabId": "",
+  "name": "Next hole",
+  "x": 5,
+  "y": 5,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "da445561-6b63-5ae2-b3e8-d90b81785288",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "34d9494a-8351-5619-a2ed-dd82b38f0304",
+        "x": {
+          "type": "number",
+          "value": 6
+        },
+        "y": {
+          "type": "number",
+          "value": 15
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

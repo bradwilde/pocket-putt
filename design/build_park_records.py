@@ -45,7 +45,7 @@ def word(draw, x, y, value, color, headline=False):
 
 def redraw():
     # Keep the illustrated clubhouse and the original author’s live-letter artwork.
-    skyline = ART.crop((0, 0, 160, 32))
+    skyline = ART.crop((0, 144, 160, 176))
     palette = ART.getpalette()
     tones = [
         ("14574C", "4EC6AB", "A96342", "CEBB73"),  # skyline pines and river
@@ -66,22 +66,21 @@ def redraw():
     green, paper, row = GREEN * 4, PAPER * 4, ROW * 4
     for page in range(3):
         card = Image.new("P", (160, 144), green)
-        card.paste(skyline, (0, 0))
+        card.paste(skyline.crop((0, 16, 160, 32)) if page == 0 else skyline, (0, 0))
         d = ImageDraw.Draw(card)
         title = ("SCORECARD", "INITIALS", "PARK RECORDS")[page]
-        word(d, 7, 35, title, green + 1, headline=True)
+        word(d, 7, 18 if page == 0 else 35, title, green + 1, headline=True)
 
         if page == 0:
-            word(d, 112, 33, "TO PAR", green + 2)
-            d.rectangle((0, 56, 159, 135), fill=paper)
+            word(d, 122, 17, "TO PAR", green + 2)
+            d.rectangle((0, 32, 159, 135), fill=paper)
             for x, label in ((10, "HOLE"), (38, "LANDMARK"), (92, "PAR"), (116, "STROKES")):
-                word(d, x, 60, label, paper + 1)
-            d.line((6, 68, 153, 68), fill=paper + 3)
+                word(d, x, 33, label, paper + 1)
             for i, name in enumerate(LANDMARKS):
-                y = (9 + i) * 8
+                y = (5 + i) * 8
                 word(d, 38, y + 1, name, paper + 1)
             for x in (34, 87, 112):
-                d.line((x, 72, x, 110), fill=paper + 2)
+                d.line((x, 40, x, 111), fill=paper + 2)
             d.line((6, 115, 153, 115), fill=paper + 3)
             word(d, 12, 121, "ROUND TOTAL", paper + 1)
             d.line((6, 130, 153, 130), fill=paper + 2)

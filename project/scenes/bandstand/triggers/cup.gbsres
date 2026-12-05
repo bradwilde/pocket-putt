@@ -4,7 +4,7 @@
   "id": "002db51d-83fa-599b-968c-1205cdafb57c",
   "symbol": "trigger_bandstand_cup",
   "prefabId": "",
-  "name": "Replay course",
+  "name": "Next hole",
   "x": 9,
   "y": 15,
   "width": 1,
@@ -15,14 +15,14 @@
       "id": "21421d22-d256-52eb-b32a-e226dfef3c82",
       "command": "EVENT_SWITCH_SCENE",
       "args": {
-        "sceneId": "12f07015-0a42-504a-8d39-3f689e13ad3a",
+        "sceneId": "04c25081-4980-575a-9962-5b5d8b55fce9",
         "x": {
           "type": "number",
-          "value": 8
+          "value": 5
         },
         "y": {
           "type": "number",
-          "value": 16
+          "value": 15
         },
         "direction": "down",
         "fadeSpeed": "2"

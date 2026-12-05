@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "27168002-f091-54a6-8ca7-2e180262a872",
+  "symbol": "trigger_tidepool_cup",
+  "prefabId": "",
+  "name": "Next hole",
+  "x": 14,
+  "y": 5,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "d440dfdf-7bee-5edd-b518-e3059af5abf4",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "1953ff5d-c03b-5ffd-81de-08bc35373bca",
+        "x": {
+          "type": "number",
+          "value": 9
+        },
+        "y": {
+          "type": "number",
+          "value": 15
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

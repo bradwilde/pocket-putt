@@ -8,25 +8,26 @@ import numpy as np
 from PIL import Image
 
 from build_hud import paint_hole_id
+from front_greens import paint_pin_green
 
 ROOT = Path(__file__).resolve().parents[1]
 DMG = np.array([[224, 248, 207], [134, 192, 108], [48, 104, 80], [7, 24, 33]], np.uint8)
 COURSES = [
     ("sideboard", "start", "Mill", ["mill_1", "mill_2", "mill_3", "mill_4", "mill_5", "mill_6"], [
-        "E7B977 AC714F 469C73 593F42", "FFE4AE 60B588 469C73 31845F", "FFE7B5 EE845D 469C73 255448",
+        "E7B977 AC714F 469C73 593F42", "A9D88E 60B588 469C73 31845F", "FFE7B5 EE845D A9D88E 255448",
         "F4DA8B 85B570 498664 23584F", "FFECC4 DA9563 AB5947 563F42", "A0DDD0 62BAB0 348D9A 29566B"]),
     ("switchback", "switchback", "Aqueduct", ["aqueduct_3","aqueduct_green","aqueduct_6","aqueduct_5","aqueduct_1","aqueduct_4"], [
-        "E5C697 AB8268 499879 514651", "FFE6B6 68B59A 499879 317D68", "FFF1CA E9866C 499879 224F54",
+        "E5C697 AB8268 499879 514651", "A2D9A0 68B59A 499879 317D68", "FFF1CA E9866C A2D9A0 224F54",
         "BCD18B 78A37F 48796F 2D5863", "E5CBA4 B2AC91 7F8F8B 4A6472", "B9EBDC 7AD3CD 3E9BB0 37637E"]),
     ("orchard","orchard","Orchard",["park_1","park_2","park_3","park_4","park_5","park_6"], [
-        "EBC188 B77C52 75A056 624B3C", "FFE6AC 93B666 75A056 5D864C", "FFF0C3 D96953 75A056 354F3E",
+        "EBC188 B77C52 75A056 624B3C", "C7D885 93B666 75A056 5D864C", "FFF0C3 D96953 C7D885 354F3E",
         "E1D575 A1B05B 678747 3F6546", "FFDB9A C89852 947646 624F40", "FFD494 D9664F 849D59 435A42"]),
     ("station","station","Railway",["station_rail","station_green","station_cup","station_trees","station_scenery","station_masonry","station_train"],[
-        "EDC5A0 A87D67 4C9B8A 514656", "FFE3AE 6CB5A2 4C9B8A 378071", "FFEBBD E88066 4C9B8A 294E55",
+        "EDC5A0 A87D67 4C9B8A 514656", "9FD6B4 6CB5A2 4C9B8A 378071", "FFEBBD E88066 9FD6B4 294E55",
         "C6D290 83A58B 567E7A 345865", "F3D1A1 C3A079 8A8477 4E5962", "E7D1A7 A87366 648D82 384E5C",
         "FFE0A6 CA785D 4C9B8A 374756"]),
     ("bandstand","bandstand","Bandstand",["bandstand_rail","bandstand_green","bandstand_cup","bandstand_trees","bandstand_scenery","bandstand_pavilion"],[
-        "E9BD8F B28072 688F78 69495F", "FFDCAB 85A98B 688F78 52765F", "FFECB9 F7957B 688F78 3B4B57",
+        "E9BD8F B28072 688F78 69495F", "B2CB92 85A98B 688F78 52765F", "FFECB9 F7957B B2CB92 3B4B57",
         "B4B68F 869888 606F80 414F69", "EDC68E BF9580 8C7E81 605D70", "FFDBA0 CA8B7B 8C6877 514F69"]),
 ]
 HUD = ["FFEDB5", "F2C341", "376E39", "08464A"]
@@ -86,7 +87,8 @@ def check_tile_budget(image):
 def main():
     for number, (asset, scene, label, filenames, colors) in enumerate(COURSES):
         ramps = [HUD] + [ramp.split() for ramp in colors]
-        master = Image.open(ROOT / "design/course-art" / f"{asset}.png")
+        master = Image.open(ROOT / "design/course-art" / f"{asset}.png").convert("RGB")
+        paint_pin_green(master, number, ramps)
         native, attributes = encode(master, ramps)
         paint_hole_id(native, number)
         tile_count = check_tile_budget(native)

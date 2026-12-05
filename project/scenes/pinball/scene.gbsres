@@ -1,0 +1,31 @@
+{
+  "_resourceType": "scene",
+  "id": "1953ff5d-c03b-5ffd-81de-08bc35373bca",
+  "_index": 7,
+  "type": "PUTTING",
+  "name": "Hole 07",
+  "symbol": "scene_pinball",
+  "x": 1536,
+  "y": 0,
+  "width": 20,
+  "height": 18,
+  "backgroundId": "5eb0f169-f1ff-53d2-8b63-6f0b11f08566",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "9d992b6a-e370-5540-b04d-c80b12fe6598",
+    "ed726eb7-905f-5441-a88b-e9dd4d3c330e",
+    "566ad6d6-8b8e-50c4-8d61-b3660dc98f57",
+    "64af0d41-66d0-533e-bf1e-7b1c99226b75",
+    "c1a7eb2f-d775-5001-b24e-81eebc476f22",
+    "690e5419-91bd-544a-a7d8-c2d5f6275cb9"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00168+"
+}

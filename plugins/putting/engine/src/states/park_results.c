@@ -154,19 +154,19 @@ void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t 
     set_bkg_palette(0, 8, park_palette);
     draw_page(SUMMARY);
     for (uint8_t i = 0; i < COURSE_HOLES; ++i) {
-        glyph_at(2, 9 + i, '0', PAPER, FALSE);
-        glyph_at(3, 9 + i, '1' + i, PAPER, FALSE);
-        number_at(12, 9 + i, pars[i], PAPER, FALSE);
-        number_at(17, 9 + i, scorecard[i], PAPER, FALSE);
+        glyph_at(2, 5 + i, '0', PAPER, FALSE);
+        glyph_at(3, 5 + i, '1' + i, PAPER, FALSE);
+        number_at(12, 5 + i, pars[i], PAPER, FALSE);
+        number_at(17, 5 + i, scorecard[i], PAPER, FALSE);
         round_par += pars[i];
     }
     number_at(12, 15, round_par, PAPER, FALSE);
     number_at(17, 15, total, PAPER, FALSE);
-    if (total == round_par) glyph_at(18, 5, 'E', ENAMEL, FALSE);
+    if (total == round_par) glyph_at(18, 3, 'E', ENAMEL, FALSE);
     else {
         uint16_t margin = total > round_par ? total - round_par : round_par - total;
-        uint8_t col = number_at(18, 5, margin, ENAMEL, FALSE);
-        glyph_at(col, 5, total > round_par ? '+' : '-', ENAMEL, FALSE);
+        uint8_t col = number_at(18, 3, margin, ENAMEL, FALSE);
+        glyph_at(col, 3, total > round_par ? '+' : '-', ENAMEL, FALSE);
     }
     DISPLAY_ON;
 }

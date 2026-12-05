@@ -2,15 +2,15 @@
 
 <img src="design/previews/Crazy-Shot-Start-Screen.png" alt="Crazy Shot title screen with a golf ball on the green and the Press Start prompt" width="480">
 
-This edition keeps Gareth Wham’s original animated title and five bank-shot holes, with a new eight-step putting meter, optional bank preview, illustrated course book, and repainted courses. The Chromatic renders the game at its native 160 × 144 resolution.
+The front nine opens with Gareth Wham’s animated wooden-sign title. Each hole has a hand-shaped putting green, an illustrated map, and a landmark that helps you read the shot. The Chromatic renders the game at its native 160 × 144 resolution.
 
 ## Play in your browser
 
-Open the GB Studio web preview and press **Enter** to start. Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↑** to see how the ball will take the first bank. Press **Select** for the course book, including five hole maps and a controls page. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. Its keyboard shortcut for Select is **Shift**.
+Open the GB Studio web preview and press **Enter** to start. Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↑** to preview the first bank. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. Its keyboard shortcut for Select is **Shift**.
 
 ## The course
 
-Play five holes for a total par of 12. Each hole has a landmark to help you read the shot.
+Play nine holes for a total par of 23.
 
 | Hole | Par | What to look for |
 | --- | --- | --- |
@@ -19,10 +19,14 @@ Play five holes for a total par of 12. Each hole has a landmark to help you read
 | 03 | 2 | An apple tree splits the green. Its octagonal timber planter can take a bank from any side. |
 | 04 | 2 | A train stands across the green. Line up both open carriage doors to reach the pin. |
 | 05 | 3 | Follow the three bends past the bandstand. Short putts can set up the corners. |
+| 06 · Tidepool | 2 | Play to the narrow neck, then aim for the hooked shoreline green. A long bank can carry you through in one. |
+| 07 · Pinball | 3 | Two diamond bumpers sit between the tee and a fan-shaped green. Carom off their angled faces or take the outside lane. |
+| 08 · Lockgate | 3 | Pass the lower gate on the right and the upper gate on the left. The pin sits on a narrow shelf beyond the lock. |
+| 09 · Eclipse | 3 | The violet well sends the ball out of the gold ring on the same heading. Angle the entry to reach the scalloped green. |
 
-![Five upgraded courses and the pocket course book, captured from the cartridge](design/previews/Clubhouse-course.png)
+![All nine tees, captured from the front-nine ROM](design/previews/Front-nine.png)
 
-Every putt counts as one stroke. Par gives you a target for each hole. **Park Records ranks the five lowest round totals** and saves them on the cartridge. A qualifying round earns three initials. Earlier rounds keep their place on a tie. Your last initials carry over to the next entry. The five-hole course starts a separate leaderboard. On an existing save, your last three initials carry over and your original two-hole scores stay on the cartridge.
+Every putt counts as one stroke. The scorecard shows each hole’s strokes and the round total against par. **Park Records saves the five lowest front-nine totals** and accepts three initials for a qualifying round. Earlier rounds keep their place on a tie. The nine-hole board uses its own save slots. Two- and five-hole saves retain their scores and supply your last initials when you first qualify.
 
 ## Controls
 
@@ -58,7 +62,7 @@ python tests/playtest_book.py
 python tests/playtest_audio.py
 ```
 
-The tests play the ROM. They start rounds at different points in the title music, play all five holes, bank off the tree planter, shoot through the carriage, finish the zigzag in one or three putts, check the saved five-hole scores after a power cycle, and listen for the cup jingle and Park Records theme.
+The tests drive the ROM with joypad input. They check every tee and course-book page, the planter and diamond rebounds, both lock openings and the Eclipse transfer. They also finish full rounds, read the nine scorecard rows, power-cycle the leaderboard and check that older saves retain their data.
 
 ## Licence
 

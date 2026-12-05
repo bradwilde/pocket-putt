@@ -1,0 +1,31 @@
+{
+  "_resourceType": "scene",
+  "id": "9b330a4e-d86d-57c8-b4c7-67abfba76b9c",
+  "_index": 8,
+  "type": "PUTTING",
+  "name": "Hole 08",
+  "symbol": "scene_lockgate",
+  "x": 1792,
+  "y": 0,
+  "width": 20,
+  "height": 18,
+  "backgroundId": "ca2f1507-bf1c-5783-88ce-ee7e5bd3c9ea",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "67093260-4753-5876-a0fe-4b9e68c327aa",
+    "ef798923-3ce6-5392-9521-d2b027c132ef",
+    "addced97-4b7a-5d7b-929d-a1bdf5cab5bf",
+    "ac1b9d0b-f9a8-5268-88fb-88969e4a0333",
+    "6c582ed5-93aa-5e48-a96b-2b01c9a2fbdc",
+    "4f4a0468-b08b-56a1-a798-7ceefdf0a680"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00168+"
+}

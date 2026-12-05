@@ -1,7 +1,9 @@
-"""Build cartridge tile pages for the six-page pocket course book."""
+"""Build cartridge tile pages for the front-nine pocket course book."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 
+from back_four import BOOK_HOLES, LAYOUTS, book_obstacles
+from front_greens import APRONS
 from build_mill_rails import (
     LEFT_EDGE, RIGHT_EDGE, AQUEDUCT_LEFT, AQUEDUCT_RIGHT, ORCHARD_LEFT,
     ORCHARD_RIGHT, STATION_LEFT, STATION_RIGHT, BANDSTAND_LEFT, BANDSTAND_RIGHT,
@@ -55,7 +57,10 @@ HOLES=[
     ('ORCHARD',2,ORCHARD_LEFT,ORCHARD_RIGHT,(49,119),(84,47),['THE PLANTER','HAS EIGHT','FACES. USE','THE RIM OR','GO WIDE.']),
     ('STATION',2,STATION_LEFT,STATION_RIGHT,(93,119),(76,46),['LINE UP','BOTH DOORS','BEFORE THE','BALL MEETS','THE TRAIN.']),
     ('BANDSTAND',3,BANDSTAND_LEFT,BANDSTAND_RIGHT,(64,36),(75,123),['THREE BENDS.','PLAY EACH','ELBOW SHORT','OR TAKE THE','TRIPLE BANK.']),
-]
+] + BOOK_HOLES
+
+
+PAGE_COUNT = len(HOLES) + 1
 
 
 def book_page(page):
@@ -63,7 +68,8 @@ def book_page(page):
     d=ImageDraw.Draw(im)
     d.rectangle((0,0,159,17),fill=0)
     label(d,(7,5),'COURSE BOOK',3,small=False)
-    label(d,(135,6),f'{page+1}/6',2)
+    counter = f'{page+1}/{PAGE_COUNT}'
+    label(d,(155 - len(counter)*5,6),counter,2)
     d.rectangle((0,128,159,143),fill=0)
     label(d,(5,133),'< >  PAGE',2)
     label(d,(94,133),'A / B  CLOSE',3)
@@ -91,6 +97,10 @@ def book_page(page):
         return (round(44+(p[0]-mx)*.49),round(42+(p[1]-24)*.62))
     outline=list(map(point,left+right[::-1]))
     d.polygon(outline,fill=1,outline=2)
+    apron = APRONS[page-1] if page <= len(APRONS) else LAYOUTS[page-6].apron
+    d.polygon([point(p) for p in apron], fill=2)
+    if page >= 6:
+        book_obstacles(d, page, point)
     if page==3:
         d.polygon([point(p) for p in [(60,67),(74,67),(82,75),(82,89),(74,97),(60,97),(52,89),(52,75)]],fill=0,outline=3)
     if page==4:
@@ -99,64 +109,74 @@ def book_page(page):
     tx,ty=point(tee)
     d.ellipse((tx-2,ty-2,tx+2,ty+2),fill=3)
     cx,cy=point(cup)
-    d.line((cx,cy-7,cx,cy),fill=3)
-    d.polygon([(cx+1,cy-7),(cx+6,cy-5),(cx+1,cy-4)],fill=2)
+    d.line((cx,cy-7,cx,cy),fill=0)
+    d.line((cx-1,cy-7,cx-1,cy),fill=3)
+    d.polygon([(cx+1,cy-7),(cx+6,cy-5),(cx+1,cy-4)],fill=3)
     label(d,(89,41),'CADDIE NOTE',1)
     d.line((89,51,152,51),fill=1)
     for j,line in enumerate(notes):
         label(d,(89,58+9*j),line,0)
-    for n in range(5):
-        d.rectangle((89+n*11,115,96+n*11,117),fill=1 if n==page-1 else 2)
+    for n in range(len(HOLES)):
+        d.rectangle((89+n*7,115,93+n*7,117),fill=1 if n==page-1 else 2)
     return im
 
 
-def compact(data):
-    """Byte RLE: top bit selects a repeated byte, low seven bits are count-1."""
-    out=[]
-    i=0
-    while i<len(data):
-        n=1
-        while n<128 and i+n<len(data) and data[i+n]==data[i]:
-            n+=1
-        if n>=3:
-            out.extend([127+n,data[i]])
-            i+=n
-        else:
-            start=i
-            while i<len(data) and i-start<128:
-                if data[i:i+3]==[data[i]]*3:
-                    break
-                i+=1
-            out.extend([i-start-1,*data[start:i]])
-    return out
+def encode_page(index):
+    """Keep each page in the 128 background-only slots of each VRAM bank."""
+    artwork = book_page(index)
+    tile_ids = {}
+    tilemap = []
+    for y in range(0, 144, 8):
+        for x in range(0, 160, 8):
+            pixels = artwork.crop((x, y, x + 8, y + 8)).tobytes()
+            pattern = bytes(
+                sum(((pixels[row * 8 + col] >> plane) & 1) << (7 - col) for col in range(8))
+                for row in range(8) for plane in (0, 1)
+            )
+            tilemap.append(tile_ids.setdefault(pattern, len(tile_ids)))
+    if len(tile_ids) > 256:
+        raise ValueError(f"Page {index} needs {len(tile_ids)} background tiles")
+    patterns = b"".join(tile_ids)
+    attributes = bytes(8 if n >= 128 else 0 for n in tilemap)
+    return patterns + bytes(n & 127 for n in tilemap) + attributes, len(tile_ids)
 
 
 def encode_book():
-    tables=[]
-    offsets=[]
-    blob=[]
-    for page in range(6):
-        im=book_page(page)
-        tile_ids={}
-        tilemap=[]
-        for y in range(0,144,8):
-            for x in range(0,160,8):
-                px=list(im.crop((x,y,x+8,y+8)).tobytes())
-                tile=tuple(sum(((px[row*8+col]>>bit)&1)<<(7-col) for col in range(8)) for row in range(8) for bit in range(2))
-                tilemap.append(tile_ids.setdefault(tile,len(tile_ids)))
-        assert len(tile_ids)<=256
-        tiles=compact([b for t in tile_ids for b in t])
-        offsets.append((len(blob),len(tiles),len(tile_ids)))
-        blob.extend(tiles+compact(tilemap))
-    tables.append('static const uint8_t book_bytes[] = {\n'+
-        '\n'.join('    '+','.join(map(str,blob[i:i+24]))+',' for i in range(0,len(blob),24))+'\n};')
-    tables.append('static const book_page_t book_pages[] = {\n'+
-        '\n'.join('    {'+', '.join(map(str,p))+'},' for p in offsets)+'\n};')
-    pal=[sum(round(c*31/255)<<(5*i) for i,c in enumerate(bytes.fromhex(v[1:]))) for v in BOOK_COLORS]
-    tables.append('static const uint16_t book_palette[] = {'+', '.join(map(str,pal))+'};')
-    assert len(blob)<14500, len(blob)
-    (STATES/'clubhouse_pages.inc').write_text('// Generated by design/build_clubhouse.py.\n'+'\n\n'.join(tables)+'\n')
-    print('Course book:',len(blob),'ROM bytes;', [t[2] for t in offsets],'tiles per page')
+    # Store complete pages in switchable ROM banks. Page turns transfer tiles
+    # directly from ROM to VRAM and leave the ball, HUD and sprite memory alone.
+    banks = [bytearray()]
+    pages = []
+    for index in range(PAGE_COUNT):
+        data, count = encode_page(index)
+        if len(banks[-1]) + len(data) > 16 * 1024:
+            banks.append(bytearray())
+        pages.append((len(banks) - 1, len(banks[-1]), count))
+        banks[-1].extend(data)
+
+    declarations = []
+    for index, data in enumerate(banks):
+        name = f"book_bank_{index}"
+        declarations.extend((f"BANKREF_EXTERN({name})", f"extern const uint8_t {name}[];"))
+        rows = [", ".join(map(str, data[i:i+20])) for i in range(0, len(data), 20)]
+        source = ("// Generated by design/build_clubhouse.py.\n#pragma bank 255\n"
+                  f"#include <gb/gb.h>\nBANKREF({name})\nconst uint8_t {name}[] = {{\n    "
+                  + ",\n    ".join(rows) + "\n};\n")
+        (STATES / f"clubhouse_{name}.c").write_text(source)
+
+    palette = [
+        sum(round(c * 31 / 255) << (5 * channel)
+            for channel, c in enumerate(bytes.fromhex(color[1:])))
+        for color in BOOK_COLORS
+    ]
+    records = [f"    {{book_bank_{bank} + {offset}, BANK(book_bank_{bank}), {count}}},"
+               for bank, offset, count in pages]
+    (STATES / "clubhouse_pages.inc").write_text(
+        "// Generated by design/build_clubhouse.py.\n" + "\n".join(declarations)
+        + "\nstatic const book_page_t book_pages[] = {\n" + "\n".join(records)
+        + "\n};\nstatic const uint16_t book_palette[] = {" + ", ".join(map(str, palette)) + "};\n"
+    )
+    print(f"{len(pages)} book pages across {len(banks)} ROM banks. "
+          f"Tile counts: {[count for _, _, count in pages]}")
 
 
 if __name__ == "__main__":

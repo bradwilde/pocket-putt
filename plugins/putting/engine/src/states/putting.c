@@ -13,6 +13,10 @@
 #include "data/scene_orchard.h"
 #include "data/scene_station.h"
 #include "data/scene_bandstand.h"
+#include "data/scene_tidepool.h"
+#include "data/scene_pinball.h"
+#include "data/scene_lockgate.h"
+#include "data/scene_eclipse.h"
 #include "math.h"
 #include "angles.inc"
 #include "hud.inc"
@@ -35,6 +39,7 @@ typedef struct {
 #include "orchard_rails.inc"
 #include "station_rails.inc"
 #include "bandstand_rails.inc"
+#include "back_four_rails.inc"
 
 typedef struct {
     uint8_t tee_x, tee_y, cup_x, cup_y, initial_angle, par;
@@ -42,13 +47,14 @@ typedef struct {
     const rail_row_t *rows;
 } hole_t;
 enum { NO_RAIL = 255 };
-enum { MILL, AQUEDUCT, ORCHARD, STATION, BANDSTAND };
+enum { MILL, AQUEDUCT, ORCHARD, STATION, BANDSTAND, TIDEPOOL, PINBALL, LOCKGATE, ECLIPSE };
 static const hole_t course[COURSE_HOLES] = {
     {69, 129, 134, 44, 154, 2, 29, 135, mill_rows},
     {93, 126, 41, 42, 119, 3, 32, 133, aqueduct_rows},
     {49, 119, 84, 47, 148, 2, 30, 132, orchard_rows},
     {93, 119, 76, 46, 128, 2, 31, 132, station_rows},
-    {64, 36, 75, 123, 41, 3, 29, 134, bandstand_rows}
+    {64, 36, 75, 123, 41, 3, 29, 134, bandstand_rows},
+#include "back_four_info.inc"
 };
 static const hole_t *hole;
 static uint8_t hole_index;
@@ -135,6 +141,8 @@ static uint8_t carriage_face(int16_t x, int16_t y) {
     return jamb >= sill ? 90 : 0;
 }
 
+#include "back_four_obstacles.inc"
+
 // Sample the same inset outline for both the sight and the ball.
 static uint8_t rail_at(int16_t x, int16_t y) {
     if (y < Q(hole->top) || y > Q(hole->bottom)) return 0;
@@ -144,6 +152,7 @@ static uint8_t rail_at(int16_t x, int16_t y) {
     if (x > row->right + row->right_slope * (int16_t)eighth) return row->right_tangent;
     if (hole_index == ORCHARD) return planter_face(x, y);
     if (hole_index == STATION) return carriage_face(x, y);
+    if (hole_index >= TIDEPOOL) return back_four_face(hole_index - TIDEPOOL, x, y);
     return NO_RAIL;
 }
 
@@ -162,6 +171,14 @@ static uint8_t advance_ball(trajectory_t *path) {
     }
     path->x += path->vx;
     path->y += path->vy;
+    if (hole_index == ECLIPSE) {
+        int16_t dx = (path->x >> 7) - 51, dy = (path->y >> 7) - 91;
+        if (dx >= -4 && dx <= 4 && dy >= -4 && dy <= 4 && dx * dx + dy * dy <= 16) {
+            // The inlet consumes one travel step. The exit preserves the shot heading.
+            path->x = Q(110);
+            path->y = Q(77);
+        }
+    }
     return tangent != NO_RAIL;
 }
 
@@ -252,6 +269,10 @@ void putting_init(void) BANKED {
     else if (IN_SCENE(scene_orchard)) hole_index = ORCHARD;
     else if (IN_SCENE(scene_station)) hole_index = STATION;
     else if (IN_SCENE(scene_bandstand)) hole_index = BANDSTAND;
+    else if (IN_SCENE(scene_tidepool)) hole_index = TIDEPOOL;
+    else if (IN_SCENE(scene_pinball)) hole_index = PINBALL;
+    else if (IN_SCENE(scene_lockgate)) hole_index = LOCKGATE;
+    else if (IN_SCENE(scene_eclipse)) hole_index = ECLIPSE;
     else hole_index = MILL;
     hole = &course[hole_index];
     hole_pars[hole_index] = hole->par;
