@@ -5,8 +5,8 @@
   "symbol": "trigger_pinball_cup",
   "prefabId": "",
   "name": "Next hole",
-  "x": 11,
-  "y": 5,
+  "x": 7,
+  "y": 4,
   "width": 1,
   "height": 1,
   "prefabScriptOverrides": {},
@@ -18,11 +18,11 @@
         "sceneId": "9b330a4e-d86d-57c8-b4c7-67abfba76b9c",
         "x": {
           "type": "number",
-          "value": 14
+          "value": 5
         },
         "y": {
           "type": "number",
-          "value": 15
+          "value": 28
         },
         "direction": "down",
         "fadeSpeed": "2"

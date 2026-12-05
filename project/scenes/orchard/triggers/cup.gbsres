@@ -5,8 +5,8 @@
   "symbol": "trigger_orchard_cup",
   "prefabId": "",
   "name": "Next hole",
-  "x": 10,
-  "y": 5,
+  "x": 12,
+  "y": 4,
   "width": 1,
   "height": 1,
   "prefabScriptOverrides": {},
@@ -18,11 +18,11 @@
         "sceneId": "790b5899-f39d-5b15-bf32-371b58bfad68",
         "x": {
           "type": "number",
-          "value": 11
+          "value": 6
         },
         "y": {
           "type": "number",
-          "value": 14
+          "value": 27
         },
         "direction": "down",
         "fadeSpeed": "2"

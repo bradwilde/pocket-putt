@@ -5,7 +5,7 @@
   "symbol": "trigger_tidepool_cup",
   "prefabId": "",
   "name": "Next hole",
-  "x": 14,
+  "x": 15,
   "y": 5,
   "width": 1,
   "height": 1,
@@ -18,11 +18,11 @@
         "sceneId": "1953ff5d-c03b-5ffd-81de-08bc35373bca",
         "x": {
           "type": "number",
-          "value": 9
+          "value": 10
         },
         "y": {
           "type": "number",
-          "value": 15
+          "value": 27
         },
         "direction": "down",
         "fadeSpeed": "2"

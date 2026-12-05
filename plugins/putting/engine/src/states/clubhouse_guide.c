@@ -6,6 +6,8 @@
 #include "bankdata.h"
 #include "interrupts.h"
 #include "input.h"
+#include "scroll.h"
+#include "ui.h"
 #include "palette.h"
 
 typedef struct {
@@ -44,6 +46,13 @@ extern void load_background(const background_t *background, UBYTE bank) BANKED;
 
 void clubhouse_guide(uint8_t page) BANKED {
     uint8_t old_hide = hide_sprites;
+    // The modal page is a full-screen map, including when it opens over a
+    // scrolled green. The game loop (and its camera) remains suspended here.
+    int16_t old_scroll = draw_scroll_y;
+    uint8_t old_window_y = win_pos_y;
+    ui_set_pos(0, MENU_CLOSED_Y);
+    draw_scroll_y = 0;
+    SCY_REG = 0;
     hide_sprites = TRUE;
     draw_book_page(page);
     while (TRUE) {
@@ -69,11 +78,14 @@ void clubhouse_guide(uint8_t page) BANKED {
     ReadBankedFarPtr(&bg, (const uint8_t *)&scene->background, current_scene.bank);
     VBK_REG = 0;
     load_background(bg.ptr, bg.bank);
-    SetBankedBkgTiles(0, 0, 20, 18, image_ptr, image_bank);
+    SetBankedBkgTiles(0, 0, image_tile_width, image_tile_height, image_ptr, image_bank);
     VBK_REG = 1;
-    SetBankedBkgTiles(0, 0, 20, 18, image_attr_ptr, image_attr_bank);
+    SetBankedBkgTiles(0, 0, image_tile_width, image_tile_height, image_attr_ptr, image_attr_bank);
     VBK_REG = 0;
     set_bkg_palette(0, 8, (const palette_color_t *)BkgPalette);
+    draw_scroll_y = old_scroll;
+    SCY_REG = (uint8_t)old_scroll;
+    ui_set_pos(0, old_window_y);
     hide_sprites = old_hide;
     if (!hide_sprites) SHOW_SPRITES;
     DISPLAY_ON;

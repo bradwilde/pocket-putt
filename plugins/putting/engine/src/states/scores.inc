@@ -1,6 +1,6 @@
 // GB Studio's slots occupy SRAM banks 0..2. Keep two committed copies in bank 3.
-// Nine-hole scores have their own two slots. Legacy courses share only initials.
-enum { RANK_COUNT = 5, INITIALS_COUNT = 3, SCORE_BANK = 3, SCORE_TAG = 0xc5, COURSE_SAVE_VERSION = 4 };
+// Each course edition has its own pair of slots. Only initials carry forward.
+enum { RANK_COUNT = 5, INITIALS_COUNT = 3, SCORE_BANK = 3, SCORE_TAG = 0xc5, COURSE_SAVE_VERSION = 5 };
 typedef struct {
     uint16_t total;
     char name[INITIALS_COUNT];
@@ -12,7 +12,8 @@ typedef struct {
 } record_save_t;
 static volatile record_save_t * const two_hole = (volatile record_save_t *)0xa040;
 static volatile record_save_t * const five_hole = (volatile record_save_t *)0xa100;
-static volatile record_save_t * const saves = (volatile record_save_t *)0xa180;
+static volatile record_save_t * const original_nine = (volatile record_save_t *)0xa180;
+static volatile record_save_t * const saves = (volatile record_save_t *)0xa200;
 static record_t records[RANK_COUNT];
 static char initials[INITIALS_COUNT];
 static uint8_t save_slot, generation, rank;
@@ -61,8 +62,12 @@ static void load_records(uint16_t total) {
         for (uint8_t i = 0; i < RANK_COUNT; ++i) records[i] = saves[save_slot].records[i];
         for (uint8_t j = 0; j < INITIALS_COUNT; ++j) initials[j] = saves[save_slot].last_name[j];
     } else {
-        const volatile record_save_t *old_course = five_hole;
-        uint8_t old_slot = course_slot(five_hole, 3);
+        const volatile record_save_t *old_course = original_nine;
+        uint8_t old_slot = course_slot(original_nine, 4);
+        if (old_slot == 2) {
+            old_course = five_hole;
+            old_slot = course_slot(five_hole, 3);
+        }
         if (old_slot == 2) {
             old_course = two_hole;
             old_slot = course_slot(two_hole, 2);

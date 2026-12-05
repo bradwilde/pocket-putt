@@ -40,15 +40,15 @@ def write_json(path, value):
         path.write_text(content)
 
 
-def encode(image, ramps, *, full_scene_palette=False):
+def encode(image, ramps, *, full_scene_palette=False, pin_location=None):
     pixels = np.array(image.convert("RGB"), dtype=np.int32)
-    if image.size != (160, 144):
-        raise ValueError(f"Expected a native 160 × 144 master, found {image.size}")
+    if image.width != 160 or image.height % 8:
+        raise ValueError(f"Expected a 160-pixel-wide, tile-aligned master, found {image.size}")
     rgb = np.array([[tuple(bytes.fromhex(color)) for color in ramp] for ramp in ramps],
                    dtype=np.int32)
-    indices = np.empty((144, 160), np.uint8)
+    indices = np.empty((image.height, image.width), np.uint8)
     attributes = []
-    for y in range(0, 144, 8):
+    for y in range(0, image.height, 8):
         for x in range(0, 160, 8):
             tile = pixels[y:y + 8, x:x + 8]
             diff = tile[None, :, :, None, :] - rgb[:, None, None, :, :]
@@ -59,6 +59,12 @@ def encode(image, ramps, *, full_scene_palette=False):
             if len(ramps) == 8 and not full_scene_palette and not (32 <= x <= 136 and 64 <= y <= 88):
                 cost[7] = np.iinfo(np.int64).max
             palette = 0 if y < 16 else int(cost.argmin())
+            # A tiny flag can lose its enamel red to the surrounding green.
+            # Preserve the pin palette on tiles carrying the flag at its cup.
+            if pin_location is not None:
+                cx, cy = pin_location
+                if x-8 < cx < x+9 and y < cy <= y+18 and np.any(np.all(tile == rgb[3,1], axis=2)):
+                    palette = 3
             indices[y:y + 8, x:x + 8] = errors[palette].argmin(axis=-1)
             attributes.append(palette)
     runs = []
@@ -71,7 +77,7 @@ def encode(image, ramps, *, full_scene_palette=False):
 def check_tile_budget(image):
     pixels = np.asarray(image)
     patterns = set()
-    for top in range(0, 144, 8):
+    for top in range(0, image.height, 8):
         for left in range(0, 160, 8):
             tile = pixels[top:top + 8, left:left + 8]
             patterns.add(min(tile[::v, ::h].tobytes() for v in (-1, 1) for h in (-1, 1)))

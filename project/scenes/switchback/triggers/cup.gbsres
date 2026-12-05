@@ -5,7 +5,7 @@
   "symbol": "trigger_switchback_cup",
   "prefabId": "",
   "name": "Next hole",
-  "x": 5,
+  "x": 6,
   "y": 5,
   "width": 1,
   "height": 1,
@@ -18,11 +18,11 @@
         "sceneId": "0ad70b5b-e199-5a63-a45d-774b5f9c9ab9",
         "x": {
           "type": "number",
-          "value": 6
+          "value": 5
         },
         "y": {
           "type": "number",
-          "value": 14
+          "value": 27
         },
         "direction": "down",
         "fadeSpeed": "2"

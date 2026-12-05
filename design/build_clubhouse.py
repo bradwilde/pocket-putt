@@ -2,12 +2,7 @@
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-from back_four import BOOK_HOLES, LAYOUTS, book_obstacles
-from front_greens import APRONS
-from build_mill_rails import (
-    LEFT_EDGE, RIGHT_EDGE, AQUEDUCT_LEFT, AQUEDUCT_RIGHT, ORCHARD_LEFT,
-    ORCHARD_RIGHT, STATION_LEFT, STATION_RIGHT, BANDSTAND_LEFT, BANDSTAND_RIGHT,
-)
+from championship import HOLES
 
 ROOT = Path(__file__).resolve().parents[1]
 STATES = ROOT / "plugins/putting/engine/src/states"
@@ -51,15 +46,6 @@ def label(d, xy, word, color, small=True, space=None):
 
 
 BOOK_COLORS=[INK,TEAL,MINT,CREAM]
-HOLES=[
-    ('MILLPOND',2,LEFT_EDGE,RIGHT_EDGE,(69,129),(134,44),['BANK OFF','THE FAR RAIL','TO REACH','THE PIN.']),
-    ('AQUEDUCT',3,AQUEDUCT_LEFT,AQUEDUCT_RIGHT,(93,126),(41,42),['READ BOTH','ELBOWS. THE','INSIDE RAIL','SETS UP THE','SECOND BANK.']),
-    ('ORCHARD',2,ORCHARD_LEFT,ORCHARD_RIGHT,(49,119),(84,47),['THE PLANTER','HAS EIGHT','FACES. USE','THE RIM OR','GO WIDE.']),
-    ('STATION',2,STATION_LEFT,STATION_RIGHT,(93,119),(76,46),['LINE UP','BOTH DOORS','BEFORE THE','BALL MEETS','THE TRAIN.']),
-    ('BANDSTAND',3,BANDSTAND_LEFT,BANDSTAND_RIGHT,(64,36),(75,123),['THREE BENDS.','PLAY EACH','ELBOW SHORT','OR TAKE THE','TRIPLE BANK.']),
-] + BOOK_HOLES
-
-
 PAGE_COUNT = len(HOLES) + 1
 
 
@@ -75,46 +61,62 @@ def book_page(page):
     label(d,(94,133),'A / B  CLOSE',3)
     if page==0:
         label(d,(8,25),'PUTTING CONTROLS',0,small=False)
-        for y,key,instruction in [(42,'L R','AIM THE PUTTER'),(57,'A','HOLD FOR POWER'),
-                (72,'','RELEASE TO PUTT'),(87,'UP','HOLD TO READ BANK'),
-                (102,'B','RETURN TO TEE')]:
+        for y,key,instruction in [(40,'L R','AIM THE PUTTER'),(53,'A','HOLD FOR POWER'),
+                (66,'','RELEASE TO PUTT'),(79,'UP','READ THE FIRST BANK'),
+                (92,'DOWN','LOOK TOWARD THE CUP'),(105,'B','RETURN TO TEE')]:
             if key:
                 d.rounded_rectangle((8,y-3,32,y+8),radius=2,fill=0)
                 label(d,(20-len(key)*5//2,y),key,2)
             label(d,(40,y),instruction,0)
         label(d,(8,118),'SELECT OPENS THIS BOOK',1)
         return im
-    name,par,left,right,tee,cup,notes=HOLES[page-1]
-    label(d,(7,23),f'0{page} / {name}',0,small=False)
-    label(d,(127,24),f'PAR {par}',1)
+    hole = HOLES[page-1]
+    label(d,(7,23),f'0{page} / {hole.name}',0,small=False)
+    label(d,(127,24),f'PAR {hole.par}',1)
     d.rectangle((6,37,82,118),fill=0)
     for x in range(10,82,9):
         for y in range(41,116,9):
             d.point((x,y),fill=1)
-    xs=[p[0] for p in left+right]
-    mx=(min(xs)+max(xs))/2
+    outline = hole.left + hole.right[::-1]
+    xs, ys = zip(*outline)
+    mx, my = (min(xs)+max(xs))/2, (min(ys)+max(ys))/2
+    sx = min(.58, 68/(max(xs)-min(xs)))
+    sy = min(.69, 66/(max(ys)-min(ys)))
+
     def point(p):
-        return (round(44+(p[0]-mx)*.49),round(42+(p[1]-24)*.62))
-    outline=list(map(point,left+right[::-1]))
-    d.polygon(outline,fill=1,outline=2)
-    apron = APRONS[page-1] if page <= len(APRONS) else LAYOUTS[page-6].apron
-    d.polygon([point(p) for p in apron], fill=2)
-    if page >= 6:
-        book_obstacles(d, page, point)
-    if page==3:
-        d.polygon([point(p) for p in [(60,67),(74,67),(82,75),(82,89),(74,97),(60,97),(52,89),(52,75)]],fill=0,outline=3)
-    if page==4:
-        for a,b in [(36,87),(109,138)]:
-            d.rectangle([point((a,73)),point((b,85))],fill=0,outline=3)
-    tx,ty=point(tee)
+        return round(44+(p[0]-mx)*sx), round(79+(p[1]-my)*sy)
+
+    edge = [point(p) for p in outline]
+    d.polygon(edge,fill=1,outline=2)
+    d.polygon([point(p) for p in hole.apron],fill=2)
+    features = im.copy()
+    marks = ImageDraw.Draw(features)
+    for kind, x, y, *dims in hole.obstacles:
+        if kind in ('carriage','gate'):
+            marks.rectangle([point((x,y)),point(dims)],fill=0,outline=3)
+        elif kind in ('planter','diamond'):
+            r = dims[0]
+            if kind == 'diamond':
+                corners = [(0,-r),(r,0),(0,r),(-r,0)]
+            else:
+                k = round(r * .45)
+                corners = [(-k,-r),(k,-r),(r,-k),(r,k),(k,r),(-k,r),(-r,k),(-r,-k)]
+            marks.polygon([point((x+dx,y+dy)) for dx,dy in corners],fill=0,outline=3)
+        elif kind in ('inlet','outlet'):
+            cx, cy = point((x,y))
+            marks.ellipse((cx-2,cy-2,cx+2,cy+2),fill=2 if kind=='outlet' else 0,outline=2)
+    surface = Image.new('1',im.size)
+    ImageDraw.Draw(surface).polygon(edge,fill=1)
+    im.paste(features,mask=surface)
+    tx,ty=point(hole.tee)
     d.ellipse((tx-2,ty-2,tx+2,ty+2),fill=3)
-    cx,cy=point(cup)
+    cx,cy=point(hole.cup)
     d.line((cx,cy-7,cx,cy),fill=0)
     d.line((cx-1,cy-7,cx-1,cy),fill=3)
     d.polygon([(cx+1,cy-7),(cx+6,cy-5),(cx+1,cy-4)],fill=3)
     label(d,(89,41),'CADDIE NOTE',1)
     d.line((89,51,152,51),fill=1)
-    for j,line in enumerate(notes):
+    for j,line in enumerate(hole.notes):
         label(d,(89,58+9*j),line,0)
     for n in range(len(HOLES)):
         d.rectangle((89+n*7,115,93+n*7,117),fill=1 if n==page-1 else 2)

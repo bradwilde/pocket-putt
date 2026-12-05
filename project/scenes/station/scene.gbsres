@@ -8,7 +8,7 @@
   "x": 768,
   "y": 0,
   "width": 20,
-  "height": 18,
+  "height": 30,
   "backgroundId": "ad155d26-51f7-55d2-95e6-e6e76b6690be",
   "tilesetId": "",
   "colorModeOverride": "none",
@@ -28,5 +28,5 @@
   "playerHit1Script": [],
   "playerHit2Script": [],
   "playerHit3Script": [],
-  "collisions": "00168+"
+  "collisions": "00258+"
 }

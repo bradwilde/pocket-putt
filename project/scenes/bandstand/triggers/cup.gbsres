@@ -5,8 +5,8 @@
   "symbol": "trigger_bandstand_cup",
   "prefabId": "",
   "name": "Next hole",
-  "x": 9,
-  "y": 15,
+  "x": 13,
+  "y": 28,
   "width": 1,
   "height": 1,
   "prefabScriptOverrides": {},
@@ -22,7 +22,7 @@
         },
         "y": {
           "type": "number",
-          "value": 15
+          "value": 21
         },
         "direction": "down",
         "fadeSpeed": "2"

@@ -18,11 +18,11 @@
         "sceneId": "eb931bd9-d4d0-4248-8bfd-204494086e82",
         "x": {
           "type": "number",
-          "value": 11
+          "value": 5
         },
         "y": {
           "type": "number",
-          "value": 15
+          "value": 27
         },
         "direction": "down",
         "fadeSpeed": "2"

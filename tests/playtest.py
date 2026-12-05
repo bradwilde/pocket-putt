@@ -1,7 +1,6 @@
 """Exercise stroke play, nine holes and saved rankings in the actual ROM."""
 
 from io import BytesIO
-from math import dist
 import os
 import struct
 import sys
@@ -11,7 +10,11 @@ from tempfile import TemporaryDirectory
 
 from pyboy import PyBoy
 
-from front_nine_routes import FULL_POWER_FRAMES, PAR_BACK_FOUR, QUICK_ROUTES
+from course_view import check_view
+from front_nine_routes import FULL_POWER_FRAMES, PAR_ROUTES, QUICK_ROUTES
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design"))
+from championship import HOLES
 
 
 def playtest(rom):
@@ -35,7 +38,7 @@ def run_rounds(cart):
         return game
 
     game = boot()
-    first_tee, second_tee = (69, 129), (93, 126)
+    first_tee = HOLES[0].tee
 
     def tap(button, frames=2):
         game.button_press(button)
@@ -49,7 +52,7 @@ def run_rounds(cart):
 
     def ball():
         sprite = game.get_sprite(0)
-        return (sprite.x + 3, sprite.y + 8) if sprite.on_screen else None
+        return (sprite.x + 3, sprite.y + 8 + game.memory[0xff42]) if sprite.on_screen else None
 
     def putt(held=FULL_POWER_FRAMES):
         tap("a", held)
@@ -94,93 +97,77 @@ def run_rounds(cart):
         game.tick(180)
         assert game.screen.image.tobytes() == before, "Results must wait for a button"
 
-    def check_hud_space():
-        # BG tiles are shared across the whole map. A scenery tile that also
-        # backs the HUD acquires changing letters whenever the player shoots.
-        for y in range(2, 18):
-            for x in range(20):
-                assert not (tile(x, y, 1) & 8 and 128 <= tile(x, y) < 152), (x, y)
+    def play_hole(index, route, scout=False):
+        hole = HOLES[index]
+        assert ball() == hole.tee, (hole.name, ball(), hole.tee)
+        capture(f"hole-{index+1:02}")
+        if scout:
+            check_view(game, hole.slug)
+        if scout and hole.height > 144:
+            start = game.memory[0xff42]
+            view = game.screen.image.tobytes()
+            plaque = game.screen.image.crop((0,0,64,16)).tobytes()
+            game.button_press("down")
+            game.tick(120)
+            assert game.memory[0xff42] != start, (hole.name, "scouting never panned")
+            assert game.screen.image.crop((0,0,64,16)).tobytes() == plaque, hole.name
+            capture(f"scout-{index+1:02}")
+            check_view(game, hole.slug)
+            # Pressing A while looking at the pin must not charge a blind shot.
+            game.button("a", delay=30)
+            game.tick(65)
+            game.button_release("down")
+            game.tick(120)
+            assert game.screen.image.tobytes() == view, (hole.name, "scouting changed the lie")
+            tap("select")
+            game.tick(40)
+            assert len(game.screen.image.getcolors(256)) == 4
+            tap("b")
+            game.tick(80)
+            assert game.screen.image.tobytes() == view, (hole.name, "book return")
 
-    def finish_new_holes(par_route=False):
-        for n, tee, turn in [(3, (49,119), 14), (4, (93,119), 13), (5, (64,36), -36)]:
-            next_screen()
-            assert ball() == tee, (n, ball())
-            check_hud_space()
-            capture(f"hole-0{n}")
-            if par_route:
-                at_tee = checkpoint()
-                assert putt()[-1] is not None, f"Hole {n} allows a straight shot"
-                restore(at_tee)
-                if n == 3:
-                    # The guide disappears at the planter rim. A two-bank
-                    # route uses the planter itself as its first contact.
-                    assert sum(game.get_sprite(j).on_screen for j in range(1,7)) < 6
-                    aim("right", 10)
-                    path = putt()
-                    assert path[-1] is None
-                    for contact in [(69,99), (95,125)]:
-                        assert min(dist(p, contact) for p in path if p) <= 3
-                    restore(at_tee)
-                    aim("right", 16)
-                    assert putt()[-1] == (49,31)
-                elif n == 4:
-                    aim("right", 25)
-                    assert putt(held=2)[-1] == (110,94)
-                else:
-                    aim("left", 27)
-                    assert putt(held=2)[-1] == (90,50)
-                    aim("right", 21)
-                    assert putt(held=2)[-1] == (66,67)
-            else:
-                aim("right" if turn > 0 else "left", abs(turn))
-            path = putt()
-            assert path[-1] is None, n
-            if n == 4:
-                crossing = [x for p in path if p for x,y in [p] if 73 <= y <= 86]
-                assert crossing and all(89 <= x <= 107 for x in crossing), crossing
-            if n == 5 and not par_route:
-                for corner in [(79,38), (85,74), (63,70)]:
-                    assert min(dist(p,corner) for p in path if p) <= 4, corner
-        routes = PAR_BACK_FOUR if par_route else QUICK_ROUTES[5:]
-        for n, tee, shots in zip(range(6, 10), [(46,122), (77,124), (113,120), (48,123)], routes):
-            next_screen()
-            assert ball() == tee, (n, ball())
-            check_hud_space()
-            capture(f"hole-0{n}")
-            track = [tee]
-            for i, (clicks, held) in enumerate(shots):
-                aim("right" if clicks >= 0 else "left", abs(clicks))
-                if n == 9 and i == 0 and not par_route:
-                    game.button_press("up")
-                    game.tick(16)
-                    projected = [(s.x+3, s.y+8) for j in range(1,7)
-                                 if (s := game.get_sprite(j)).on_screen]
-                    game.button_release("up")
-                    game.tick(8)
-                    assert any(x >= 108 and y <= 77 for x,y in projected), projected
-                path = putt(held)
-                if n == 9 and i == 0 and not par_route:
-                    assert all(min(dist(p,q) for q in path if q) <= 4 for p in projected)
-                assert (path[-1] is None) == (i == len(shots)-1), (n, i, path[-1])
-                track.extend(p for p in path if p)
-            if n == 7 and not par_route:
-                for cx, cy, radius in [(73,90,11), (99,66,9)]:
-                    assert min(abs(x-cx) + abs(y-cy) for x, y in track) <= radius + 5
-            if n == 8:
-                lower = [x for x,y in track if 94 <= y <= 99]
-                upper = [x for x,y in track if 68 <= y <= 74]
-                assert lower and min(lower) >= 102 and upper and max(upper) <= 63
-            if n == 9:
-                jumps = [(a,b) for a,b in zip(track,track[1:]) if dist(a,b) > 30]
-                assert len(jumps) == 1 and dist(jumps[0][0], (51,91)) < 8
-                assert dist(jumps[0][1], (110,77)) < 4
-        game.tick(130)
-        return ([2,2,3] if par_route else [1,1,1]) + [len(shots) for shots in routes]
+        track = [hole.tee]
+        for shot, (clicks, held) in enumerate(route, 1):
+            aim("right" if clicks > 0 else "left", abs(clicks))
+            path = putt(held)
+            assert (path[-1] is None) == (shot == len(route)), (hole.name, shot, path[-1], route)
+            track.extend(p for p in path if p)
+        if hole.slug == "station":
+            doorway = [x for x,y in track if 111 <= y <= 124]
+            assert doorway and all(96 <= x <= 112 for x in doorway), doorway
+        if hole.slug == "lockgate":
+            lower = [x for x,y in track if 181 <= y <= 187]
+            middle = [x for x,y in track if 131 <= y <= 137]
+            upper = [x for x,y in track if 87 <= y <= 93]
+            assert lower and min(lower) >= 98 and upper and max(upper) <= 54
+            wide = route == PAR_ROUTES[index]
+            assert middle and all(x >= 106 if wide else x <= 57 for x in middle), middle
+        if hole.slug == "eclipse":
+            jumps = [(a,b) for a,b in zip(track,track[1:]) if abs(b[0]-a[0]) > 25]
+            assert len(jumps) == int(route == QUICK_ROUTES[index]), jumps
+            if jumps:
+                inlet,outlet = (mark[1:3] for mark in hole.obstacles)
+                before,after = jumps[0]
+                assert max(abs(a-b) for a,b in zip(before,inlet)) <= 7
+                assert max(abs(a-b) for a,b in zip(after,outlet)) <= 4
+        game.tick(150)
 
-    def check_card(first, second, board, player, prefill="AAA", initials="GJW", par_route=False):
-        scores = [first, second] + finish_new_holes(par_route)
+    def complete_round(routes, extra=0, scout=False):
+        for _ in range(extra):
+            putt(held=2)
+            tap("b")
+        scores = [len(route) for route in routes]
+        scores[0] += extra
+        for index, route in enumerate(routes):
+            play_hole(index, route, scout)
+            if index < len(routes)-1:
+                next_screen()
+        return scores
+
+    def check_card(scores, board, player, prefill="AAA", initials="GJW"):
         assert [number(17, y, 64) for y in (*range(5,14),15)] == scores + [sum(scores)]
-        pars = [2, 3, 2, 2, 3, 2, 3, 3, 3]
+        pars = [3, 4, 4, 4, 5, 3, 4, 5, 4]
+        assert sum(pars) == 36
         assert [number(12, y, 64) for y in (*range(5,14),15)] == pars + [sum(pars)]
         margin = sum(scores) - sum(pars)
         if margin:
@@ -222,135 +209,43 @@ def run_rounds(cart):
         if len(board) == 5 and player is not None:
             capture("records")
 
-    def finish_second():
-        assert ball() == second_tee
-        aim("right", 7)
-        assert putt()[-1] is None
-        game.tick(100)
-
     try:
         assert ball() == first_tee
-        tee_state = checkpoint()
-        direct = putt()
-        assert direct[-1] not in (None, first_tee)
-        assert any(108 <= x <= 111 and 74 <= y <= 78 for x, y in direct)
-        restore(tee_state)
-
-        # Tap is short, hold fires only on release, and the next putt starts at rest.
-        short_rest = putt(held=2)[-1]
-        assert 25 < ((short_rest[0]-69)**2 + (short_rest[1]-129)**2)**0.5 < 33
+        tee = checkpoint()
         game.button_press("a")
-        game.tick(90)
-        assert ball() == short_rest
+        game.tick(FULL_POWER_FRAMES)
+        assert ball() == first_tee
         game.button_release("a")
         game.tick(10)
-        assert ball() not in (short_rest, first_tee)
+        assert ball() not in (first_tee, None)
         tap("b")
         assert ball() == first_tee
-        restore(tee_state)
-
-        # A close miss can be tapped in from its new lie. Play through to read the score.
-        aim("left", 8)
-        wide = putt()
-        assert 9 < min((x-134)**2 + (y-44)**2 for x, y in wide) <= 64
-        assert wide[-1] == (139, 40)
-        assert putt(held=2)[-1] is None
-        tap("b")
-        assert ball() is None, "Re-tee must not reopen a completed hole"
-        next_screen()
-
-        hole_two = checkpoint()
-        blocked = putt()
-        assert blocked[-1] is not None
-        assert any(82 <= x <= 85 and 109 <= y <= 113 for x, y in blocked)
-        restore(hole_two)
-
-        # The elbows also allow two short positional putts and a finish for par.
-        aim("right", 16)
-        assert putt(held=2)[-1] == (93, 96)
-        setup = putt(held=2)[-1]
-        assert 69 <= setup[0] <= 75 and 71 <= setup[1] <= 77
-        assert putt()[-1] is None
-        game.tick(100)
-        check_card(2, 3, [("GJW", 23)], 0, par_route=True)
-        restore(hole_two)
-
-        # A slightly wide first putt still leaves a playable tap-in.
-        aim("right", 8)
-        near = putt()[-1]
-        assert near is not None and 9 < (near[0]-41)**2 + (near[1]-42)**2 <= 160
-        assert putt(held=2)[-1] is None
-        restore(hole_two)
-
-        # Sweep every angle; every ace must visit the aqueduct rail and the
-        # opposite timber face in that order before arriving at the cup.
-        wins = []
-        for click in range(180):
-            heading = checkpoint()
-            path = putt()
-            if path[-1] is None:
-                visible = [p for p in path if p is not None]
-                first = next(i for i, (x, y) in enumerate(visible) if 68 <= x <= 76 and 64 <= y <= 67)
-                assert any(46 <= x <= 54 and 80 <= y <= 85 for x, y in visible[first + 1:])
-                x, y = visible[-1]
-                assert (x-41)**2 + (y-42)**2 <= 36
-                wins.append(click)
-            restore(heading)
-            tap("right")
-        assert wins == [6, 7], wins
-        restore(hole_two)
-        finish_second()
-        check_card(2, 1, [("GJW", 11)], 0)
+        restore(tee)
+        scores = complete_round(PAR_ROUTES, scout=True)
+        assert scores == [h.par for h in HOLES]
+        check_card(scores, [("GJW",36)], 0)
         game.stop(save=True)
         game = boot()
 
-        # Beat the previous round after a cold boot. The lower total must rank first.
-        aim("left", 6)
-        path = putt()
-        visible = [p for p in path if p is not None]
-        hit = min(range(len(visible)), key=lambda i: visible[i][1])
-        bank_x, bank_y = visible[hit]
-        assert 114 <= bank_x <= 118 and 30 <= bank_y <= 32
-        assert visible[hit-3][1] > bank_y and visible[hit+3][1] > bank_y
-        assert path[-1] is None
-        next_screen()
-        finish_second()
-        check_card(1, 1, [("ACE", 10), ("GJW", 11)], 0, "GJW", "ACE")
-
-        # Re-tee while rolling. The shot still counts, and replay starts at zero.
-        next_screen()
-        assert ball() == first_tee
-        aim("left", 6)
-        tap("a", FULL_POWER_FRAMES)
-        game.tick(5)
-        assert ball() != first_tee
-        tap("b")
-        assert ball() == first_tee
-        assert putt()[-1] is None
-        next_screen()
-        finish_second()
-        check_card(2, 1, [("ACE", 10), ("GJW", 11), ("PIP", 11)], 2, "ACE", "PIP")
-
-        # Fill the board, miss the cutoff, then displace the worst round.
-        expected = [("ACE", 10), ("GJW", 11), ("PIP", 11)]
-        last = "PIP"
-        for extra, initials in [(3, "KIT"), (4, "BOB"), (14, None), (4, None), (0, "GJW")]:
-            next_screen()
-            for _ in range(extra):
-                putt(held=2)
-                tap("b")
-            aim("left", 6)
-            assert putt()[-1] is None
-            next_screen()
-            finish_second()
-            rank = sum(score <= extra+10 for _, score in expected)
-            if initials:
-                expected.insert(rank, (initials, extra+10))
-                expected = expected[:5]
-            check_card(extra + 1, 1, expected, rank if initials else None, last, initials)
-            if initials:
-                last = initials
-        print(f"Passed all nine tees, planter rebounds, train passage, triple bank, tidal shelf, both bumpers, lock gates, portal transfer, nine-hole scorecards, short follow-up, full bank, re-tee scoring, replay, local records after power cycle, and {len(wins)} two-bank angles.")
+        # Replay, power-cycle, enter initials, keep tied ranks stable and replace
+        # the worst qualifying round. Add real strokes at the tee for each score.
+        board = [("GJW",36)]
+        last = "GJW"
+        for i,(extra,name) in enumerate([(0,"ACE"), (1,"PIP"), (3,"KIT"),
+                                        (4,"BOB"), (40,None), (1,"GJW")]):
+            if i:
+                next_screen()
+            scores = complete_round(QUICK_ROUTES, extra)
+            total = sum(scores)
+            rank = sum(score <= total for _,score in board)
+            assert (rank < 5) == (name is not None)
+            if name:
+                board.insert(rank, (name, total))
+                board = board[:5]
+            check_card(scores, board, rank if name else None, last, name)
+            if name:
+                last = name
+        print("Passed both complete nine-hole routes, par 36, scouting, course-book return, scoring, replay and saved ranks.")
     finally:
         game.stop(save=False)
 
@@ -386,12 +281,13 @@ def check_wide_scores(cart):
     game = PyBoy(str(cart), ram_file=BytesIO(bytes(32768)), window="null", sound_emulated=False)
     game.set_emulation_speed(0)
     try:
-        quick_round_to_card(game, extra=9991)
+        extra = 10001 - sum(map(len, QUICK_ROUTES))
+        quick_round_to_card(game, extra=extra)
         def row(y):
             start = 0x9800 + y * 32
             return game.memory[0, start:start + 20]
 
-        assert row(5)[15:19] == [64 + int(c) for c in "9992"]
+        assert row(5)[15:19] == [64 + int(c) for c in str(extra + len(QUICK_ROUTES[0]))]
         assert row(15)[15:20] == [64 + int(c) for c in "10001"]
         assert row(5)[14] == row(6)[14], "The score erased the par divider"
         assert row(15)[13:15] == [row(15)[0]] * 2, "Round par and score need a gutter"
@@ -403,11 +299,12 @@ def check_wide_scores(cart):
 def check_record_recovery(cart):
     def slot(generation, initials, records, tag=0xc5):
         rows = b"".join(struct.pack("<H3s", total, name.encode()) for total, name in records)
-        return bytes((tag, 4, generation)) + rows.ljust(25, b"\0") + initials.encode()
+        return bytes((tag, 5, generation)) + rows.ljust(25, b"\0") + initials.encode()
 
-    base = 3 * 8192 + 384
-    previous = [(11, "OLD"), (65535, "MAX")]
-    latest = [(9, "ACE"), (10, "TIE"), (22, "NEW"), (65535, "MAX")]
+    base = 3 * 8192 + 512
+    round_score = sum(map(len, QUICK_ROUTES))
+    previous = [(round_score+1, "OLD"), (65535, "MAX")]
+    latest = [(9, "ACE"), (round_score, "TIE"), (round_score+2, "NEW"), (65535, "MAX")]
     first = slot(255, "OLD", previous)
     second = slot(0, "NEW", latest)
     # The newest complete board wins across the generation wrap. If its
@@ -434,7 +331,7 @@ def check_record_recovery(cart):
             for _ in range(3):
                 tap("a")
             game.tick(50)
-            expected = sorted(old + [(10, name)], key=lambda row: row[0])
+            expected = sorted(old + [(round_score, name)], key=lambda row: row[0])
             for i, (value, _) in enumerate(expected):
                 y = 7 + 2 * i
                 end = 0x9800 + y * 32 + 18
@@ -451,19 +348,20 @@ def check_record_recovery(cart):
 
 
 def check_legacy_save(cart):
-    # Old totals never compete with the front nine. Both slot pairs retain
+    # Old totals never compete on the par-36 course. Older slot pairs retain
     # their original data, including their newest generation after 255 wraps.
     ram = bytearray(32768)
     bank = 3 * 8192
     ram[bank:bank+13] = struct.pack("<BBB5H", 0xc5, 1, 0, 3, 4, 6, 7, 9)
     save = Path(str(cart) + ".ram")
-    for version, base, name in [(2,64,"TWO"), (3,256,"PIP")]:
+    for version, base, name in [(2,64,"TWO"), (3,256,"PIP"), (4,384,"OLD")]:
         for slot, initials in enumerate(("OLD", name)):
             offset = bank + base + slot*31
-            record = struct.pack("<H3s", 5 if version == 3 else 2, initials.encode())
+            historical_score = {2: 2, 3: 5, 4: 17}[version]
+            record = struct.pack("<H3s", historical_score, initials.encode())
             ram[offset:offset+31] = bytes((0xc5,version,(slot-1)%256)) + record*5 + initials.encode()
         save.write_bytes(ram)
-        for finish in ((False, True) if version == 3 else (True,)):
+        for finish in ((False, True) if version >= 3 else (True,)):
             game = PyBoy(str(cart), window="null", sound_emulated=False)
             game.set_emulation_speed(0)
             try:
@@ -477,15 +375,15 @@ def check_legacy_save(cart):
                     start = 0x9800 + 32*7
                     new_name = chr(ord(name[0])-1) + name[1:]
                     assert list(game.memory[start+6:start+9]) == [104+10+ord(c)-65 for c in new_name]
-                    assert list(game.memory[start+16:start+18]) == [105,104]
+                    assert list(game.memory[start+16:start+18]) == [104+int(c) for c in str(sum(map(len, QUICK_ROUTES)))]
                     assert game.memory[start+64+17] == 104+36, "Legacy totals leaked into the board"
             finally:
                 game.stop(save=True)
             data = save.read_bytes()
-            assert data[bank:bank+384] == ram[bank:bank+384], "Overwrote legacy scores"
-            expected = bytes((0xc5,4,0)) if finish else bytes(3)
-            assert data[bank+384:bank+387] == expected, "Only fully confirmed initials may be saved"
-    print("Passed two- and five-hole save isolation, generation wrap, interrupted entry and initials carry-over.")
+            assert data[bank:bank+512] == ram[bank:bank+512], "Overwrote legacy scores"
+            expected = bytes((0xc5,5,0)) if finish else bytes(3)
+            assert data[bank+512:bank+515] == expected, "Only fully confirmed initials may be saved"
+    print("Passed two-hole, five-hole and original front-nine save isolation, generation wrap, interrupted entry and initials carry-over.")
 
 
 if __name__ == "__main__":

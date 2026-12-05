@@ -7,6 +7,8 @@ import sys
 from pyboy import PyBoy
 
 from front_nine_routes import FULL_POWER_FRAMES, QUICK_ROUTES
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design"))
+from championship import HOLES
 
 
 def check_corner_lies(game, point):
@@ -29,25 +31,32 @@ def check_corner_lies(game, point):
                 path.append(p)
         return path
 
-    # The short tap-in left the mill complete. Play the next two holes to
-    # reach the junction of the carriage sill and the sloping station rail.
+    # Start from the completed Millpond. Reach a tight joint through two
+    # legal putts, then shoot out of the corner with a full stroke.
     for hole in range(1, 5):
         tap("a")
-        game.tick(120)
-        if hole >= 3:
+        # A buffered advance can still be finishing the fanfare and fade.
+        for _ in range(260):
+            game.tick()
+            if point(0) == HOLES[hole].tee:
+                break
+        else:
+            raise AssertionError(f"{HOLES[hole].name} did not reach its tee")
+        game.tick(10)
+        if hole in (3, 4):
             tee = BytesIO()
             game.save_state(tee)
             if hole == 3:
-                clicks, held, lie, followup = 76, FULL_POWER_FRAMES, (39, 88), -3
+                setup, lie, followup, rest = [(-4,2),(1,2)], (79,218), 14, (104,173)
             else:
-                clicks, held, lie, followup = -16, 66, (54, 42), -15
-            turn(clicks)
-            assert shoot(held)[-1] == lie
+                setup, lie, followup, rest = [(2,2),(1,FULL_POWER_FRAMES)], (119,110), 30, (44,38)
+            for clicks, held in setup:
+                turn(clicks)
+                path = shoot(held)
+            assert path[-1] == lie, (hole, path[-1])
             turn(followup)
             path = shoot(FULL_POWER_FRAMES)
-            assert max(dist(lie, p) for p in path) > 20, (hole + 1, lie, path[-1])
-            if hole == 3:
-                assert all(89 <= x <= 107 for x, y in path if 72 <= y <= 86)
+            assert max(dist(lie, p) for p in path) > 45 and path[-1] == rest, (hole, lie, path[-1])
             if hole == 4:
                 return
             tee.seek(0)
@@ -63,7 +72,7 @@ def check_putting(rom):
 
     def point(slot):
         sprite = game.get_sprite(slot)
-        return (sprite.x + 3, sprite.y + 8) if sprite.on_screen else None
+        return (sprite.x + 3, sprite.y + 8 + game.memory[0xff42]) if sprite.on_screen else None
 
     def guide():
         return [p for i in range(1, 7) if (p := point(i)) is not None]

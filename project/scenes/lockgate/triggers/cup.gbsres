@@ -5,7 +5,7 @@
   "symbol": "trigger_lockgate_cup",
   "prefabId": "",
   "name": "Next hole",
-  "x": 5,
+  "x": 14,
   "y": 5,
   "width": 1,
   "height": 1,
@@ -18,11 +18,11 @@
         "sceneId": "34d9494a-8351-5619-a2ed-dd82b38f0304",
         "x": {
           "type": "number",
-          "value": 6
+          "value": 13
         },
         "y": {
           "type": "number",
-          "value": 15
+          "value": 27
         },
         "direction": "down",
         "fadeSpeed": "2"

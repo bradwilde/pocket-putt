@@ -9,6 +9,10 @@
 #include "music_manager.h"
 #include "trigger.h"
 #include "data_manager.h"
+#include "bankdata.h"
+#include "camera.h"
+#include "scroll.h"
+#include "ui.h"
 #include "data/scene_switchback.h"
 #include "data/scene_orchard.h"
 #include "data/scene_station.h"
@@ -29,17 +33,7 @@ enum { AIM, CHARGE, ROLL, WIN, SCORECARD };
 enum { POWER_LEVELS = 8, TICKS_PER_POWER_LEVEL = 12 };
 static const uint8_t putt_lengths[POWER_LEVELS] = {30, 46, 64, 84, 104, 124, 144, 164};
 #define Q(v) ((int16_t)((v) * 128))
-typedef struct {
-    int16_t left, right;
-    int8_t left_slope, right_slope;
-    uint8_t left_tangent, right_tangent;
-} rail_row_t;
-#include "mill_rails.inc"
-#include "aqueduct_rails.inc"
-#include "orchard_rails.inc"
-#include "station_rails.inc"
-#include "bandstand_rails.inc"
-#include "back_four_rails.inc"
+#include "championship_rails.h"
 
 typedef struct {
     uint8_t tee_x, tee_y, cup_x, cup_y, initial_angle, par;
@@ -49,12 +43,7 @@ typedef struct {
 enum { NO_RAIL = 255 };
 enum { MILL, AQUEDUCT, ORCHARD, STATION, BANDSTAND, TIDEPOOL, PINBALL, LOCKGATE, ECLIPSE };
 static const hole_t course[COURSE_HOLES] = {
-    {69, 129, 134, 44, 154, 2, 29, 135, mill_rows},
-    {93, 126, 41, 42, 119, 3, 32, 133, aqueduct_rows},
-    {49, 119, 84, 47, 148, 2, 30, 132, orchard_rows},
-    {93, 119, 76, 46, 128, 2, 31, 132, station_rows},
-    {64, 36, 75, 123, 41, 3, 29, 134, bandstand_rows},
-#include "back_four_info.inc"
+#include "championship_info.inc"
 };
 static const hole_t *hole;
 static uint8_t hole_index;
@@ -66,7 +55,11 @@ typedef struct {
 } trajectory_t;
 static trajectory_t ball;
 static uint8_t tee_angle, state, remaining, fraction, repeat, sweep_frames, result_delay, hud_dirty;
-static uint8_t power_level, charge_start, bank_read;
+static uint8_t power_level, charge_start, bank_read, scouting;
+static uint8_t view_top;
+enum { RAIL_CACHE_ROWS = 8, BALL_SCREEN_Y = 80 };
+static rail_row_t rail_cache[RAIL_CACHE_ROWS];
+static uint8_t rail_cache_top;
 static uint8_t fanfare_pending, advance_requested;
 static uint16_t strokes, round_total;
 static void play_contact(const uint8_t *effect) {
@@ -118,42 +111,29 @@ static void position(actor_t *actor, int16_t x, int16_t y) {
     actor->pos.y = PX_TO_SUBPX(y);
 }
 
-// The tree sits in an octagon with a 15 px apothem on the square faces.
-// Compare distances to the nearest square and bevel faces in ball-centre space.
-static uint8_t planter_face(int16_t x, int16_t y) {
-    int16_t dx = x - Q(67), dy = y - Q(82);
-    int16_t ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
-    if (ax >= Q(17) || ay >= Q(17)) return NO_RAIL;
-    int16_t bevel = ax + ay - Q(22);
-    if (bevel >= 363) return NO_RAIL;  // two pixels times sqrt(2), in Q7
-    int16_t square = (ax > ay ? ax : ay) - Q(15);
-    if ((int32_t)bevel * 181 >= (int32_t)square * 256)
-        return (dx < 0) == (dy < 0) ? 135 : 45;
-    return ax >= ay ? 90 : 0;
-}
+#include "championship_obstacles.inc"
 
-// Two sides of a carriage share the same doorway on both faces.
-static uint8_t carriage_face(int16_t x, int16_t y) {
-    if (y <= Q(71) || y >= Q(88)) return NO_RAIL;
-    if (x >= Q(89) && x <= Q(107)) return NO_RAIL;
-    int16_t jamb = x < Q(89) ? x - Q(89) : Q(107) - x;
-    int16_t sill = y < Q(80) ? Q(71) - y : y - Q(88);
-    return jamb >= sill ? 90 : 0;
+// An eight-row slice keeps the active contact data in WRAM. Ball and guide
+// share the cache, fetching a new slice only when they cross its boundary.
+static void cache_rails(uint8_t y) {
+    uint8_t first = y - ((y - hole->top) & (RAIL_CACHE_ROWS - 1u));
+    if (first > hole->bottom - (RAIL_CACHE_ROWS - 1u))
+        first = hole->bottom - (RAIL_CACHE_ROWS - 1u);
+    rail_cache_top = first;
+    MemcpyBanked(rail_cache, hole->rows + (first - hole->top),
+                 sizeof(rail_cache), BANK(championship_rails));
 }
-
-#include "back_four_obstacles.inc"
 
 // Sample the same inset outline for both the sight and the ball.
 static uint8_t rail_at(int16_t x, int16_t y) {
     if (y < Q(hole->top) || y > Q(hole->bottom)) return 0;
-    const rail_row_t *row = &hole->rows[(y >> 7) - hole->top];
+    uint8_t row_y = (uint16_t)y >> 7;
+    if ((uint8_t)(row_y - rail_cache_top) >= RAIL_CACHE_ROWS) cache_rails(row_y);
+    const rail_row_t *row = &rail_cache[row_y - rail_cache_top];
     uint8_t eighth = (y & 127) >> 4;
     if (x < row->left + row->left_slope * (int16_t)eighth) return row->left_tangent;
     if (x > row->right + row->right_slope * (int16_t)eighth) return row->right_tangent;
-    if (hole_index == ORCHARD) return planter_face(x, y);
-    if (hole_index == STATION) return carriage_face(x, y);
-    if (hole_index >= TIDEPOOL) return back_four_face(hole_index - TIDEPOOL, x, y);
-    return NO_RAIL;
+    return championship_face(hole_index, x, y);
 }
 
 // A new shot can start in the subpixel gap where two cushion faces meet.
@@ -188,11 +168,11 @@ static uint8_t advance_ball(trajectory_t *path) {
     path->x += path->vx;
     path->y += path->vy;
     if (hole_index == ECLIPSE) {
-        int16_t dx = (path->x >> 7) - 51, dy = (path->y >> 7) - 91;
+        int16_t dx = (path->x >> 7) - CHAMP_INLET_X, dy = (path->y >> 7) - CHAMP_INLET_Y;
         if (dx >= -4 && dx <= 4 && dy >= -4 && dy <= 4 && dx * dx + dy * dy <= 16) {
             // The inlet consumes one travel step. The exit preserves the shot heading.
-            path->x = Q(110);
-            path->y = Q(77);
+            path->x = Q(CHAMP_OUTLET_X);
+            path->y = Q(CHAMP_OUTLET_Y);
         }
     }
     return tangent != NO_RAIL;
@@ -243,10 +223,31 @@ static void aim_from_ball(uint8_t direction) {
     sight();
 }
 
+// GB Studio scrolls the terrain and all world actors from this camera. Leave
+// an extra eight pixels above the ball for the two-row scoreboard.
+static void update_view(uint8_t snap) {
+    uint8_t look = state == AIM && INPUT_DOWN && scroll_y_max;
+    if (look != scouting) {
+        scouting = look;
+        hud_dirty = TRUE;
+    }
+    int16_t target = (look ? hole->cup_y : (ball.y >> 7)) - BALL_SCREEN_Y;
+    if (target < 0) target = 0;
+    if (target > (int16_t)scroll_y_max) target = scroll_y_max;
+    int16_t delta = target - view_top;
+    if (!snap) {
+        if (delta > 3) delta = 3;
+        else if (delta < -3) delta = -3;
+    }
+    view_top += delta;
+    camera_y = PX_TO_SUBPX(view_top + SCREEN_HEIGHT_HALF);
+}
+
 static void retee(void) {
     ball.x = Q(hole->tee_x);
     ball.y = Q(hole->tee_y);
     aim_from_ball(tee_angle);
+    update_view(TRUE);
 }
 
 static void take_stroke(void) {
@@ -291,6 +292,14 @@ void putting_init(void) BANKED {
     else if (IN_SCENE(scene_eclipse)) hole_index = ECLIPSE;
     else hole_index = MILL;
     hole = &course[hole_index];
+    cache_rails(hole->tee_y);
+    camera_settings = CAMERA_UNLOCKED;
+    camera_x = PX_TO_SUBPX(SCREEN_WIDTH_HALF);
+    scouting = FALSE;
+    for (uint8_t i = 1; i <= 6; ++i) {
+        actors[i].flags &= ~ACTOR_FLAG_PINNED;
+        actors[i].flags |= ACTOR_FLAG_PERSISTENT;
+    }
     hole_pars[hole_index] = hole->par;
     tee_angle = hole->initial_angle;
     strokes = 0;
@@ -300,6 +309,7 @@ void putting_init(void) BANKED {
         round_total = 0;
     }
     retee();
+    draw_hud();
 }
 
 void putting_update(void) BANKED {
@@ -320,6 +330,13 @@ void putting_update(void) BANKED {
                 if (hole_index + 1 < COURSE_HOLES) trigger_activate_at(hole->cup_x >> 3, hole->cup_y >> 3, TRUE);
                 else {
                     state = SCORECARD;
+                    // Results screens own the background map, starting at row
+                    // zero. Resolve the last terrain scroll before replacing it.
+                    ui_set_pos(0, MENU_CLOSED_Y);
+                    overlay_cut_scanline = 150;
+                    camera_y = PX_TO_SUBPX(SCREEN_HEIGHT_HALF);
+                    scroll_update();
+                    pending_w_i = pending_h_i = 0;
                     park_results_open(scorecard, round_total, hole_pars);
                     return;
                 }
@@ -369,7 +386,10 @@ void putting_update(void) BANKED {
             sweep_frames = 0;
         }
         if (refresh_sight) sight();
-        if (INPUT_A_PRESSED) {
+        if (INPUT_A_PRESSED && !INPUT_DOWN) {
+            // A player can start charging as soon as they release Look. Put
+            // the ball back in view before accepting that first charge frame.
+            update_view(TRUE);
             charge_start = (uint8_t)sys_time;
             set_state(CHARGE);
         }
@@ -379,5 +399,6 @@ void putting_update(void) BANKED {
         for (uint8_t i = travel>>6; i && state == ROLL; i--) roll_pixel();
         position(&PLAYER, ball.x >> 7, ball.y >> 7);
     }
+    update_view(FALSE);
     if (hud_dirty) draw_hud();
 }

@@ -96,10 +96,11 @@ def key_label(width, key, value, accent=False):
     draw.rectangle((1, 0, 8, 7), fill=GOLD if accent else PAPER)
     for point in ((1, 0), (1, 7), (8, 0), (8, 7)):
         draw.point(point, fill=INK)
-    if key == "up":
+    if key in ("up", "down"):
+        tip, head = (1, 3) if key == "up" else (6, 4)
         draw.line((4, 2, 4, 5), fill=INK)
-        draw.line((3, 3, 5, 3), fill=INK)
-        draw.point((4, 1), fill=INK)
+        draw.line((3, head, 5, head), fill=INK)
+        draw.point((4, tip), fill=INK)
     else:
         word(draw, 3, 1, key, INK)
     word(draw, 12, 1, value, PAPER)
@@ -134,7 +135,7 @@ def build():
     def add(name, image):
         tables[name] = tile_bytes(image)
 
-    for par in [2, 3]:
+    for par in (3, 4, 5):
         line = strip(96)
         draw = ImageDraw.Draw(line)
         word(draw, 2, 1, "PAR", GOLD)
@@ -145,6 +146,10 @@ def build():
     add("hud_aim_power", key_label(48, "A", "POWER", True))
     add("hud_read_key", key_label(48, "up", "BANK"))
     add("hud_bank_read", text_strip(48, "BANK LINE", GOLD))
+    add("hud_putt", key_label(32, "A", "PUTT", True))
+    for key, name, label in (("up", "bank", "BANK"), ("down", "look", "LOOK")):
+        add(f"hud_{name}", key_label(32, key, label))
+        add(f"hud_{name}_active", key_label(32, key, label, True))
     add("hud_next_key", key_label(48, "A", "NEXT", True))
     add("hud_card_key", key_label(48, "A", "CARD", True))
     # Condensed E/L faces fit the full instruction beside eight separate tiles.
@@ -160,7 +165,7 @@ def build():
             x += 5
     add("hud_release", line)
     add("hud_rolling", text_strip(32, "ROLL", x=2))
-    for result in ("ACE!", "BIRDIE", "PAR", "BOGEY", "DOUBLE", "HOLED"):
+    for result in ("ACE!", "ALBATROSS", "EAGLE", "BIRDIE", "PAR", "BOGEY", "DOUBLE", "HOLED"):
         add("hud_result_" + result.strip("!").lower(), text_strip(48, result, GOLD, 2))
     for name, lit in (("off", False), ("on", True)):
         tables[f"hud_meter_{name}"] = [
