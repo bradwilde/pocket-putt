@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "33d397a5-6ad1-56ae-8449-31406533c26d",
+  "symbol": "trigger_conservatory_cup",
+  "prefabId": "",
+  "name": "Next hole",
+  "x": 4,
+  "y": 5,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "fdbd72ce-bd20-5922-b41d-66973a4e8244",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "19fcf05a-2d0e-5597-a518-f7e48e78b7e1",
+        "x": {
+          "type": "number",
+          "value": 5
+        },
+        "y": {
+          "type": "number",
+          "value": 4
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

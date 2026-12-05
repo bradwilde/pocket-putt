@@ -98,7 +98,7 @@ static void draw_hud(void) {
         draw_meter(fresh);
     } else if (state == WIN) {
         set_bkg_data(HUD_STATUS, 6, result_label());
-        set_bkg_data((uint8_t)(HUD_STATUS + 6u), 6, hole_index + 1 < COURSE_HOLES ? hud_next_key : hud_card_key);
+        set_bkg_data((uint8_t)(HUD_STATUS + 6u), 6, hole_index != ROUND_LAST_HOLE ? hud_next_key : hud_card_key);
     } else if (scroll_y_max) {
         set_bkg_data(HUD_STATUS, 4, hud_putt);
         set_bkg_data((uint8_t)(HUD_STATUS + 4u), 4, bank_read ? hud_bank_active : hud_bank);

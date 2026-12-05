@@ -3,6 +3,10 @@
 #define CHAMP_INLET_Y 159
 #define CHAMP_OUTLET_X 112
 #define CHAMP_OUTLET_Y 139
+#define QUARRY_INLET_X 53
+#define QUARRY_INLET_Y 164
+#define QUARRY_OUTLET_X 106
+#define QUARRY_OUTLET_Y 132
 
 // Face normals are selected against the boundary inflated by the two-pixel ball.
 static uint8_t octagonal_planter(int16_t x, int16_t y, int16_t cx, int16_t cy, int16_t radius) {
@@ -54,6 +58,46 @@ static uint8_t championship_face(uint8_t index, int16_t x, int16_t y) {
         face = rectangular_rail(x, y, Q(59), Q(131), Q(104), Q(137));
         if (face != NO_RAIL) return face;
         return rectangular_rail(x, y, Q(56), Q(87), Q(159), Q(93));
+    case 9:
+        return rectangular_rail(x, y, Q(100), Q(94), Q(109), Q(110));
+    case 10:
+        face = octagonal_planter(x, y, Q(54), Q(102), Q(10));
+        if (face != NO_RAIL) return face;
+        return octagonal_planter(x, y, Q(95), Q(88), Q(9));
+    case 11:
+        face = rectangular_rail(x, y, Q(66), Q(94), Q(82), Q(132));
+        if (face != NO_RAIL) return face;
+        face = rectangular_rail(x, y, Q(92), Q(79), Q(132), Q(85));
+        if (face != NO_RAIL) return face;
+        face = rectangular_rail(x, y, Q(16), Q(141), Q(92), Q(147));
+        if (face != NO_RAIL) return face;
+        return rectangular_rail(x, y, Q(80), Q(180), Q(139), Q(185));
+    case 12:
+        face = rectangular_rail(x, y, Q(50), Q(73), Q(110), Q(78));
+        if (face != NO_RAIL) return face;
+        return octagonal_planter(x, y, Q(104), Q(113), Q(10));
+    case 13:
+        face = octagonal_planter(x, y, Q(97), Q(165), Q(13));
+        if (face != NO_RAIL) return face;
+        return octagonal_planter(x, y, Q(84), Q(101), Q(15));
+    case 15:
+        face = rectangular_rail(x, y, Q(50), Q(150), Q(57), Q(194));
+        if (face != NO_RAIL) return face;
+        face = rectangular_rail(x, y, Q(95), Q(121), Q(102), Q(142));
+        if (face != NO_RAIL) return face;
+        face = rectangular_rail(x, y, Q(58), Q(145), Q(146), Q(151));
+        if (face != NO_RAIL) return face;
+        face = rectangular_rail(x, y, Q(20), Q(108), Q(105), Q(115));
+        if (face != NO_RAIL) return face;
+        return rectangular_rail(x, y, Q(65), Q(80), Q(146), Q(86));
+    case 16:
+        face = diamond_bumper(x, y, Q(111), Q(78), Q(8));
+        if (face != NO_RAIL) return face;
+        return diamond_bumper(x, y, Q(47), Q(146), Q(7));
+    case 17:
+        face = rectangular_rail(x, y, Q(47), Q(62), Q(69), Q(68));
+        if (face != NO_RAIL) return face;
+        return rectangular_rail(x, y, Q(93), Q(62), Q(127), Q(68));
     default: return NO_RAIL;
     }
 }

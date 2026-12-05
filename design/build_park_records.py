@@ -4,7 +4,9 @@ import sys
 
 from PIL import Image, ImageDraw
 
-from build_hud import FONT, LANDMARKS
+from build_hud import FONT
+from championship import HOLES as FRONT
+from back_nine import HOLES as BACK
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "plugins/putting/engine/src/states/park_art.inc"
@@ -76,7 +78,7 @@ def redraw():
             d.rectangle((0, 32, 159, 135), fill=paper)
             for x, label in ((10, "HOLE"), (38, "LANDMARK"), (92, "PAR"), (116, "STROKES")):
                 word(d, x, 33, label, paper + 1)
-            for i, name in enumerate(LANDMARKS):
+            for i, name in enumerate(hole.name for hole in FRONT):
                 y = (5 + i) * 8
                 word(d, 38, y + 1, name, paper + 1)
             for x in (34, 87, 112):
@@ -112,7 +114,8 @@ def redraw():
                 d.line((0, y + 15, 159, y + 15), fill=row + 3)
                 for x in (37, 103):
                     d.line((x, y + 3, x, y + 12), fill=row + 2)
-            word(d, 50, 137, "A  PLAY AGAIN", green + 1)
+            word(d, 22, 137, "A  REPLAY", green + 1)
+            word(d, 98, 137, "B  MENU", green + 1)
         ART.paste(card, (0, 144 * page))
     # The final glyph is the positive score sign. The original 39 remain at
     # their published indices, including the ranking pointer and empty entries.
@@ -121,6 +124,23 @@ def redraw():
     d.line((153, 443, 157, 443), fill=1)
     d.line((155, 441, 155, 445), fill=1)
     ART.save(SOURCE, optimize=True)
+
+
+def back_labels():
+    # Seven tiles span the landmark column, including both printed rules.
+    image = Image.new("L", (56, 72), 0)
+    d = ImageDraw.Draw(image)
+    for row, label in enumerate(hole.name for hole in BACK):
+        assert len(label) <= 10
+        word(d, 6, row * 8 + 1, label, 1)
+    for x in (2, 55):
+        d.line((x, 0, x, 71), fill=2)
+    data = []
+    for y in range(9):
+        for x in range(7):
+            pixels = image.crop((8*x,8*y,8*x+8,8*y+8)).tobytes()
+            data.extend(bitplane(pixels[k:k+8], bit) for k in range(0,64,8) for bit in (0,1))
+    return data
 
 
 def main():
@@ -147,7 +167,7 @@ def main():
                     array("park_palette", palette, "uint16_t") +
                     array("park_tiles", [b for tile in tiles for b in tile]) +
                     array("park_map", tilemap) + array("park_attributes", attributes) +
-                    array("park_glyphs", glyphs))
+                    array("park_glyphs", glyphs) + array("back_landmarks", back_labels()))
 
 
 if __name__ == "__main__":

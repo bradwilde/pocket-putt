@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 3,
+  "id": "9dfca55d-e265-557a-ba86-dd08e07b40a0",
+  "symbol": "trigger_eclipse_round_menu",
+  "prefabId": "",
+  "name": "Return to round menu",
+  "x": 2,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "e6b76729-b6df-5952-905a-0cafab2aca6e",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "72de8727-5025-58a7-8112-f4309e84f145",
+        "x": {
+          "type": "number",
+          "value": 8
+        },
+        "y": {
+          "type": "number",
+          "value": 16
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

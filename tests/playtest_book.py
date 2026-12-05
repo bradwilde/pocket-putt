@@ -60,6 +60,8 @@ def check_title_resume(rom):
         game.button_press('start')
         game.tick(6, True, True)
         game.button_release('start')
+        game.tick(30)
+        game.button('a')
         game.tick(90, True, True)
         sprite = game.get_sprite(0)
         assert (sprite.x + 3, sprite.y + 8) == (69, 129)
@@ -104,7 +106,8 @@ def playtest(rom):
         # Closing with Start returns to the title and consumes the button.
         title_sprite = game.get_sprite(0)
         assert (title_sprite.x + 3, title_sprite.y + 8) != (69, 129)
-        tap('start', 90)
+        tap('start')
+        tap('a', 90)
         tap('a', 180)
         tap('left')
         saved = game.screen.image.tobytes()
@@ -114,7 +117,7 @@ def playtest(rom):
         assert_page(1)
         tap('a')
         assert game.screen.image.tobytes() == saved, 'Closing the book changed the lie, aim, strokes, or course art'
-        print('Passed all ten pocket-book pages, both wrap directions, title return, and mid-hole resume.')
+        print(f'Passed all {PAGE_COUNT} course-book pages, both wrap directions, title return, and mid-hole resume.')
     finally:
         game.stop(save=False)
 

@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "e0f1bb21-48d1-54f6-8ea7-8d6301e6bcd8",
+  "_index": 12,
+  "type": "PUTTING",
+  "name": "Hole 12",
+  "symbol": "scene_foundry",
+  "x": 768,
+  "y": 360,
+  "width": 20,
+  "height": 30,
+  "backgroundId": "8d702330-d8a3-5d3a-a7ce-7b219f8f3c0f",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "9d992b6a-e370-5540-b04d-c80b12fe6598",
+    "ed726eb7-905f-5441-a88b-e9dd4d3c330e",
+    "566ad6d6-8b8e-50c4-8d61-b3660dc98f57",
+    "64af0d41-66d0-533e-bf1e-7b1c99226b75",
+    "c1a7eb2f-d775-5001-b24e-81eebc476f22",
+    "dbbc6ec9-e6ca-5641-b396-6fbf9627ad15",
+    "1a7bcb6e-3b10-53f4-a08b-4b911e37a0af"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00258+"
+}

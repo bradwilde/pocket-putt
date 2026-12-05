@@ -34,6 +34,8 @@ def run_rounds(cart):
         game.set_emulation_speed(0)
         game.tick(180)
         game.button("start")
+        game.tick(30)
+        game.button("a")
         game.tick(80)
         return game
 
@@ -107,7 +109,7 @@ def run_rounds(cart):
             start = game.memory[0xff42]
             view = game.screen.image.tobytes()
             plaque = game.screen.image.crop((0,0,64,16)).tobytes()
-            game.button_press("down")
+            game.button_press("up")
             game.tick(120)
             assert game.memory[0xff42] != start, (hole.name, "scouting never panned")
             assert game.screen.image.crop((0,0,64,16)).tobytes() == plaque, hole.name
@@ -116,7 +118,7 @@ def run_rounds(cart):
             # Pressing A while looking at the pin must not charge a blind shot.
             game.button("a", delay=30)
             game.tick(65)
-            game.button_release("down")
+            game.button_release("up")
             game.tick(120)
             assert game.screen.image.tobytes() == view, (hole.name, "scouting changed the lie")
             tap("select")
@@ -259,6 +261,7 @@ def quick_round_to_card(game, extra=0):
 
     game.tick(180)
     tap("start")
+    tap("a")
     game.tick(100)
     for _ in range(extra):
         game.button("a", delay=2)

@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 1,
+  "id": "8a1114a2-da60-5490-9422-3b792da517d4",
+  "symbol": "trigger_clubhouse_replay_front",
+  "prefabId": "",
+  "name": "Replay from hole 01",
+  "x": 0,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "d93fb0f2-2f7b-5747-bbdd-c7f966830f94",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "12f07015-0a42-504a-8d39-3f689e13ad3a",
+        "x": {
+          "type": "number",
+          "value": 8
+        },
+        "y": {
+          "type": "number",
+          "value": 16
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

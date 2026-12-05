@@ -1,8 +1,8 @@
 # Pocket Putt course design
 
-## The front nine
+## The course
 
-The playable front nine totals par 36. *Windmill Hollow* is the project's art-direction shorthand. The windmill belongs to Hole 01. Each subsequent hole has its own landmark and a putting surface shaped around the approach to the cup.
+The front nine and back nine each total par 36. The full course plays to par 72. *Windmill Hollow* is the project's art-direction shorthand. The windmill belongs to Hole 01. Each subsequent hole has its own landmark and a putting surface shaped around the approach to the cup.
 
 Reuse timber, foliage, stone and water tiles throughout the park. What changes from hole to hole is the silhouette of the lane, the landmark and its position. A player should be able to recall “the hole by the bridge” from the picture alone.
 
@@ -22,12 +22,12 @@ Compose each hole so one feature draws the eye towards a useful stretch of rail.
 
 When reviewing a new layout, look at the native-size screen first. Can the player find the tee, cup and bankable edge at a glance? Then play the putt and check that the rebound matches the visible rail.
 
-The [Hole 01 study](previews/Crazy-Shot-Hole-01.png) shows the original bank shot and art direction. Millpond keeps that approach. The other eight greens extend beyond the screen. Hold Down to scout the route and release to return to the lie. The HUD stays on screen as the ball moves between landing areas.
+The [Hole 01 study](previews/Crazy-Shot-Hole-01.png) shows the original bank shot and art direction. Millpond keeps that approach. The other seventeen greens extend beyond the screen. Hold Up to scout the route and release to return to the lie. The HUD stays on screen as the ball moves between landing areas.
 
 ## Native greens and course maps
 
-[The course layouts](championship.py) hold the nine sets of inner rail edges, tee and cup positions, landing greens, obstacles and caddie notes. Art, rail collision and the pocket maps use these world coordinates. Preserve two pixels of ball clearance when changing a rail. A route should work with the same angle and power whether it is approached on screen or across the camera boundary.
+The [front-nine layouts](championship.py) and [back-nine layouts](back_nine.py) hold all eighteen sets of inner rail edges, tee and cup positions, landing greens, obstacles and caddie notes. Art, rail collision and the pocket maps use these world coordinates. Preserve two pixels of ball clearance when changing a rail. A route should work with the same angle and power whether it is approached on screen or across the camera boundary.
 
 The longer holes use landmarks to explain where to leave a putt. Orchard offers two planter faces. Station asks the player to line up a carriage doorway. Middle Lockgate offers a narrow cut and a wider passage between its basins. Eclipse keeps the shot heading after a well transfer, so the angle into the inlet matters.
 
-The [nine tee views](previews/Front-nine.png) show each starting lie from the cartridge. After changing a layout, run `python design/championship.py` for the native contact tables, `python design/build_championship_art.py` for the painted panoramas and scene links, and `python design/build_clubhouse.py` for the pocket maps.
+The [front-nine tees](previews/Front-nine.png) and [back-nine tees](previews/Back-nine.png) show the starting lies from the cartridge. After changing a layout, run `python design/championship.py` for the native contact tables, `python design/build_championship_art.py` and `python design/build_back_nine_art.py` for the panoramas and scene links, and `python design/build_clubhouse.py` for the pocket maps.

@@ -8,10 +8,6 @@ ROOT = Path(__file__).resolve().parents[1]
 STATES = ROOT / "plugins/putting/engine/src/states"
 DMG = [(224, 248, 207), (134, 192, 108), (48, 104, 80), (7, 24, 33)]
 PAPER, GOLD, SHADE, INK = range(4)
-LANDMARKS = (
-    "MILLPOND", "AQUEDUCT", "ORCHARD", "STATION", "BANDSTAND",
-    "TIDEPOOL", "PINBALL", "LOCKGATE", "ECLIPSE",
-)
 # Six scanlines per letter. The four-bit nibbles describe a four-pixel face.
 FONT = {
     " ": "000000", "!": "222202", "0": "699996", "1": "262227",
@@ -58,12 +54,15 @@ NUMBERS = (
 
 def paint_hole_id(image, hole_index):
     """Stamp the color-indexed source header into an RGB Game Boy background."""
+    from championship import HOLES as front
+    from back_nine import HOLES as back
+    name = (front if hole_index < 9 else back)[hole_index % 9].name
     plaque = Image.new("L", (160, 16), INK)
     draw = ImageDraw.Draw(plaque)
     draw.polygon([(0, 0), (18, 0), (15, 15), (0, 15)], fill=GOLD)
     draw.line([(0, 0), (18, 0)], fill=PAPER)
     draw.line([(0, 15), (15, 15)], fill=SHADE)
-    for x, digit in [(2, 0), (9, hole_index + 1)]:
+    for x, digit in zip((2, 9), divmod(hole_index + 1, 10)):
         for row, bits in enumerate(NUMBERS[digit]):
             # Stretch seven designed rows to ten, keeping the counters open.
             top = 3 + (row * 10 // 7)
@@ -73,11 +72,21 @@ def paint_hole_id(image, hole_index):
                     for y in range(top, bottom + 1):
                         draw.point((x + col + (12 - y) // 4, y), fill=INK)
     word(draw, 21, 1, "HOLE", GOLD)
-    for i in range(len(LANDMARKS)):
+    for i in range(9):
         x = 43 + i * 2
-        draw.line((x, 2, x, 5), fill=PAPER if i == hole_index else
-                  GOLD if i < hole_index else SHADE)
-    word(draw, 19, 9, LANDMARKS[hole_index])
+        draw.line((x, 2, x, 5), fill=PAPER if i == hole_index % 9 else
+                  GOLD if i < hole_index % 9 else SHADE)
+    if len(name) > 9:
+        # A small clubhouse sign face keeps the full GLASSHOUSE name on its brass plaque.
+        face = dict(zip("GLASHOUE", ("344753", "444447", "255755", "347216",
+                                     "557555", "255552", "555552", "746447")))
+        for i, letter in enumerate(name):
+            for y, bits in enumerate(face[letter]):
+                for x in range(3):
+                    if int(bits, 16) & (4 >> x):
+                        draw.point((20 + 4*i + x, 9+y), fill=PAPER)
+    else:
+        word(draw, 19, 9, name)
     draw.line((63, 1, 63, 14), fill=SHADE)
     plaque = plaque.convert("P")
     plaque.putpalette([v for rgb in DMG for v in rgb] + [0] * (768 - 12))
@@ -144,10 +153,10 @@ def build():
         word(draw, 35, 1, "STROKES", GOLD)
         add(f"hud_par_{par}", line)
     add("hud_aim_power", key_label(48, "A", "POWER", True))
-    add("hud_read_key", key_label(48, "up", "BANK"))
+    add("hud_read_key", key_label(48, "down", "BANK"))
     add("hud_bank_read", text_strip(48, "BANK LINE", GOLD))
     add("hud_putt", key_label(32, "A", "PUTT", True))
-    for key, name, label in (("up", "bank", "BANK"), ("down", "look", "LOOK")):
+    for key, name, label in (("down", "bank", "BANK"), ("up", "look", "LOOK")):
         add(f"hud_{name}", key_label(32, key, label))
         add(f"hud_{name}_active", key_label(32, key, label, True))
     add("hud_next_key", key_label(48, "A", "NEXT", True))

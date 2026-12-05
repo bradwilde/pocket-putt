@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "c50ec9a8-e440-5ce6-bd22-c2d7eb1eb35b",
+  "symbol": "trigger_viaduct_cup",
+  "prefabId": "",
+  "name": "Next hole",
+  "x": 6,
+  "y": 5,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "3a380d41-cec9-56f6-9423-a72b70ac3ba7",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "05b82376-5ea8-51b3-839d-350ad38bc44f",
+        "x": {
+          "type": "number",
+          "value": 4
+        },
+        "y": {
+          "type": "number",
+          "value": 18
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

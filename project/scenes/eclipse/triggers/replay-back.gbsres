@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 2,
+  "id": "235fb2c8-3565-507d-bc50-87895c94fcaa",
+  "symbol": "trigger_eclipse_replay_back",
+  "prefabId": "",
+  "name": "Replay from hole 10",
+  "x": 1,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "34d1b556-4a77-5b0d-b8f9-8f4fa8d2ca26",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "cac2ed6f-5273-53c9-962a-c9ae64e55f1c",
+        "x": {
+          "type": "number",
+          "value": 8
+        },
+        "y": {
+          "type": "number",
+          "value": 16
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

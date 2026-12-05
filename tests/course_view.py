@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GREYS = ((224,248,207), (134,192,108), (48,104,80), (7,24,33))
 
 
-@lru_cache(maxsize=9)
+@lru_cache(maxsize=18)
 def course_art(slug):
     path = ROOT / 'assets/backgrounds' / (slug + '.png')
     with Image.open(path) as image:

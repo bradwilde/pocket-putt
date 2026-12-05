@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "013cea7b-80d1-52a5-92a9-d76d3b2bd861",
+  "_index": 17,
+  "type": "PUTTING",
+  "name": "Hole 17",
+  "symbol": "scene_lantern",
+  "x": 2048,
+  "y": 360,
+  "width": 20,
+  "height": 30,
+  "backgroundId": "6fa4d6d8-ab7f-54b9-9a56-067867358789",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "805cb3ef-f6d3-56b9-b753-420f83dcd473",
+    "323692e3-8e12-5e71-bab7-8e3ca59820be",
+    "b8176f51-458e-58bf-a915-c8586a83f430",
+    "027b217d-28fc-5043-bc22-51205ae5ed72",
+    "ad4a9a6d-51b0-57cb-8ec9-a9ad259f05cf",
+    "153b40e3-7284-50ae-84e9-b844fc8cdf73",
+    "be23ec41-e507-54c2-8eee-884a2d1a83b8"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00258+"
+}

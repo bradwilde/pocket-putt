@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 1,
+  "id": "0045de0d-570d-51af-bac5-8f1b1acd966a",
+  "symbol": "trigger_title_start_back",
+  "prefabId": "",
+  "name": "Start back nine",
+  "x": 1,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "2c539a16-367c-5994-a24b-9c73598be239",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "cac2ed6f-5273-53c9-962a-c9ae64e55f1c",
+        "x": {
+          "type": "number",
+          "value": 8
+        },
+        "y": {
+          "type": "number",
+          "value": 16
+        },
+        "direction": "down",
+        "fadeSpeed": "0"
+      }
+    }
+  ],
+  "leaveScript": []
+}

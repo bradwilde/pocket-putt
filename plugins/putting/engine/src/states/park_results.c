@@ -17,7 +17,11 @@ enum { SUMMARY, ENTRY, RECORDS, PAGE_TILES = 20 * 18 };
 enum { WOOD = 4, GOLD = 5, ENAMEL = 6, PAPER = 7, BANK_ONE = 8 };
 enum { FONT = 64, ROW_TOP = 104, ROW_BOTTOM = 144, LARGE = 192, GLYPHS = 40 };
 static uint8_t page, cursor, repeat_delay;
-static uint16_t round_score;
+static uint16_t round_score, round_par;
+static const uint16_t *round_card;
+static const uint8_t *round_pars;
+static uint8_t card_first;
+extern uint8_t return_to_round_menu;
 
 static void draw_page(uint8_t next) {
     uint16_t offset = (uint16_t)next * PAGE_TILES;
@@ -66,6 +70,16 @@ static void glyph_at(uint8_t x, uint8_t y, char c, uint8_t palette, uint8_t plan
     set_bkg_tiles(x, y, 1, height, attr);
     VBK_REG = 0;
     set_bkg_tiles(x, y, 1, height, tiles);
+}
+
+static void text_at(uint8_t x, uint8_t y, const char *text, uint8_t palette) {
+    while (*text) glyph_at(x++, y, *text++, palette, FALSE);
+}
+
+static const char *mode_label(void) {
+    if (round_mode == ROUND_FRONT) return "FRONT";
+    if (round_mode == ROUND_BACK) return "BACK";
+    return "ALL 18";
 }
 
 static uint8_t number_at(uint8_t x, uint8_t y, uint16_t number, uint8_t palette, uint8_t plank) {
@@ -119,6 +133,7 @@ static void draw_initials(void) {
 static void show_records(void) {
     display_off();
     draw_page(RECORDS);
+    text_at(13, 5, mode_label(), ENAMEL);
     for (uint8_t i = 0; i < RANK_COUNT; ++i) {
         uint8_t y = 7 + 2*i;
         uint8_t palette = i == rank ? GOLD : WOOD;
@@ -145,9 +160,50 @@ static void show_records(void) {
     music_load(BANK(song_first_light_Data), &song_first_light_Data);
 }
 
+static void draw_summary(uint8_t first) {
+    display_off();
+    card_first = first;
+    draw_page(SUMMARY);
+    text_at(9, 2, mode_label(), ENAMEL);
+    if (first == SIDE_HOLES) {
+        uint8_t ids[7], attrs[7];
+        memset(attrs, BANK_ONE | PAPER, sizeof(attrs));
+        VBK_REG = 1;
+        set_bkg_data(LARGE, 7 * SIDE_HOLES, back_landmarks);
+        for (uint8_t row = 0; row < SIDE_HOLES; ++row) {
+            for (uint8_t j = 0; j < 7; ++j) ids[j] = LARGE + row * 7 + j;
+            VBK_REG = 1;
+            set_bkg_tiles(4, 5 + row, 7, 1, attrs);
+            VBK_REG = 0;
+            set_bkg_tiles(4, 5 + row, 7, 1, ids);
+        }
+    }
+    for (uint8_t row = 0; row < SIDE_HOLES; ++row) {
+        uint8_t i = first + row;
+        glyph_at(2, 5 + row, '0' + (i + 1) / 10, PAPER, FALSE);
+        glyph_at(3, 5 + row, '0' + (i + 1) % 10, PAPER, FALSE);
+        number_at(12, 5 + row, round_pars[i], PAPER, FALSE);
+        draw_card_strokes(5 + row, round_card[i]);
+    }
+    number_at(12, 15, round_par, PAPER, FALSE);
+    draw_card_strokes(15, round_score);
+    if (round_score == round_par) glyph_at(18, 3, 'E', ENAMEL, FALSE);
+    else {
+        uint16_t margin = round_score > round_par ? round_score - round_par : round_par - round_score;
+        uint8_t col = number_at(18, 3, margin, ENAMEL, FALSE);
+        glyph_at(col, 3, round_score > round_par ? '+' : '-', ENAMEL, FALSE);
+    }
+    if (round_mode == ROUND_ALL)
+        text_at(0, 17, first ? " B FRONT 9   A NEXT " : "     A BACK NINE    ", ENAMEL);
+    DISPLAY_ON;
+}
+
 void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t *pars) BANKED {
-    uint16_t round_par = 0;
+    round_card = scorecard;
+    round_pars = pars;
     round_score = total;
+    round_par = 0;
+    for (uint8_t i = ROUND_FIRST_HOLE; i <= ROUND_LAST_HOLE; ++i) round_par += pars[i];
     load_records(total);
     display_off();
     VBK_REG = 0;
@@ -160,33 +216,32 @@ void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t 
         set_bkg_data(0, TILE_COUNT - 256, park_tiles + 256u * 16);
     load_letters();
     set_bkg_palette(0, 8, park_palette);
-    draw_page(SUMMARY);
-    for (uint8_t i = 0; i < COURSE_HOLES; ++i) {
-        glyph_at(2, 5 + i, '0', PAPER, FALSE);
-        glyph_at(3, 5 + i, '1' + i, PAPER, FALSE);
-        number_at(12, 5 + i, pars[i], PAPER, FALSE);
-        draw_card_strokes(5 + i, scorecard[i]);
-        round_par += pars[i];
-    }
-    number_at(12, 15, round_par, PAPER, FALSE);
-    draw_card_strokes(15, total);
-    if (total == round_par) glyph_at(18, 3, 'E', ENAMEL, FALSE);
-    else {
-        uint16_t margin = total > round_par ? total - round_par : round_par - total;
-        uint8_t col = number_at(18, 3, margin, ENAMEL, FALSE);
-        glyph_at(col, 3, total > round_par ? '+' : '-', ENAMEL, FALSE);
-    }
-    DISPLAY_ON;
+    draw_summary(ROUND_FIRST_HOLE);
 }
 
 uint8_t park_results_update(void) BANKED {
     if (page == RECORDS) {
-        if (!INPUT_A_PRESSED) return FALSE;
+        if (INPUT_B_PRESSED) {
+            music_stop();
+            return_to_round_menu = TRUE;
+            return RESULTS_MENU;
+        }
+        if (!INPUT_A_PRESSED) return RESULTS_WAIT;
         music_stop();
-        return TRUE;
+        return RESULTS_REPLAY;
     }
     if (page == SUMMARY) {
-        if (!INPUT_A_PRESSED) return FALSE;
+        if (round_mode == ROUND_ALL) {
+            if (card_first == 0 && INPUT_PRESSED(J_A | J_RIGHT)) {
+                draw_summary(SIDE_HOLES);
+                return RESULTS_WAIT;
+            }
+            if (card_first == SIDE_HOLES && INPUT_PRESSED(J_B | J_LEFT)) {
+                draw_summary(0);
+                return RESULTS_WAIT;
+            }
+        }
+        if (!INPUT_A_PRESSED) return RESULTS_WAIT;
         if (rank == RANK_COUNT) show_records();
         else {
             cursor = repeat_delay = 0;

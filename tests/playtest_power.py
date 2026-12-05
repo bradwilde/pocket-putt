@@ -80,19 +80,21 @@ def check_putting(rom):
     try:
         game.tick(180)
         game.button("start")
+        game.tick(30)
+        game.button("a")
         game.tick(90)
         tee = point(0)
         assert tee == (69, 129)
         normal = guide()
-        game.button_press("up")
+        game.button_press("down")
         game.tick(12)
         extended = guide()
         assert point(0) == tee
         assert len(extended) == 6
         assert max(dist(tee, p) for p in extended) > max(dist(tee, p) for p in normal) + 25
-        game.button_release("up")
+        game.button_release("down")
         game.tick(8)
-        assert guide() == normal, "Releasing Up must restore the near-field sight"
+        assert guide() == normal, "Releasing Down must restore the near-field sight"
         snapshot = BytesIO()
         game.save_state(snapshot)
 
@@ -173,10 +175,10 @@ def check_putting(rom):
         game.tick(FULL_POWER_FRAMES + 168)
         assert point(0) == (139, 40)
         assert not guide(), "Near-field sight continued past the cup"
-        game.button_press("up")
+        game.button_press("down")
         game.tick(12)
         assert not guide(), "Bank sight continued past the cup"
-        game.button_release("up")
+        game.button_release("down")
         game.tick(4)
         game.button("a", delay=2)
         game.tick(32)

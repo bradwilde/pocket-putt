@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "7d6d7154-7236-51d2-ab2f-04341c326096",
+  "_index": 18,
+  "type": "PUTTING",
+  "name": "Hole 18",
+  "symbol": "scene_clubhouse",
+  "x": 2304,
+  "y": 360,
+  "width": 20,
+  "height": 31,
+  "backgroundId": "503920ce-64db-5d44-be7f-04e6ba8b2d6a",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "9d992b6a-e370-5540-b04d-c80b12fe6598",
+    "ed726eb7-905f-5441-a88b-e9dd4d3c330e",
+    "566ad6d6-8b8e-50c4-8d61-b3660dc98f57",
+    "64af0d41-66d0-533e-bf1e-7b1c99226b75",
+    "c1a7eb2f-d775-5001-b24e-81eebc476f22",
+    "de845fb2-2104-5cdc-8b49-6fa77ea83c50",
+    "1a7bcb6e-3b10-53f4-a08b-4b911e37a0af"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "0026c+"
+}

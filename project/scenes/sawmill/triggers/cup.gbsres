@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "db875d83-a0c8-591c-988d-57da24377f87",
+  "symbol": "trigger_sawmill_cup",
+  "prefabId": "",
+  "name": "Next hole",
+  "x": 14,
+  "y": 5,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "60e345c2-ffb0-5091-b5ee-4a6d708636fa",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "013cea7b-80d1-52a5-92a9-d76d3b2bd861",
+        "x": {
+          "type": "number",
+          "value": 5
+        },
+        "y": {
+          "type": "number",
+          "value": 5
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

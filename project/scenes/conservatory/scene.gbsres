@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "6c7d8008-1b02-556b-ae8e-3f92bb4030e0",
+  "_index": 14,
+  "type": "PUTTING",
+  "name": "Hole 14",
+  "symbol": "scene_conservatory",
+  "x": 1280,
+  "y": 360,
+  "width": 20,
+  "height": 29,
+  "backgroundId": "2726f4f9-2979-5867-905a-7ed96bb8507c",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "67093260-4753-5876-a0fe-4b9e68c327aa",
+    "ef798923-3ce6-5392-9521-d2b027c132ef",
+    "addced97-4b7a-5d7b-929d-a1bdf5cab5bf",
+    "ac1b9d0b-f9a8-5268-88fb-88969e4a0333",
+    "6c582ed5-93aa-5e48-a96b-2b01c9a2fbdc",
+    "f23800bf-26b5-5a3e-8647-f0e43207a2e1",
+    "fe3298ea-d81b-5479-8629-62f65b63888d"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00244+"
+}

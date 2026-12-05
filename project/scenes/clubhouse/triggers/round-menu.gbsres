@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 3,
+  "id": "1ad9c241-5597-599f-9d15-dbd8289ab87d",
+  "symbol": "trigger_clubhouse_round_menu",
+  "prefabId": "",
+  "name": "Return to round menu",
+  "x": 2,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "733fc0ec-e471-5d44-866d-8274781e0c31",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "72de8727-5025-58a7-8112-f4309e84f145",
+        "x": {
+          "type": "number",
+          "value": 8
+        },
+        "y": {
+          "type": "number",
+          "value": 16
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

@@ -1,5 +1,6 @@
 """Exercise the attract loop and interrupt it at different points in the actual ROM."""
 from pathlib import Path
+import sys
 
 from pyboy import PyBoy
 
@@ -36,9 +37,11 @@ def playtest_title(rom):
                     assert any(audible[cup:hidden])
                     first = path.index((57, 115), hidden)
             game.button("start")
+            game.tick(15)
+            game.button("a")
             game.tick(60)
             sprite = game.get_sprite(0)
-            assert (sprite.x + 3, sprite.y + 8) == (69, 129), "Start must reach the first tee"
+            assert (sprite.x + 3, sprite.y + 8) == (69, 129), "Confirming Front Nine must reach the first tee"
             for _ in range(20):
                 game.tick(1, True, True)
                 pcm = game.sound.ndarray
@@ -48,5 +51,5 @@ def playtest_title(rom):
 
 
 if __name__ == "__main__":
-    playtest_title(Path(__file__).resolve().parents[1] / "build" / "PocketPutt.gbc")
+    playtest_title(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build" / "PocketPutt.gbc")
     print("Passed title music, two complete bank-and-drop loops and five Start timings.")

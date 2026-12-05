@@ -2,15 +2,15 @@
 
 <img src="design/previews/Pocket-Putt-Start-Screen.png" alt="Pocket Putt title screen with a golf ball on the green and the Press Start prompt" width="480">
 
-The front nine opens beneath a wooden Pocket Putt sign, with the original ball animation and title music. Each hole has a hand-shaped putting green, an illustrated map, and a landmark that helps you read the shot. The Chromatic renders the game at its native 160 × 144 resolution.
+The course opens beneath a wooden Pocket Putt sign, with the original ball animation and title music. Each hole has a hand-shaped putting green, an illustrated map, and a landmark that helps you read the shot. The Chromatic renders the game at its native 160 × 144 resolution.
 
 ## Play in your browser
 
-Open the GB Studio web preview and press **Enter** to start. Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↑** to preview the first bank. Hold **↓** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. Its keyboard shortcut for Select is **Shift**.
+Press **Enter** at the title, choose **Front Nine**, **Back Nine**, or **All 18** with **↑ / ↓**, then press **Z** or **Enter** to tee off. Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. Its keyboard shortcut for Select is **Shift**.
 
 ## The course
 
-Play nine holes for **par 36**. Millpond opens with a chance at an ace. The other eight greens scroll, giving each tee shot a landing area and an approach to plan.
+Both nines play to **par 36**, for **par 72** across all 18. Back Nine starts at Hole 10. All 18 carries the same score across the turn. Millpond opens with a chance at an ace, and the scrolling greens give you room to play for a landing spot.
 
 | Hole | Par | What to look for |
 | --- | --- | --- |
@@ -23,25 +23,38 @@ Play nine holes for **par 36**. Millpond opens with a chance at an ace. The othe
 | 07 · Pinball | 4 | Three diamond bumpers offer caroms through the middle and a longer lane around the outside. |
 | 08 · Lockgate | 5 | Cross the first gate on the right. At the middle gate, choose the narrow left cut or wider right passage before approaching the upper lock. |
 | 09 · Eclipse | 4 | The violet well sends the ball out of the gold ring on the same heading. A well-placed entry skips a bend. |
+| 10 · Viaduct | 4 | Play around the bridge pier and bank back onto the pin terrace. |
+| 11 · Apiary | 3 | Thread the gap between two hives for a chance at an ace. |
+| 12 · Foundry | 4 | Pick a side of the casting bed on the downhill approach. |
+| 13 · Quarry | 5 | Take the haul road around the benches or send a putt through the mine shaft. |
+| 14 · Glasshouse | 4 | Choose a path around the raised beds to set up the flag. |
+| 15 · Cascade | 3 | Read the first bank from above the falls to reach the lower shelf. |
+| 16 · Sawmill | 4 | Use the ends of the timber rails to switch lanes. |
+| 17 · Lantern | 4 | The pointed stone lanterns can turn the ball toward the last dogleg. |
+| 18 · Clubhouse | 5 | Cross the terraces and line up the trophy arch in front of the home green. |
 
 ![All nine tees, captured from the front-nine ROM](design/previews/Front-nine.png)
 
-Every putt counts as one stroke. The scorecard shows each hole’s strokes and the round total against par. **Park Records saves the five lowest front-nine totals** and accepts three initials for a qualifying round. Earlier rounds keep their place on a tie. The par-36 course keeps a separate board. It carries forward the last initials from the earlier course and preserves its records in their original save slots.
+Every putt counts as one stroke. The scorecard shows each hole against par. **Park Records** keeps five scores for each round type. Front Nine continues using the par-36 records from the previous edition. Earlier rounds keep their place on a tie.
+
+![Back nine tees captured from the 18-hole ROM](design/previews/Back-nine.png)
 
 ## Controls
 
 | Action | Chromatic | GB Studio web preview |
 | --- | --- | --- |
-| Start a round | Start | Enter |
+| Open round menu | Start | Enter |
+| Choose a round / tee off | Up or Down / A or Start | ↑ or ↓ / Z or Enter |
 | Aim in two-degree steps, or hold to sweep | Left / Right | ← / → |
 | Short putt | Tap A | Tap Z |
 | Choose one of eight strengths (one notch every 0.2 seconds, full at 1.4 seconds) | Hold A and release on the desired notch | Hold Z, then release |
-| Look ahead on a scrolling hole | Hold Down | Hold ↓ |
-| Preview the first bank | Hold Up | Hold ↑ |
+| Look ahead on a scrolling hole | Hold Up | Hold ↑ |
+| Preview the first bank | Hold Down | Hold ↓ |
 | Open the course book from the title or while aiming | Select | Select button in player |
 | Turn pages / close the book | Left or Right / A or B | ← or → / Z or X |
 | Return to the tee, keeping the strokes already taken | B | X |
 | Advance after a hole, continue from the scorecard, or play again | A | Z |
+| Return to the round menu from Park Records | B | X |
 | Change a letter when entering initials | Up / Down | ↑ / ↓ |
 | Confirm a letter / go back one letter | A / B | Z / X |
 
@@ -58,12 +71,13 @@ Place the exported ROM at `build/PocketPutt.gbc`. From the repository root, run 
 ```sh
 python tests/playtest_title.py
 python tests/playtest.py
+python tests/playtest_modes.py
 python tests/playtest_power.py
 python tests/playtest_book.py
 python tests/playtest_audio.py
 ```
 
-The tests drive the ROM with joypad input. They check every tee and course-book page, the planter and diamond rebounds, both lock openings and the Eclipse transfer. They also finish full rounds, read the nine scorecard rows, power-cycle the leaderboard and check that older saves retain their data.
+The tests drive the ROM with joypad input. They exercise all three rounds, every course-book page, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
 
 ## Licence
 

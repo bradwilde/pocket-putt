@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "83d10b94-6b8e-5f57-b188-5c88227e319e",
+  "_index": 16,
+  "type": "PUTTING",
+  "name": "Hole 16",
+  "symbol": "scene_sawmill",
+  "x": 1792,
+  "y": 360,
+  "width": 20,
+  "height": 30,
+  "backgroundId": "4d24a4b0-4730-5581-8b1e-2618624feb0b",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "67093260-4753-5876-a0fe-4b9e68c327aa",
+    "ef798923-3ce6-5392-9521-d2b027c132ef",
+    "addced97-4b7a-5d7b-929d-a1bdf5cab5bf",
+    "ac1b9d0b-f9a8-5268-88fb-88969e4a0333",
+    "6c582ed5-93aa-5e48-a96b-2b01c9a2fbdc",
+    "fec572c0-1273-5e11-81e7-411b81418e9d",
+    "fe3298ea-d81b-5479-8629-62f65b63888d"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00258+"
+}

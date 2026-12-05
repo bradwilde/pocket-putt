@@ -348,19 +348,25 @@ def paint_obstacles(image, hole, colors, turf_mask):
 
 def paint(index, hole, ramps):
     colors = [['#'+c for c in palette] for palette in ramps]
-    wood,turf = colors[1:3]
     if index == 0:
         # Preserve the hand-painted introduction at its original native scale.
         image = Image.open(MASTERS/'sideboard.png').convert('RGB')
         paint_pin_green(image, 0, ramps)
         return image, Image.new('L', image.size)
     image,landmarks = landscape(index, hole, colors)
+    return paint_surface(image, landmarks, hole, ramps, STRIPES[index], paint_obstacles)
+
+
+def paint_surface(image, landmarks, hole, ramps, stripe_direction, obstacle_painter):
+    """Paint the same timber, tee and pin on both sides of the course."""
+    colors = [['#'+c for c in palette] for palette in ramps]
+    wood,turf = colors[1:3]
     outline = hole.left + hole.right[::-1]
     mask = Image.new('L', image.size)
     ImageDraw.Draw(mask).polygon(outline, fill=255)
     paint_timber(image, outline, mask, wood)
     y,x = np.indices((image.height, image.width))
-    run,rise = STRIPES[index]
+    run,rise = stripe_direction
     stripe = Image.fromarray((((x*run+y*rise)//32) % 2 * 255).astype(np.uint8))
     grass = Image.new('RGB',image.size,turf[2])
     grass.paste(turf[3], (0,0,*image.size), stripe)
@@ -374,7 +380,7 @@ def paint(index, hole, ramps):
         d.rectangle((bx,ty-3,bx+1,ty+3),fill=wood[1])
         d.point((bx,ty-3),fill=wood[0])
     paint_apron(image,hole.apron,outline,[],hole.cup,10,8,ramps)
-    paint_obstacles(image,hole,colors,mask)
+    obstacle_painter(image,hole,colors,mask)
     d.rectangle((0,0,159,15),fill=colors[0][3])
     d.line((0,16,159,16),fill=wood[3])
     d.line((0,17,159,17),fill=wood[0])
@@ -466,8 +472,10 @@ def connect_round():
         trigger=json.loads(path.read_text())
         trigger.update(x=h.cup[0]//8,y=h.cup[1]//8)
         args=trigger['script'][0]['args']
-        tx,ty=HOLES[(i+1)%len(HOLES)].tee
-        args['x']['value'],args['y']['value']=tx//8,ty//8
+        # The back-nine art builder owns the turn from Eclipse to Viaduct.
+        if i + 1 < len(HOLES):
+            tx,ty=HOLES[i+1].tee
+            args['x']['value'],args['y']['value']=tx//8,ty//8
         write_json(path,trigger)
     path=SCENES/'title/triggers/start-round.gbsres'
     trigger=json.loads(path.read_text())

@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "2196d0d2-33ce-5a3a-a1bd-4308effd1a21",
+  "_index": 13,
+  "type": "PUTTING",
+  "name": "Hole 13",
+  "symbol": "scene_quarry",
+  "x": 1024,
+  "y": 360,
+  "width": 20,
+  "height": 31,
+  "backgroundId": "32f188a3-7454-5719-a3a0-1084562b7fe9",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "f8fd58b4-3309-5cc5-99c8-e9d47e816a1b",
+    "4136ac0c-3b1c-53c9-9f24-0b4676aa38f1",
+    "a4dd8447-3b3b-5c9d-878c-b9a835617f5a",
+    "d941e94a-564b-50ff-b90f-46f0313a1f14",
+    "06d6f449-06e1-59d8-aae6-b9b047b9f3c9",
+    "dae08ea4-2cca-5582-8bee-424634760be7",
+    "6924d659-b6d0-52c5-b1d3-a1f9de9a665e"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "0026c+"
+}

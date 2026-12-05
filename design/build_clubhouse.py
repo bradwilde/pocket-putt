@@ -1,8 +1,11 @@
-"""Build cartridge tile pages for the front-nine pocket course book."""
+"""Build cartridge tile pages for the 18-hole pocket course book."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-from championship import HOLES
+from championship import HOLES as FRONT_NINE
+from back_nine import HOLES as BACK_NINE
+
+HOLES = [*FRONT_NINE, *BACK_NINE]
 
 ROOT = Path(__file__).resolve().parents[1]
 STATES = ROOT / "plugins/putting/engine/src/states"
@@ -62,8 +65,8 @@ def book_page(page):
     if page==0:
         label(d,(8,25),'PUTTING CONTROLS',0,small=False)
         for y,key,instruction in [(40,'L R','AIM THE PUTTER'),(53,'A','HOLD FOR POWER'),
-                (66,'','RELEASE TO PUTT'),(79,'UP','READ THE FIRST BANK'),
-                (92,'DOWN','LOOK TOWARD THE CUP'),(105,'B','RETURN TO TEE')]:
+                (66,'','RELEASE TO PUTT'),(79,'UP','LOOK TOWARD THE CUP'),
+                (92,'DOWN','READ THE FIRST BANK'),(105,'B','RETURN TO TEE')]:
             if key:
                 d.rounded_rectangle((8,y-3,32,y+8),radius=2,fill=0)
                 label(d,(20-len(key)*5//2,y),key,2)
@@ -71,7 +74,7 @@ def book_page(page):
         label(d,(8,118),'SELECT OPENS THIS BOOK',1)
         return im
     hole = HOLES[page-1]
-    label(d,(7,23),f'0{page} / {hole.name}',0,small=False)
+    label(d,(7,23),f'{page:02} / {hole.name}',0,small=False)
     label(d,(127,24),f'PAR {hole.par}',1)
     d.rectangle((6,37,82,118),fill=0)
     for x in range(10,82,9):
@@ -118,8 +121,8 @@ def book_page(page):
     d.line((89,51,152,51),fill=1)
     for j,line in enumerate(hole.notes):
         label(d,(89,58+9*j),line,0)
-    for n in range(len(HOLES)):
-        d.rectangle((89+n*7,115,93+n*7,117),fill=1 if n==page-1 else 2)
+    for n in range(9):
+        d.rectangle((89+n*7,115,93+n*7,117),fill=1 if n==(page-1)%9 else 2)
     return im
 
 

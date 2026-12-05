@@ -70,6 +70,8 @@ def playtest_audio(rom, full_board=False):
     try:
         game.tick(180)
         game.button("start")
+        game.tick(30)
+        game.button("a")
         game.tick(80)
         assert audible_runs("left", 8) == [], "Aiming should be quiet"
         tap("right")
@@ -107,7 +109,7 @@ def playtest_audio(rom, full_board=False):
                 tap("a")
         # Check the opening, and keep listening through another full phrase.
         for window in (60, 480, 120):
-            assert sum(audible_runs("b", window)) > window // 3, "Missing Park Records theme"
+            assert sum(audible_runs("right", window)) > window // 3, "Missing Park Records theme"
         tap("a")
         for _ in range(100):
             game.tick(1, True, True)
