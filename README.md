@@ -35,7 +35,7 @@ Every putt counts as one stroke. The scorecard shows each hole’s strokes and t
 | Start a round | Start | Enter |
 | Aim in two-degree steps, or hold to sweep | Left / Right | ← / → |
 | Short putt | Tap A | Tap Z |
-| Choose one of eight strengths | Hold A and release on the desired notch | Hold Z, then release |
+| Choose one of eight strengths (one notch every 0.2 seconds, full at 1.4 seconds) | Hold A and release on the desired notch | Hold Z, then release |
 | Preview the first bank | Hold Up | Hold ↑ |
 | Open the course book from the title or while aiming | Select | Select button in player |
 | Turn pages / close the book | Left or Right / A or B | ← or → / Z or X |

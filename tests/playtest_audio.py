@@ -5,7 +5,7 @@ import sys
 
 from pyboy import PyBoy
 
-from front_nine_routes import QUICK_ROUTES
+from front_nine_routes import FULL_POWER_FRAMES, QUICK_ROUTES
 
 
 def playtest_audio(rom, full_board=False):
@@ -26,15 +26,15 @@ def playtest_audio(rom, full_board=False):
     def course_map():
         return b"".join(bytes(game.memory[0x9800 + 32*y:0x9800 + 32*y + 20]) for y in (2,5,9,14))
 
-    def audible_runs(button, frames=200, held_frames=2, early_advance=None):
-        """Count consecutive audible frames after an input, including its attack."""
+    def audible_runs(button, after_release, held_frames=2, early_advance=None):
+        """Listen from press until the specified number of frames after release."""
         runs = []
         previous_active = False
         sunk_at = None
         chord_frames = 0
         starting_map = course_map()
         game.button_press(button)
-        for frame in range(frames):
+        for frame in range(held_frames + after_release):
             if frame == held_frames:
                 game.button_release(button)
             if early_advance and sunk_at is not None:
@@ -72,7 +72,7 @@ def playtest_audio(rom, full_board=False):
         tap("right")
         for _ in range(6):
             tap("left")
-        tap_length, knock_length, cup_length, *celebration = audible_runs("a", frames=310, held_frames=32, early_advance=full_board)
+        tap_length, knock_length, cup_length, *celebration = audible_runs("a", 278, FULL_POWER_FRAMES, early_advance=full_board)
         assert 0 < tap_length < knock_length < cup_length
         assert 95 <= sum(celebration) <= 120, "Expected a separate two-bar jingle after the cup"
         if not full_board:
@@ -80,7 +80,7 @@ def playtest_audio(rom, full_board=False):
         game.tick(120)
         for _ in range(7):
             tap("right")
-        tap2, knock1, knock2, cup2, *final_celebration = audible_runs("a", frames=310, held_frames=32, early_advance=full_board)
+        tap2, knock1, knock2, cup2, *final_celebration = audible_runs("a", 278, FULL_POWER_FRAMES, early_advance=full_board)
         assert abs(sum(final_celebration) - sum(celebration)) <= 2
         for actual, expected in zip(
             (tap2, knock1, knock2, cup2),
@@ -96,10 +96,10 @@ def playtest_audio(rom, full_board=False):
                     tap("right" if clicks > 0 else "left")
                 if i+1 == len(shots):
                     # Every cup should play its fanfare, even with an early A.
-                    runs = audible_runs("a", frames=310, held_frames=held, early_advance=full_board)
+                    runs = audible_runs("a", 278, held, early_advance=full_board)
                     assert sum(runs) >= sum(celebration) + cup_length, (n, runs)
                 else:
-                    audible_runs("a", frames=200, held_frames=held)
+                    audible_runs("a", 168, held)
                     assert game.get_sprite(0).on_screen, "Setup stroke unexpectedly sank"
             if n < len(QUICK_ROUTES):
                 if not full_board:

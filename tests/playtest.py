@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from pyboy import PyBoy
 
-from front_nine_routes import PAR_BACK_FOUR, QUICK_ROUTES
+from front_nine_routes import FULL_POWER_FRAMES, PAR_BACK_FOUR, QUICK_ROUTES
 
 
 def playtest(rom):
@@ -51,8 +51,8 @@ def run_rounds(cart):
         sprite = game.get_sprite(0)
         return (sprite.x + 3, sprite.y + 8) if sprite.on_screen else None
 
-    def putt(full=True):
-        tap("a", 32 if full else 2)
+    def putt(held=FULL_POWER_FRAMES):
+        tap("a", held)
         path = []
         for _ in range(190):
             game.tick()
@@ -125,12 +125,12 @@ def run_rounds(cart):
                     assert putt()[-1] == (49,31)
                 elif n == 4:
                     aim("right", 25)
-                    assert putt(full=False)[-1] == (110,94)
+                    assert putt(held=2)[-1] == (110,94)
                 else:
                     aim("left", 27)
-                    assert putt(full=False)[-1] == (90,50)
+                    assert putt(held=2)[-1] == (90,50)
                     aim("right", 21)
-                    assert putt(full=False)[-1] == (66,67)
+                    assert putt(held=2)[-1] == (66,67)
             else:
                 aim("right" if turn > 0 else "left", abs(turn))
             path = putt()
@@ -158,7 +158,7 @@ def run_rounds(cart):
                     game.button_release("up")
                     game.tick(8)
                     assert any(x >= 108 and y <= 77 for x,y in projected), projected
-                path = putt(full=held == 32)
+                path = putt(held)
                 if n == 9 and i == 0 and not par_route:
                     assert all(min(dist(p,q) for q in path if q) <= 4 for p in projected)
                 assert (path[-1] is None) == (i == len(shots)-1), (n, i, path[-1])
@@ -237,7 +237,7 @@ def run_rounds(cart):
         restore(tee_state)
 
         # Tap is short, hold fires only on release, and the next putt starts at rest.
-        short_rest = putt(full=False)[-1]
+        short_rest = putt(held=2)[-1]
         assert 25 < ((short_rest[0]-69)**2 + (short_rest[1]-129)**2)**0.5 < 33
         game.button_press("a")
         game.tick(90)
@@ -254,7 +254,7 @@ def run_rounds(cart):
         wide = putt()
         assert 9 < min((x-134)**2 + (y-44)**2 for x, y in wide) <= 64
         assert wide[-1] == (139, 40)
-        assert putt(full=False)[-1] is None
+        assert putt(held=2)[-1] is None
         tap("b")
         assert ball() is None, "Re-tee must not reopen a completed hole"
         next_screen()
@@ -267,8 +267,8 @@ def run_rounds(cart):
 
         # The elbows also allow two short positional putts and a finish for par.
         aim("right", 16)
-        assert putt(full=False)[-1] == (93, 96)
-        setup = putt(full=False)[-1]
+        assert putt(held=2)[-1] == (93, 96)
+        setup = putt(held=2)[-1]
         assert 69 <= setup[0] <= 75 and 71 <= setup[1] <= 77
         assert putt()[-1] is None
         game.tick(100)
@@ -279,7 +279,7 @@ def run_rounds(cart):
         aim("right", 8)
         near = putt()[-1]
         assert near is not None and 9 < (near[0]-41)**2 + (near[1]-42)**2 <= 160
-        assert putt(full=False)[-1] is None
+        assert putt(held=2)[-1] is None
         restore(hole_two)
 
         # Sweep every angle; every ace must visit the aqueduct rail and the
@@ -321,7 +321,7 @@ def run_rounds(cart):
         next_screen()
         assert ball() == first_tee
         aim("left", 6)
-        tap("a", 32)
+        tap("a", FULL_POWER_FRAMES)
         game.tick(5)
         assert ball() != first_tee
         tap("b")
@@ -337,7 +337,7 @@ def run_rounds(cart):
         for extra, initials in [(3, "KIT"), (4, "BOB"), (14, None), (4, None), (0, "GJW")]:
             next_screen()
             for _ in range(extra):
-                putt(full=False)
+                putt(held=2)
                 tap("b")
             aim("left", 6)
             assert putt()[-1] is None

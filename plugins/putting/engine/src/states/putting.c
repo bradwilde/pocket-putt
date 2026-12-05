@@ -26,7 +26,7 @@
 #include "clubhouse_guide.h"
 
 enum { AIM, CHARGE, ROLL, WIN, SCORECARD };
-enum { POWER_LEVELS = 8, TAP_TICKS = 6, LEVEL_TICKS = 4 };
+enum { POWER_LEVELS = 8, TICKS_PER_POWER_LEVEL = 12 };
 static const uint8_t putt_lengths[POWER_LEVELS] = {30, 46, 64, 84, 104, 124, 144, 164};
 #define Q(v) ((int16_t)((v) * 128))
 typedef struct {
@@ -334,8 +334,7 @@ void putting_update(void) BANKED {
             // Use the LCD clock so meter artwork and long bank reads never
             // change how much physical button time a given strength takes.
             uint8_t held = (uint8_t)(sys_time - charge_start);
-            uint8_t level = 1;
-            if (held >= TAP_TICKS) level = 2u + (uint8_t)(held - TAP_TICKS) / LEVEL_TICKS;
+            uint8_t level = 1u + held / TICKS_PER_POWER_LEVEL;
             if (level > POWER_LEVELS) level = POWER_LEVELS;
             if (level != power_level) {
                 power_level = level;

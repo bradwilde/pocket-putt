@@ -6,7 +6,7 @@ import sys
 
 from pyboy import PyBoy
 
-from front_nine_routes import QUICK_ROUTES
+from front_nine_routes import FULL_POWER_FRAMES, QUICK_ROUTES
 
 
 def check_corner_lies(game, point):
@@ -38,13 +38,13 @@ def check_corner_lies(game, point):
             tee = BytesIO()
             game.save_state(tee)
             if hole == 3:
-                clicks, held, lie, followup = 76, 32, (39, 88), -3
+                clicks, held, lie, followup = 76, FULL_POWER_FRAMES, (39, 88), -3
             else:
-                clicks, held, lie, followup = -16, 23, (54, 42), -15
+                clicks, held, lie, followup = -16, 66, (54, 42), -15
             turn(clicks)
             assert shoot(held)[-1] == lie
             turn(followup)
-            path = shoot(32)
+            path = shoot(FULL_POWER_FRAMES)
             assert max(dist(lie, p) for p in path) > 20, (hole + 1, lie, path[-1])
             if hole == 3:
                 assert all(89 <= x <= 107 for x, y in path if 72 <= y <= 86)
@@ -102,12 +102,19 @@ def check_putting(rom):
         # the near rail. The slow repeated tap cadence never reaches it here.
         assert swept and all(y >= tee[1] for _, y in swept), swept
 
-        def putt(frames):
+        def meter():
+            # Read the bottom row of all eight bars on the rendered screen.
+            screen = game.screen.image
+            return [screen.getpixel((99 + 8 * i, 14)) for i in range(8)]
+
+        def putt(frames, expected_meter=None):
             snapshot.seek(0)
             game.load_state(snapshot)
             game.button_press("a")
-            game.tick(frames)
+            game.tick(frames, True)
             assert point(0) == tee, "Holding A must keep the ball at its lie"
+            if expected_meter is not None:
+                assert meter() == expected_meter, f"Wrong power display after {frames} frames"
             game.button_release("a")
             path = []
             for _ in range(190):
@@ -116,22 +123,30 @@ def check_putting(rom):
             assert None not in path and len(set(path[-15:])) == 1
             return path
 
-        full = putt(90)
-        assert putt(32)[-1] == full[-1], "Full power must latch"
+        # These are the eight original shot endpoints from the Millpond tee.
+        # Check both sides of each twelve-frame selection window, allowing
+        # two frames for the input poll and the LCD to show the new segment.
+        rests = [(87, 105), (97, 92), (108, 78), (98, 85),
+                 (83, 98), (68, 111), (52, 124), (37, 133)]
+        snapshot.seek(0)
+        game.load_state(snapshot)
+        game.button_press("a")
+        game.tick(6, True)
+        lit, unlit = meter()[:2]
+        assert lit != unlit
+        assert putt(2)[-1] == rests[0], "A quick tap must still take a short putt"
+        for index, rest in enumerate(rests):
+            bars = [lit] * (index + 1) + [unlit] * (7 - index)
+            for held in (12 * index + 4, 12 * (index + 1) - 1):
+                assert putt(held, bars)[-1] == rest, (held, rest)
+        full = putt(FULL_POWER_FRAMES)
+        assert putt(300, [lit] * 8)[-1] == full[-1], "Full power must latch across a timer wrap"
         # Every projected marker, including those past the initial angled
         # timber face, must fall on the actual shot. A fast shot can advance
         # three pixels between samples.
         assert all(min(dist(p, actual) for actual in full) <= 3 for p in extended)
         assert max(x for x, _ in extended) < tee[0] + 55, "The sight continued through the rail"
 
-        # Test every release tick. Interior levels have short timing windows
-        # and two release ticks may legitimately select the same strength.
-        rests = []
-        for held in range(2, 37):
-            rest = putt(held)[-1]
-            if not rests or rest != rests[-1]:
-                rests.append(rest)
-        assert len(rests) == len(set(rests)) == 8, rests
         assert 27 < dist(tee, rests[0]) < 32 and rests[-1] == full[-1]
         # The different releases must stop progressively farther along the
         # same banked path, even after it changes direction.
@@ -145,8 +160,8 @@ def check_putting(rom):
         for _ in range(8):
             game.button("left", delay=2)
             game.tick(6)
-        game.button("a", delay=32)
-        game.tick(200)
+        game.button("a", delay=FULL_POWER_FRAMES)
+        game.tick(FULL_POWER_FRAMES + 168)
         assert point(0) == (139, 40)
         assert not guide(), "Near-field sight continued past the cup"
         game.button_press("up")
@@ -166,4 +181,4 @@ def check_putting(rom):
 if __name__ == "__main__":
     rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build/PocketPutt.gbc"
     check_putting(rom)
-    print("Passed eight release strengths, tap distance, full-power latch, held aim, both sights at the cup, bank prediction and both corner escapes.")
+    print("Passed the slower eight-step meter, original shot distances, full-power latch, held aim, both sights at the cup, bank prediction and both corner escapes.")
