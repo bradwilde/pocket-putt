@@ -156,6 +156,21 @@ static uint8_t rail_at(int16_t x, int16_t y) {
     return NO_RAIL;
 }
 
+// A new shot can start in the subpixel gap where two cushion faces meet.
+// Try both sides of the incoming line first, then rotate by 30 degrees to
+// find a full step back onto the green. Every candidate uses the normal rails.
+static uint8_t escape_joint(trajectory_t *path, uint8_t incoming) {
+    uint8_t angle = incoming < 135 ? incoming + 45 : incoming - 135;
+    for (uint8_t i = 0; i < 6; ++i) {
+        heading(path, angle);
+        if (rail_at(path->x + path->vx, path->y + path->vy) == NO_RAIL) return TRUE;
+        heading(path, angle < 90 ? angle + 90 : angle - 90);
+        if (rail_at(path->x + path->vx, path->y + path->vy) == NO_RAIL) return TRUE;
+        angle = angle < 165 ? angle + 15 : angle - 165;
+    }
+    return FALSE;
+}
+
 // Preview and live play share the same one-pixel sweep, including the
 // reverse at a joint when its second rail blocks the reflected step.
 static uint8_t advance_ball(trajectory_t *path) {
@@ -166,7 +181,8 @@ static uint8_t advance_ball(trajectory_t *path) {
         heading(path, outgoing < 0 ? outgoing + 180 : outgoing);
         if (rail_at(path->x + path->vx, path->y + path->vy) != NO_RAIL) {
             heading(path, incoming < 90 ? incoming + 90 : incoming - 90);
-            if (rail_at(path->x + path->vx, path->y + path->vy) != NO_RAIL) return TRUE;
+            if (rail_at(path->x + path->vx, path->y + path->vy) != NO_RAIL &&
+                !escape_joint(path, incoming)) return TRUE;
         }
     }
     path->x += path->vx;
@@ -198,7 +214,7 @@ static void sight(void) {
                 if (!available_banks) visible = FALSE;
                 else --available_banks;
             }
-            if (bank_read && at_cup(&preview)) visible = FALSE;
+            if (at_cup(&preview)) visible = FALSE;
         }
         if (visible) {
             position(&actors[i], preview.x >> 7, preview.y >> 7);

@@ -10,7 +10,66 @@ sys.path.insert(0, str(ROOT / 'design'))
 from build_clubhouse import book_page, PAGE_COUNT
 
 
+def check_title_resume(rom):
+    game = PyBoy(str(rom), window='null', sound_emulated=True, sound_volume=100)
+    game.set_emulation_speed(0)
+
+    def ball():
+        sprite = game.get_sprite(0)
+        return (sprite.x - 1, sprite.y + 8) if sprite.on_screen else None
+
+    def audio_active():
+        pcm = game.sound.ndarray[:game.sound.raw_buffer_head // 2]
+        return int(pcm.max()) - int(pcm.min()) > 1
+
+    try:
+        game.tick(295, True, True)
+        assert 57 < ball()[0] < 78  # Midway from the tee to the first rail.
+        game.button('select')
+        game.tick(430, True, True)
+        assert len(game.screen.image.getcolors(256)) == 4, 'Opening the title guide did not draw its four-color page'
+        book = game.screen.image.tobytes()
+        assert not audio_active(), 'Attract music continued while its ball animation was suspended'
+        game.button_press('up')
+        game.tick(3)
+        game.button_press('a')
+        game.tick(4, True, True)
+        game.button_release('a')
+        path, heard = [], False
+        for _ in range(145):
+            game.tick(1, True, True)
+            path.append(ball())
+            heard |= audio_active()
+        assert game.screen.image.tobytes() != book, 'Holding Up trapped the book after A was released'
+        rail = path.index((78, 119))
+        cup = path.index((106, 110), rail)
+        assert None in path[cup:], 'Resumed title ball missed its sink animation'
+        assert heard, 'Title music did not resume'
+        game.button_release('up')
+        # Start on the first visible frame after closing a second read.
+        game.button('select')
+        game.tick(30, True, True)
+        book = game.screen.image.tobytes()
+        game.button('b')
+        for _ in range(45):
+            game.tick(1, True, True)
+            if game.screen.image.tobytes() != book:
+                break
+        else:
+            raise AssertionError('Title guide did not close')
+        game.button_press('start')
+        game.tick(6, True, True)
+        game.button_release('start')
+        game.tick(90, True, True)
+        sprite = game.get_sprite(0)
+        assert (sprite.x + 3, sprite.y + 8) == (69, 129)
+        assert not audio_active(), 'Title audio leaked onto the green'
+    finally:
+        game.stop(save=False)
+
+
 def playtest(rom):
+    check_title_resume(rom)
     game = PyBoy(str(rom), window='null', sound_emulated=False)
     game.set_emulation_speed(0)
 

@@ -22,9 +22,33 @@ static uint8_t latest_slot(uint8_t a, uint8_t b, uint8_t gen_a, uint8_t gen_b) {
     return b && (!a || (uint8_t)(gen_b - gen_a) == 1);
 }
 
+static uint8_t valid_initials(const volatile char *name) {
+    for (uint8_t i = 0; i < INITIALS_COUNT; ++i) {
+        if (name[i] < 'A' || name[i] > 'Z') return FALSE;
+    }
+    return TRUE;
+}
+
+static uint8_t valid_slot(const volatile record_save_t *slot, uint8_t version) {
+    if (slot->tag != SCORE_TAG || slot->version != version || !valid_initials(slot->last_name)) return FALSE;
+    // Only initials are imported from earlier course formats.
+    if (version != COURSE_SAVE_VERSION) return TRUE;
+    uint8_t filled = 0;
+    uint16_t previous = 0;
+    for (uint8_t i = 0; i < RANK_COUNT; ++i) {
+        uint16_t total = slot->records[i].total;
+        if (!total) continue;
+        // A committed board has consecutive, sorted rounds from rank one.
+        if (i != filled || total < COURSE_HOLES || total < previous ||
+            !valid_initials(slot->records[i].name)) return FALSE;
+        previous = total;
+        ++filled;
+    }
+    return filled != 0;
+}
+
 static uint8_t course_slot(const volatile record_save_t *slots, uint8_t version) {
-    return latest_slot(slots[0].tag == SCORE_TAG && slots[0].version == version,
-                       slots[1].tag == SCORE_TAG && slots[1].version == version,
+    return latest_slot(valid_slot(&slots[0], version), valid_slot(&slots[1], version),
                        slots[0].generation, slots[1].generation);
 }
 

@@ -76,6 +76,14 @@ static uint8_t number_at(uint8_t x, uint8_t y, uint16_t number, uint8_t palette,
     return x;
 }
 
+static void draw_card_strokes(uint8_t y, uint16_t value) {
+    // Extend long scores into the unused right margin, preserving the par divider.
+    uint8_t right = 17;
+    if (value >= 1000u) ++right;
+    if (value >= 10000u) ++right;
+    number_at(right, y, value, PAPER, FALSE);
+}
+
 static void draw_initials(void) {
     for (uint8_t i = 0; i < INITIALS_COUNT; ++i) {
         uint8_t base = LARGE + i * 4, col = 4 + i * 5;
@@ -157,11 +165,11 @@ void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t 
         glyph_at(2, 5 + i, '0', PAPER, FALSE);
         glyph_at(3, 5 + i, '1' + i, PAPER, FALSE);
         number_at(12, 5 + i, pars[i], PAPER, FALSE);
-        number_at(17, 5 + i, scorecard[i], PAPER, FALSE);
+        draw_card_strokes(5 + i, scorecard[i]);
         round_par += pars[i];
     }
     number_at(12, 15, round_par, PAPER, FALSE);
-    number_at(17, 15, total, PAPER, FALSE);
+    draw_card_strokes(15, total);
     if (total == round_par) glyph_at(18, 3, 'E', ENAMEL, FALSE);
     else {
         uint16_t margin = total > round_par ? total - round_par : round_par - total;

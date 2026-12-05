@@ -1,4 +1,4 @@
-"""Exercise the power ladder and held bank sight on the compiled cartridge."""
+"""Exercise the power ladder, both sights and cushion joints on the cartridge."""
 from io import BytesIO
 from math import dist
 from pathlib import Path
@@ -6,6 +6,56 @@ import sys
 
 from pyboy import PyBoy
 
+from front_nine_routes import QUICK_ROUTES
+
+
+def check_corner_lies(game, point):
+    def tap(button, held=2):
+        game.button(button, delay=held)
+        game.tick(held + 6)
+
+    def turn(clicks):
+        for _ in range(abs(clicks)):
+            tap("right" if clicks > 0 else "left")
+
+    def shoot(held):
+        game.button_press("a")
+        game.tick(held)
+        game.button_release("a")
+        path = []
+        for _ in range(160):
+            game.tick()
+            if (p := point(0)) is not None:
+                path.append(p)
+        return path
+
+    # The short tap-in left the mill complete. Play the next two holes to
+    # reach the junction of the carriage sill and the sloping station rail.
+    for hole in range(1, 5):
+        tap("a")
+        game.tick(120)
+        if hole >= 3:
+            tee = BytesIO()
+            game.save_state(tee)
+            if hole == 3:
+                clicks, held, lie, followup = 76, 32, (39, 88), -3
+            else:
+                clicks, held, lie, followup = -16, 23, (54, 42), -15
+            turn(clicks)
+            assert shoot(held)[-1] == lie
+            turn(followup)
+            path = shoot(32)
+            assert max(dist(lie, p) for p in path) > 20, (hole + 1, lie, path[-1])
+            if hole == 3:
+                assert all(89 <= x <= 107 for x, y in path if 72 <= y <= 86)
+            if hole == 4:
+                return
+            tee.seek(0)
+            game.load_state(tee)
+        for clicks, held in QUICK_ROUTES[hole]:
+            turn(clicks)
+            shoot(held)
+        assert point(0) is None
 
 def check_putting(rom):
     game = PyBoy(str(rom), window="null", sound_emulated=False)
@@ -87,6 +137,28 @@ def check_putting(rom):
         # same banked path, even after it changes direction.
         rest_frames = [min(range(len(full)), key=lambda i: dist(rest, full[i])) for rest in rests]
         assert all(a < b for a, b in zip(rest_frames, rest_frames[1:])), rest_frames
+
+        # Leave a six-pixel tap-in. The cup catches the ball before the
+        # first marker in either sight, so neither may point through the pin.
+        snapshot.seek(0)
+        game.load_state(snapshot)
+        for _ in range(8):
+            game.button("left", delay=2)
+            game.tick(6)
+        game.button("a", delay=32)
+        game.tick(200)
+        assert point(0) == (139, 40)
+        assert not guide(), "Near-field sight continued past the cup"
+        game.button_press("up")
+        game.tick(12)
+        assert not guide(), "Bank sight continued past the cup"
+        game.button_release("up")
+        game.tick(4)
+        game.button("a", delay=2)
+        game.tick(32)
+        assert point(0) is None, "The predicted tap-in did not sink"
+        game.tick(120)
+        check_corner_lies(game, point)
     finally:
         game.stop(save=False)
 
@@ -94,4 +166,4 @@ def check_putting(rom):
 if __name__ == "__main__":
     rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build/PocketPutt.gbc"
     check_putting(rom)
-    print("Passed eight release strengths, tap distance, full-power latch, held aim sweep, and one-bank sight.")
+    print("Passed eight release strengths, tap distance, full-power latch, held aim, both sights at the cup, bank prediction and both corner escapes.")

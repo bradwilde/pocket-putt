@@ -58,8 +58,8 @@ void clubhouse_guide(uint8_t page) BANKED {
         draw_book_page(page);
     }
     // Consume the closing press so that A never becomes a putt and a held
-    // Start never skips the title. A released button is the resume boundary.
-    while (INPUT_ANY) {
+    // Start never skips the title. A held direction can resume with the game.
+    while (joy & (J_A | J_B | J_START | J_SELECT)) {
         wait_vbl_done();
         input_update();
     }

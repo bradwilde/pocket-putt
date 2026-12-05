@@ -33,7 +33,14 @@ void title_init(void) BANKED {
 void title_update(void) BANKED {
     if (leaving) return;
     if (INPUT_SELECT_PRESSED) {
+        // The tracker drives the attract ball. Its playhead and the ball
+        // must pause together while the course book owns the main loop.
+        // The exported track-bank latch is read by the timer ISR. music_stop()
+        // cuts the current notes while preserving the track position in RAM.
+        uint8_t track_bank = music_current_track_bank;
+        music_stop();
         clubhouse_guide(0);
+        music_current_track_bank = track_bank;
         return;
     }
     if (INPUT_START) {

@@ -3,6 +3,7 @@
 from io import BytesIO
 from math import dist
 import os
+import struct
 import sys
 from pathlib import Path
 from shutil import copyfile
@@ -20,6 +21,8 @@ def playtest(rom):
         copyfile(rom, cart)
         run_rounds(cart)
         check_legacy_save(cart)
+        check_record_recovery(cart)
+        check_wide_scores(cart)
 
 
 def run_rounds(cart):
@@ -352,10 +355,104 @@ def run_rounds(cart):
         game.stop(save=False)
 
 
+def quick_round_to_card(game, extra=0):
+    def tap(button, held=2):
+        game.button_press(button)
+        game.tick(held)
+        game.button_release(button)
+        game.tick(8)
+
+    game.tick(180)
+    tap("start")
+    game.tick(100)
+    for _ in range(extra):
+        game.button("a", delay=2)
+        game.tick(5)
+        game.button("b", delay=2)
+        game.tick(5)
+    for hole, shots in enumerate(QUICK_ROUTES):
+        for clicks, held in shots:
+            for _ in range(abs(clicks)):
+                tap("right" if clicks > 0 else "left")
+            tap("a", held)
+            game.tick(310)
+        if hole + 1 < len(QUICK_ROUTES):
+            tap("a")
+            game.tick(120)
+    return tap
+
+
+def check_wide_scores(cart):
+    game = PyBoy(str(cart), ram_file=BytesIO(bytes(32768)), window="null", sound_emulated=False)
+    game.set_emulation_speed(0)
+    try:
+        quick_round_to_card(game, extra=9991)
+        def row(y):
+            start = 0x9800 + y * 32
+            return game.memory[0, start:start + 20]
+
+        assert row(5)[15:19] == [64 + int(c) for c in "9992"]
+        assert row(15)[15:20] == [64 + int(c) for c in "10001"]
+        assert row(5)[14] == row(6)[14], "The score erased the par divider"
+        assert row(15)[13:15] == [row(15)[0]] * 2, "Round par and score need a gutter"
+    finally:
+        game.stop(save=False)
+    print("Passed four- and five-digit scorecard columns.")
+
+
+def check_record_recovery(cart):
+    def slot(generation, initials, records, tag=0xc5):
+        rows = b"".join(struct.pack("<H3s", total, name.encode()) for total, name in records)
+        return bytes((tag, 4, generation)) + rows.ljust(25, b"\0") + initials.encode()
+
+    base = 3 * 8192 + 384
+    previous = [(11, "OLD"), (65535, "MAX")]
+    latest = [(9, "ACE"), (10, "TIE"), (22, "NEW"), (65535, "MAX")]
+    first = slot(255, "OLD", previous)
+    second = slot(0, "NEW", latest)
+    # The newest complete board wins across the generation wrap. If its
+    # header or payload was damaged, the other committed copy must survive.
+    cases = [
+        (first, second, 0, 1, "NEW", latest),
+        (first, slot(0, "NEW", latest, tag=0), 1, 0, "OLD", previous),
+        (first, slot(0, "?EW", latest), 1, 0, "OLD", previous),
+        (first, slot(0, "NEW", [(20, "N!W")]), 1, 0, "OLD", previous),
+        (first, slot(0, "NEW", [(1, "NEW")]), 1, 0, "OLD", previous),
+        (first, slot(0, "NEW", [(12, "NEW"), (11, "OLD")]), 1, 0, "OLD", previous),
+        (first, slot(0, "NEW", [(0, ""), (20, "NEW")]), 1, 0, "OLD", previous),
+        (slot(0, "?LD", previous), slot(1, "NEW", []), 0, 0, "AAA", []),
+    ]
+    for a, b, dest, generation, name, old in cases:
+        ram = bytearray(32768)
+        ram[base:base+62] = a + b
+        handle = BytesIO(ram)
+        game = PyBoy(str(cart), ram_file=handle, window="null", sound_emulated=False)
+        game.set_emulation_speed(0)
+        try:
+            tap = quick_round_to_card(game)
+            tap("a")
+            for _ in range(3):
+                tap("a")
+            game.tick(50)
+            expected = sorted(old + [(10, name)], key=lambda row: row[0])
+            for i, (value, _) in enumerate(expected):
+                y = 7 + 2 * i
+                end = 0x9800 + y * 32 + 18
+                digits = game.memory[end - len(str(value)):end]
+                assert digits == [104 + int(c) for c in str(value)], (i, digits, value)
+        finally:
+            handle.seek(0)
+            game.stop(save=True, ram_file=handle)
+        saved = handle.getvalue()[base:base+62]
+        assert saved[31*dest:31*dest+31] == slot(generation, name, expected), (name, old, saved)
+        keep = 1 - dest
+        assert saved[31*keep:31*keep+31] == (a, b)[keep]
+    print("Passed current-slot rotation, interrupted and corrupted slot recovery, tied scores, and five-digit records.")
+
+
 def check_legacy_save(cart):
     # Old totals never compete with the front nine. Both slot pairs retain
     # their original data, including their newest generation after 255 wraps.
-    import struct
     ram = bytearray(32768)
     bank = 3 * 8192
     ram[bank:bank+13] = struct.pack("<BBB5H", 0xc5, 1, 0, 3, 4, 6, 7, 9)
@@ -369,23 +466,9 @@ def check_legacy_save(cart):
         for finish in ((False, True) if version == 3 else (True,)):
             game = PyBoy(str(cart), window="null", sound_emulated=False)
             game.set_emulation_speed(0)
-            def tap(button, held=2):
-                game.button_press(button)
-                game.tick(held)
-                game.button_release(button)
-                game.tick(8)
             try:
-                game.tick(180)
-                tap("start")
-                game.tick(100)
-                for shots in QUICK_ROUTES:
-                    for clicks, held in shots:
-                        for _ in range(abs(clicks)):
-                            tap("right" if clicks > 0 else "left")
-                        tap("a", held)
-                        game.tick(310)
-                    tap("a")
-                    game.tick(120)
+                tap = quick_round_to_card(game)
+                tap("a")
                 tap("down")
                 if finish:
                     for _ in range(3):
