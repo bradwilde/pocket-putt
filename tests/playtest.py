@@ -406,4 +406,4 @@ def check_legacy_save(cart):
 
 
 if __name__ == "__main__":
-    playtest(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build" / "CrazyShot.gbc")
+    playtest(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build" / "PocketPutt.gbc")

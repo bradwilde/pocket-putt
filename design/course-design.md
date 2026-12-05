@@ -1,4 +1,4 @@
-# Crazy Shot course design
+# Pocket Putt course design
 
 ## The front nine
 
@@ -29,3 +29,5 @@ The [Hole 01 study](previews/Crazy-Shot-Hole-01.png) shows the approved directio
 The [nine tee views](previews/Front-nine.png) show the difference in landing areas. Millpond has a long peninsula, Aqueduct a hooked shelf, Orchard two joined lobes, Station a stepped edge and Bandstand a compact green bent around the pin. Their shared outlines live in [front_greens.py](front_greens.py). Run `python design/build_course_art.py` to paint them onto the editable underlays.
 
 Tidepool pinches at the inlet before opening into a shoreline green. Pinball has two diamond bumpers below a fan-shaped target. Lockgate sends the ball right and then left around staggered arms. Eclipse has a violet inlet and gold outlet that preserve the ball’s heading and remaining roll. The [four layouts](back_four.py) supply the course paintings, collision rails and pocket-book maps. Run `python design/build_back_four.py` after changing a layout and `python design/build_clubhouse.py` to update the in-game maps.
+
+The four [surrounding landscape paintings](course-art/surrounds) share the opening holes’ tree scale, fieldstone and timber. Each 160 × 144 painting extends behind the course. The builder places the playable green over it, using the inner timber edge to align the painting with the ball collision. To revise a landmark, edit the landscape and run `python design/build_back_four.py`.

@@ -48,5 +48,5 @@ def playtest_title(rom):
 
 
 if __name__ == "__main__":
-    playtest_title(Path(__file__).resolve().parents[1] / "build" / "CrazyShot.gbc")
+    playtest_title(Path(__file__).resolve().parents[1] / "build" / "PocketPutt.gbc")
     print("Passed title music, two complete bank-and-drop loops and five Start timings.")

@@ -126,7 +126,7 @@ def playtest_audio(rom, full_board=False):
 
 
 if __name__ == "__main__":
-    rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build" / "CrazyShot.gbc"
+    rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build" / "PocketPutt.gbc"
     for full_board in (False, True):
         playtest_audio(rom, full_board)
     print("Verified all nine hole fanfares, buffered advance, Park Records music, quiet replay, putts, banks and cups.")

@@ -1,8 +1,8 @@
-# Crazy Shot
+# Pocket Putt
 
-<img src="design/previews/Crazy-Shot-Start-Screen.png" alt="Crazy Shot title screen with a golf ball on the green and the Press Start prompt" width="480">
+<img src="design/previews/Pocket-Putt-Start-Screen.png" alt="Pocket Putt title screen with a golf ball on the green and the Press Start prompt" width="480">
 
-The front nine opens with Gareth Wham’s animated wooden-sign title. Each hole has a hand-shaped putting green, an illustrated map, and a landmark that helps you read the shot. The Chromatic renders the game at its native 160 × 144 resolution.
+The front nine opens beneath a wooden Pocket Putt sign, with the original ball animation and title music. Each hole has a hand-shaped putting green, an illustrated map, and a landmark that helps you read the shot. The Chromatic renders the game at its native 160 × 144 resolution.
 
 ## Play in your browser
 
@@ -19,10 +19,10 @@ Play nine holes for a total par of 23.
 | 03 | 2 | An apple tree splits the green. Its octagonal timber planter can take a bank from any side. |
 | 04 | 2 | A train stands across the green. Line up both open carriage doors to reach the pin. |
 | 05 | 3 | Follow the three bends past the bandstand. Short putts can set up the corners. |
-| 06 · Tidepool | 2 | Play to the narrow neck, then aim for the hooked shoreline green. A long bank can carry you through in one. |
-| 07 · Pinball | 3 | Two diamond bumpers sit between the tee and a fan-shaped green. Carom off their angled faces or take the outside lane. |
-| 08 · Lockgate | 3 | Pass the lower gate on the right and the upper gate on the left. The pin sits on a narrow shelf beyond the lock. |
-| 09 · Eclipse | 3 | The violet well sends the ball out of the gold ring on the same heading. Angle the entry to reach the scalloped green. |
+| 06 · Tidepool | 2 | A stone lighthouse overlooks the inlet. Play to the narrow neck or bank along the shore to reach the hooked green in one. |
+| 07 · Pinball | 3 | Beside the garden game pavilion, two diamond bumpers guard a fan-shaped green. Carom off their faces or take the outside lane. |
+| 08 · Lockgate | 3 | Pass the lower gate on the right, then cross left by the lock keeper’s cottage. The pin sits on a shelf above the canal. |
+| 09 · Eclipse | 3 | At the woodland observatory, the violet well sends the ball out of the gold ring on the same heading. Angle the entry to reach the scalloped green. |
 
 ![All nine tees, captured from the front-nine ROM](design/previews/Front-nine.png)
 
@@ -46,13 +46,13 @@ Every putt counts as one stroke. The scorecard shows each hole’s strokes and t
 
 ## Play or build
 
-With a copy of `CrazyShot.gbc`, open the file in a Game Boy Color emulator. On a Chromatic with a writable Codex demo cartridge, connect the handheld over USB in developer mode and choose **Homebrew** in MRUpdater to flash the ROM.
+With a copy of `PocketPutt.gbc`, open the file in a Game Boy Color emulator. On a Chromatic with a writable Codex demo cartridge, connect the handheld over USB in developer mode and choose **Homebrew** in MRUpdater to flash the ROM.
 
 To build from source, open [project.gbsproj](project.gbsproj) in **GB Studio 4.3.2**. Choose **Play** to run it, or **Export → Export ROM** to create a cartridge image in the local `build/` folder. The putting physics, sound effects and score handling live in the [putting engine](plugins/putting/engine). The [course design guide](design/course-design.md) explains how the landmarks, artwork and collision rails fit together.
 
 ## Automated playtests
 
-Place the exported ROM at `build/CrazyShot.gbc`. From the repository root, run these with the Python environment that has the Chromatic plugin’s PyBoy emulator installed.
+Place the exported ROM at `build/PocketPutt.gbc`. From the repository root, run these with the Python environment that has the Chromatic plugin’s PyBoy emulator installed.
 
 ```sh
 python tests/playtest_title.py
@@ -66,4 +66,4 @@ The tests drive the ROM with joypad input. They check every tee and course-book 
 
 ## Licence
 
-Based on [Crazy Shot v0.2.0 by Gareth Wham](https://github.com/garethjw/crazy-shot/tree/v0.2.0). Crazy Shot is released under the [MIT licence](LICENSE). The [third-party notices](licenses) cover the starter assets and runtime components.
+Based on [Crazy Shot v0.2.0 by Gareth Wham](https://github.com/garethjw/crazy-shot/tree/v0.2.0). Pocket Putt and the original game are released under the [MIT licence](LICENSE). The [third-party notices](licenses) cover the starter assets and runtime components.

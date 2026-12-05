@@ -92,6 +92,6 @@ def check_putting(rom):
 
 
 if __name__ == "__main__":
-    rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build/CrazyShot.gbc"
+    rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build/PocketPutt.gbc"
     check_putting(rom)
     print("Passed eight release strengths, tap distance, full-power latch, held aim sweep, and one-bank sight.")

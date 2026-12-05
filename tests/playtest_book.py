@@ -61,4 +61,4 @@ def playtest(rom):
 
 
 if __name__ == '__main__':
-    playtest(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'build/CrazyShot.gbc')
+    playtest(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'build/PocketPutt.gbc')

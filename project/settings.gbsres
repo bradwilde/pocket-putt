@@ -111,7 +111,7 @@
   "spriteMode": "8x16",
   "openBuildFolderOnExport": true,
   "showRomUsageAfterBuild": false,
-  "romFilename": "CrazyShot",
+  "romFilename": "PocketPutt",
   "defaultSceneTypeId": "PUTTING",
   "disabledSceneTypeIds": [],
   "autoTileFlipEnabled": true

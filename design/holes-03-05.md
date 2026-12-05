@@ -1,4 +1,4 @@
-# Crazy Shot · Holes 03–05
+# Pocket Putt · Holes 03–05
 
 Second concept pass for Windmill Hollow. Each screen uses the hole number in the HUD. The orchard splits the green around a tree, the railway sends the ball through a passenger carriage, and the bandstand overlooks a three-turn zigzag.
 

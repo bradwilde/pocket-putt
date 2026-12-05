@@ -38,29 +38,33 @@ MOWING_LINES = (
 
 def paint_pin_green(master, hole, ramps):
     """Paint the collar, mowing strokes and pin on the editable course underlay."""
+    left, right = RAILS[hole]
+    paint_apron(master, APRONS[hole], left + right[::-1], MOWING_LINES[hole],
+                CUPS[hole], (11, 8, 12, 9, 11)[hole], 6 if hole == 1 else 9, ramps)
+
+
+def paint_apron(master, outline, perimeter, strokes, cup, flag_height, tip, ramps):
     fairway = [tuple(bytes.fromhex(color)) for color in ramps[2]]
     pin = [tuple(bytes.fromhex(color)) for color in ramps[3]]
     core = Image.new("L", master.size)
-    ImageDraw.Draw(core).polygon(APRONS[hole], fill=255)
+    ImageDraw.Draw(core).polygon(outline, fill=255)
     margin = core.filter(ImageFilter.MaxFilter(5))
     fringe = core.filter(ImageFilter.MaxFilter(3))
     shadow = Image.new("L", master.size)
     shadow.paste(margin, (0, 1))
 
-    left, right = RAILS[hole]
     playable = Image.new("L", master.size)
-    ImageDraw.Draw(playable).polygon(left + right[::-1], fill=255)
+    ImageDraw.Draw(playable).polygon(perimeter, fill=255)
     # The outer rail keeps its two-pixel contact shadow beside the grass.
     inside = playable.filter(ImageFilter.MinFilter(5))
     for layer, color in zip((shadow, margin, fringe, core), reversed(fairway)):
         master.paste(color, (0, 0, *master.size), ImageChops.darker(layer, inside))
 
     draw = ImageDraw.Draw(master)
-    for stroke in MOWING_LINES[hole]:
+    for stroke in strokes:
         draw.line(stroke, fill=fairway[1])
-    x, y = CUPS[hole]
-    top = y - (11, 8, 12, 9, 11)[hole]
-    tip = 6 if hole == 1 else 9
+    x, y = cup
+    top = y - flag_height
     draw.line((x + 2, y, x + 7, y - 1), fill=fairway[1])
     draw.ellipse((x - 3, y - 2, x + 2, y + 1), fill=pin[3])
     draw.line((x - 2, y + 1, x, y + 1), fill=pin[0])

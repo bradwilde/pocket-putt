@@ -40,7 +40,7 @@ def write_json(path, value):
         path.write_text(content)
 
 
-def encode(image, ramps):
+def encode(image, ramps, *, full_scene_palette=False):
     pixels = np.array(image.convert("RGB"), dtype=np.int32)
     if image.size != (160, 144):
         raise ValueError(f"Expected a native 160 × 144 master, found {image.size}")
@@ -56,7 +56,7 @@ def encode(image, ramps):
             cost = errors.min(axis=-1).sum(axis=(1, 2))
             # Slot zero drives the live score display. The station's train
             # palette is available only on its carriage and locomotive.
-            if len(ramps) == 8 and not (32 <= x <= 136 and 64 <= y <= 88):
+            if len(ramps) == 8 and not full_scene_palette and not (32 <= x <= 136 and 64 <= y <= 88):
                 cost[7] = np.iinfo(np.int64).max
             palette = 0 if y < 16 else int(cost.argmin())
             indices[y:y + 8, x:x + 8] = errors[palette].argmin(axis=-1)
