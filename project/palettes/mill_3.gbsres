@@ -1,11 +1,11 @@
 {
   "_resourceType": "palette",
   "id": "1f718857-a363-586c-baf7-79bcc9db0476",
-  "name": "Mill 4",
+  "name": "Mill / Pin",
   "colors": [
-    "63A644",
-    "513329",
-    "D97549",
-    "F2C341"
+    "FFE7B5",
+    "EE845D",
+    "469C73",
+    "255448"
   ]
 }

@@ -1,11 +1,11 @@
 {
   "_resourceType": "palette",
   "id": "f14bad35-433e-529d-ba1b-3a9bab91b0f8",
-  "name": "Park 2",
+  "name": "Orchard / Fairway",
   "colors": [
-    "FBD463",
-    "B3D766",
-    "639D42",
-    "174E41"
+    "FFE6AC",
+    "93B666",
+    "75A056",
+    "5D864C"
   ]
 }

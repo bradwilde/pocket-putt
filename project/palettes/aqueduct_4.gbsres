@@ -1,11 +1,11 @@
 {
   "_resourceType": "palette",
   "id": "519c45a6-241a-5898-8c49-7aca3f7cae85",
-  "name": "Aqueduct 4",
+  "name": "Aqueduct / Landmark",
   "colors": [
-    "08464A",
-    "237C82",
-    "68BFD0",
-    "DBBF86"
+    "B9EBDC",
+    "7AD3CD",
+    "3E9BB0",
+    "37637E"
   ]
 }

@@ -6,6 +6,7 @@
 #include "math.h"
 #include "music_manager.h"
 #include "trigger.h"
+#include "clubhouse_guide.h"
 #include "shot_sounds.inc"
 
 enum { AT_TEE, ROLL_TO_RAIL, ROLL_TO_CUP, SINK };
@@ -31,6 +32,10 @@ void title_init(void) BANKED {
 
 void title_update(void) BANKED {
     if (leaving) return;
+    if (INPUT_SELECT_PRESSED) {
+        clubhouse_guide(0);
+        return;
+    }
     if (INPUT_START) {
         leaving = TRUE;
         sfx_reset_sample();

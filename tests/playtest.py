@@ -142,6 +142,15 @@ def run_rounds(cart):
     def check_card(first, second, board, player, prefill="AAA", initials="GJW", par_route=False):
         scores = [first, second] + finish_new_holes(par_route)
         assert [number(17, y, 64) for y in (*range(9,14),15)] == scores + [sum(scores)]
+        pars = [2, 3, 2, 2, 3]
+        assert [number(12, y, 64) for y in (*range(9,14),15)] == pars + [sum(pars)]
+        margin = sum(scores) - sum(pars)
+        if margin:
+            assert number(18, 5, 64) == abs(margin)
+            sign_x = 18 - len(str(abs(margin)))
+            assert tile(sign_x, 5) == 64 + (39 if margin > 0 else 36)
+        else:
+            assert tile(18, 5) == 64 + 10 + ord("E") - ord("A")
         stable()
         capture("summary")
         next_screen()
@@ -287,7 +296,7 @@ def run_rounds(cart):
         # Fill the board, miss the cutoff, then displace the worst round.
         expected = [("ACE", 5), ("GJW", 6), ("PIP", 6)]
         last = "PIP"
-        for extra, initials in [(3, "KIT"), (4, "BOB"), (5, None), (4, None), (0, "GJW")]:
+        for extra, initials in [(3, "KIT"), (4, "BOB"), (8, None), (4, None), (0, "GJW")]:
             next_screen()
             for _ in range(extra):
                 putt(full=False)

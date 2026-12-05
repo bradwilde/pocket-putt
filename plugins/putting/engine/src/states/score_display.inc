@@ -1,60 +1,94 @@
-// Reserve 24 consecutive bank-one tiles for the two 12-tile live HUD rows.
-enum { HUD_BASE = 128, HUD_WIDTH = 12 };
-static uint8_t tile_buffer[20 * 16], map_row[20];
-static const uint8_t bank_one[20] = {8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8};
+// Only tiles 128..151 in VRAM bank 1 belong to the HUD. Course art supplies
+// the landmark name and number at the left. All five courses share palette 0.
+enum { HUD_BASE = 128, HUD_WIDTH = 12, HUD_STATUS = HUD_BASE + HUD_WIDTH,
+       METER_BASE = HUD_STATUS + 4 };
+static const uint8_t hud_attributes[24] = {
+    8,8,8,8,8,8,8,8,8,8,8,8, 8,8,8,8,8,8,8,8,8,8,8,8
+};
+static const uint8_t hud_map[24] = {
+    128,129,130,131,132,133,134,135,136,137,138,139,
+    140,141,142,143,144,145,146,147,148,149,150,151
+};
+static uint8_t score_tiles[HUD_WIDTH * 16];
+static uint8_t last_hud_hole = 255, last_hud_state, last_meter_level;
+static uint16_t last_hud_strokes;
 
-static void map_text(uint8_t x, uint8_t y, uint8_t width) {
-    VBK_REG = 1;
-    set_bkg_tiles(x, y, width, 1, bank_one);
-    VBK_REG = 0;
-    set_bkg_tiles(x, y, width, 1, map_row);
+static void invalidate_hud(void) {
+    // Scene loading and the field guide may replace the tile map and patterns.
+    last_hud_hole = 255;
 }
 
-static void write_number(char *dest, uint16_t value) {
-    char digits[5];
-    uint8_t count = 0;
+static void draw_strokes(void) {
+    uint16_t value = strokes;
+    uint8_t x = 90;
+    memcpy(score_tiles, hole->par == 2 ? hud_par_2 : hud_par_3, sizeof(score_tiles));
     do {
-        digits[count++] = '0' + value % 10;
-        value /= 10;
-    } while (value);
-    while (count) *dest++ = digits[--count];
-    *dest = 0;
-}
-
-// Rasterise at a five-pixel pitch to keep the mill portrait and hole number.
-static void hud_line(uint8_t x, uint8_t y, uint8_t width, uint8_t base, const char *line) {
-    memset(tile_buffer, 255, (uint16_t)width * 16);
-    for (uint8_t col = 0; *line && col + 4 <= width * 8; ++line, col += 5) {
-        const uint8_t *glyph = lettering[*line - ' '];
-        uint8_t *tile = &tile_buffer[(col >> 3) * 16 + 2];
-        for (uint8_t row = 0; row != 6; ++row, tile += 2) {
-            uint16_t ink = ((uint16_t)glyph[row] << 12) >> (col & 7);
-            tile[0] &= ~(uint8_t)(ink >> 8);
-            tile[1] = tile[0];
-            if ((uint8_t)ink) {
-                tile[16] &= ~(uint8_t)ink;
-                tile[17] = tile[16];
+        const uint8_t *face = hud_digits + (value % 10) * 6;
+        uint8_t *tile = score_tiles + (x >> 3) * 16 + 2;
+        for (uint8_t y = 0; y < 6; ++y, tile += 2) {
+            uint16_t mask = ((uint16_t)face[y] << 12) >> (x & 7);
+            tile[0] &= ~(uint8_t)(mask >> 8);
+            tile[1] &= ~(uint8_t)(mask >> 8);
+            if ((uint8_t)mask) {
+                tile[16] &= ~(uint8_t)mask;
+                tile[17] &= ~(uint8_t)mask;
             }
         }
+        value /= 10;
+        x -= 5;
+    } while (value);
+    set_bkg_data(HUD_BASE, HUD_WIDTH, score_tiles);
+}
+
+static const uint8_t *result_label(void) {
+    if (strokes == 1) return hud_result_ace;
+    if (strokes < hole->par) return hud_result_birdie;
+    if (strokes == hole->par) return hud_result_par;
+    if (strokes == hole->par + 1u) return hud_result_bogey;
+    if (strokes == hole->par + 2u) return hud_result_double;
+    return hud_result_holed;
+}
+
+static void draw_meter(uint8_t fresh) {
+    // Charge climbs monotonically, so each newly lit notch normally costs
+    // one 16-byte write. Holding full power costs no additional VRAM traffic.
+    if (fresh) {
+        set_bkg_data(METER_BASE, POWER_LEVELS, hud_meter_off);
+        last_meter_level = 0;
     }
-    for (uint8_t i = 0; i != width; ++i) map_row[i] = base + i;
-    VBK_REG = 1;
-    set_bkg_data(base, width, tile_buffer);
-    map_text(x, y, width);
+    if (power_level > last_meter_level) {
+        set_bkg_data(METER_BASE + last_meter_level, power_level - last_meter_level,
+                     hud_meter_on + (uint16_t)last_meter_level * 16);
+        last_meter_level = power_level;
+    }
 }
 
 static void draw_hud(void) {
-    char line[24] = "PAR 0 STROKES ";
-    line[4] = '0' + hole->par;
-    write_number(line + 14, strokes);
-    hud_line(8, 0, HUD_WIDTH, HUD_BASE, line);
-    const char *hint = "TAP SHORT HOLD FULL";
-    if (state == CHARGE) hint = hold_frames >= FULL_HOLD_FRAMES ? "RELEASE FOR FULL" : "RELEASE FOR SHORT";
-    else if (state == ROLL) hint = "ROLLING";
-    else if (state == WIN) {
-        if (hole_index + 1 < COURSE_HOLES) hint = strokes == 1 ? "ACE!  A NEXT HOLE" : "HOLED! A NEXT HOLE";
-        else hint = strokes == 1 ? "ACE! ROUND COMPLETE" : "ROUND COMPLETE";
+    uint8_t new_hole = last_hud_hole != hole_index;
+    if (new_hole) {
+        VBK_REG = 1;
+        set_bkg_tiles(8, 0, HUD_WIDTH, 2, hud_attributes);
+        VBK_REG = 0;
+        set_bkg_tiles(8, 0, HUD_WIDTH, 2, hud_map);
     }
-    hud_line(8, 1, HUD_WIDTH, HUD_BASE + HUD_WIDTH, hint);
+    VBK_REG = 1;
+    if (new_hole || strokes != last_hud_strokes) draw_strokes();
+
+    if (state == CHARGE || state == ROLL) {
+        uint8_t fresh = new_hole || (last_hud_state != CHARGE && last_hud_state != ROLL);
+        if (fresh || last_hud_state != state)
+            set_bkg_data(HUD_STATUS, 4, state == CHARGE ? hud_release : hud_rolling);
+        draw_meter(fresh);
+    } else if (state == WIN) {
+        set_bkg_data(HUD_STATUS, 6, result_label());
+        set_bkg_data((uint8_t)(HUD_STATUS + 6u), 6, hole_index + 1 < COURSE_HOLES ? hud_next_key : hud_card_key);
+    } else {
+        set_bkg_data(HUD_STATUS, 6, hud_aim_power);
+        set_bkg_data((uint8_t)(HUD_STATUS + 6u), 6, bank_read ? hud_bank_read : hud_read_key);
+    }
+    VBK_REG = 0;
+    last_hud_state = state;
+    last_hud_hole = hole_index;
+    last_hud_strokes = strokes;
     hud_dirty = 0;
 }

@@ -6,7 +6,8 @@
       "label": "Putting Green",
       "files": [
         "src/states/putting.c",
-        "src/states/park_results.c"
+        "src/states/park_results.c",
+        "src/states/clubhouse_guide.c"
       ],
       "collisionTiles": []
     },

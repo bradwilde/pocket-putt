@@ -1,11 +1,11 @@
 {
   "_resourceType": "palette",
   "id": "ca33b328-f08a-53e2-ba6e-7a196f39b0ee",
-  "name": "Park 6",
+  "name": "Orchard / Landmark",
   "colors": [
-    "E3D09A",
-    "A85436",
-    "4D8051",
-    "283F39"
+    "FFD494",
+    "D9664F",
+    "849D59",
+    "435A42"
   ]
 }

@@ -1,11 +1,11 @@
 {
   "_resourceType": "palette",
   "id": "d86e25c7-8983-5acb-b1e4-233cd2fa72df",
-  "name": "Aqueduct 1",
+  "name": "Aqueduct / Scenery",
   "colors": [
-    "163C37",
-    "5C7268",
-    "A69A72",
-    "DBBF86"
+    "E5CBA4",
+    "B2AC91",
+    "7F8F8B",
+    "4A6472"
   ]
 }

@@ -1,0 +1,97 @@
+"""Exercise the power ladder and held bank sight on the compiled cartridge."""
+from io import BytesIO
+from math import dist
+from pathlib import Path
+import sys
+
+from pyboy import PyBoy
+
+
+def check_putting(rom):
+    game = PyBoy(str(rom), window="null", sound_emulated=False)
+    game.set_emulation_speed(0)
+
+    def point(slot):
+        sprite = game.get_sprite(slot)
+        return (sprite.x + 3, sprite.y + 8) if sprite.on_screen else None
+
+    def guide():
+        return [p for i in range(1, 7) if (p := point(i)) is not None]
+
+    try:
+        game.tick(180)
+        game.button("start")
+        game.tick(90)
+        tee = point(0)
+        assert tee == (69, 129)
+        normal = guide()
+        game.button_press("up")
+        game.tick(12)
+        extended = guide()
+        assert point(0) == tee
+        assert len(extended) == 6
+        assert max(dist(tee, p) for p in extended) > max(dist(tee, p) for p in normal) + 25
+        game.button_release("up")
+        game.tick(8)
+        assert guide() == normal, "Releasing Up must restore the near-field sight"
+        snapshot = BytesIO()
+        game.save_state(snapshot)
+
+        game.button_press("right")
+        game.tick(4)
+        first_click = guide()
+        game.tick(6)
+        assert guide() == first_click
+        game.tick(90)
+        game.button_release("right")
+        game.tick(3)  # Allow the last submitted sprite positions to reach OAM.
+        swept = guide()
+        game.tick(10)
+        assert swept != first_click and guide() == swept and point(0) == tee
+        # From the mill tee this crosses horizontal and points back toward
+        # the near rail. The slow repeated tap cadence never reaches it here.
+        assert swept and all(y >= tee[1] for _, y in swept), swept
+
+        def putt(frames):
+            snapshot.seek(0)
+            game.load_state(snapshot)
+            game.button_press("a")
+            game.tick(frames)
+            assert point(0) == tee, "Holding A must keep the ball at its lie"
+            game.button_release("a")
+            path = []
+            for _ in range(190):
+                game.tick()
+                path.append(point(0))
+            assert None not in path and len(set(path[-15:])) == 1
+            return path
+
+        full = putt(90)
+        assert putt(32)[-1] == full[-1], "Full power must latch"
+        # Every projected marker, including those past the initial angled
+        # timber face, must fall on the actual shot. A fast shot can advance
+        # three pixels between samples.
+        assert all(min(dist(p, actual) for actual in full) <= 3 for p in extended)
+        assert max(x for x, _ in extended) < tee[0] + 55, "The sight continued through the rail"
+
+        # Test every release tick. Interior levels have short timing windows
+        # and two release ticks may legitimately select the same strength.
+        rests = []
+        for held in range(2, 37):
+            rest = putt(held)[-1]
+            if not rests or rest != rests[-1]:
+                rests.append(rest)
+        assert len(rests) == len(set(rests)) == 8, rests
+        assert 27 < dist(tee, rests[0]) < 32 and rests[-1] == full[-1]
+        # The different releases must stop progressively farther along the
+        # same banked path, even after it changes direction.
+        rest_frames = [min(range(len(full)), key=lambda i: dist(rest, full[i])) for rest in rests]
+        assert all(a < b for a, b in zip(rest_frames, rest_frames[1:])), rest_frames
+    finally:
+        game.stop(save=False)
+
+
+if __name__ == "__main__":
+    rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build/CrazyShot.gbc"
+    check_putting(rom)
+    print("Passed eight release strengths, tap distance, full-power latch, held aim sweep, and one-bank sight.")

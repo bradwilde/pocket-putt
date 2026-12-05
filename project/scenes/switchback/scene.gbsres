@@ -14,12 +14,12 @@
   "colorModeOverride": "none",
   "paletteIds": [
     "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
-    "d86e25c7-8983-5acb-b1e4-233cd2fa72df",
-    "1cf2413c-e998-5b75-b2ce-9e418b297392",
     "b56a7e67-0b43-5541-97d9-66e99819a8e4",
-    "519c45a6-241a-5898-8c49-7aca3f7cae85",
+    "cd1ae9de-4884-5034-a8f9-954edb6c9c5e",
+    "0352d21e-72ac-5c07-9fc6-476be7eb168b",
     "972aac63-156c-5f27-b26b-57b9d923bf99",
-    "0352d21e-72ac-5c07-9fc6-476be7eb168b"
+    "d86e25c7-8983-5acb-b1e4-233cd2fa72df",
+    "519c45a6-241a-5898-8c49-7aca3f7cae85"
   ],
   "spritePaletteIds": [],
   "autoFadeSpeed": 1,

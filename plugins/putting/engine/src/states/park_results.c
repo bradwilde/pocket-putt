@@ -15,7 +15,7 @@ extern const TRACK_T song_first_light_Data;
 
 enum { SUMMARY, ENTRY, RECORDS, PAGE_TILES = 20 * 18 };
 enum { WOOD = 4, GOLD = 5, ENAMEL = 6, PAPER = 7, BANK_ONE = 8 };
-enum { FONT = 64, ROW_TOP = 104, ROW_BOTTOM = 144, LARGE = 192, GLYPHS = 39 };
+enum { FONT = 64, ROW_TOP = 104, ROW_BOTTOM = 144, LARGE = 192, GLYPHS = 40 };
 static uint8_t page, cursor, repeat_delay;
 static uint16_t round_score;
 
@@ -33,6 +33,7 @@ static uint8_t glyph_index(char c) {
     if (c >= 'A' && c <= 'Z') return c - 'A' + 10;
     if (c == '-') return 36;
     if (c == '>') return 37;
+    if (c == '+') return 39;
     return 38;
 }
 
@@ -51,7 +52,7 @@ static void load_letters(void) {
         set_bkg_data(ROW_TOP + g, 1, tile);
         memset(tile, 0, sizeof(tile));
         for (uint8_t y = 0; y < 3; ++y) tile[y*2] = bits[y+5];
-        tile[12] = tile[13] = 255;
+        tile[14] = tile[15] = 255;
         set_bkg_data(ROW_BOTTOM + g, 1, tile);
     }
 }
@@ -67,15 +68,24 @@ static void glyph_at(uint8_t x, uint8_t y, char c, uint8_t palette, uint8_t plan
     set_bkg_tiles(x, y, 1, height, tiles);
 }
 
-static void number_at(uint8_t x, uint8_t y, uint16_t number, uint8_t palette, uint8_t plank) {
+static uint8_t number_at(uint8_t x, uint8_t y, uint16_t number, uint8_t palette, uint8_t plank) {
     do {
         glyph_at(x--, y, '0' + number % 10, palette, plank);
         number /= 10;
     } while (number);
+    return x;
 }
 
 static void draw_initials(void) {
     for (uint8_t i = 0; i < INITIALS_COUNT; ++i) {
+        uint8_t base = LARGE + i * 4, col = 4 + i * 5;
+        uint8_t palette = cursor == i ? GOLD : ENAMEL;
+        uint8_t field_attrs[16];
+        const uint8_t *field = &park_attributes[ENTRY * PAGE_TILES + 7 * 20 + col - 1];
+        for (uint8_t row = 0; row < 4; ++row) {
+            for (uint8_t x = 0; x < 4; ++x)
+                field_attrs[row * 4 + x] = palette | (field[row * 20 + x] & BANK_ONE);
+        }
         uint8_t tiles[64] = {0};
         const uint8_t *bits = park_glyphs + (uint16_t)glyph_index(initials[i]) * 8;
         for (uint8_t y = 0; y < 8; ++y) {
@@ -87,10 +97,10 @@ static void draw_initials(void) {
                 tiles[at + 2] |= ink;
             }
         }
-        uint8_t base = LARGE + i * 4, col = 4 + i * 5;
         uint8_t ids[4] = {base, base+1, base+2, base+3}, attr[4];
-        memset(attr, BANK_ONE | (cursor == i ? GOLD : ENAMEL), sizeof(attr));
+        memset(attr, BANK_ONE | palette, sizeof(attr));
         VBK_REG = 1;
+        set_bkg_tiles(col - 1, 7, 4, 4, field_attrs);
         set_bkg_data(base, 4, tiles);
         set_bkg_tiles(col, 8, 2, 2, attr);
         VBK_REG = 0;
@@ -127,24 +137,37 @@ static void show_records(void) {
     music_load(BANK(song_first_light_Data), &song_first_light_Data);
 }
 
-void park_results_open(const uint16_t *scorecard, uint16_t total) BANKED {
+void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t *pars) BANKED {
+    uint16_t round_par = 0;
     round_score = total;
     load_records(total);
     display_off();
     VBK_REG = 0;
-    set_bkg_data(0, 128, park_tiles);
-    set_bkg_data(128, 128, park_tiles + 128u * 16);
+    enum { TILE_COUNT = sizeof(park_tiles) / 16 };
+    set_bkg_data(0, TILE_COUNT < 128 ? TILE_COUNT : 128, park_tiles);
+    if (TILE_COUNT > 128)
+        set_bkg_data(128, TILE_COUNT < 256 ? TILE_COUNT - 128 : 128, park_tiles + 128u * 16);
     VBK_REG = 1;
-    set_bkg_data(0, sizeof(park_tiles) / 16 - 256, park_tiles + 256u * 16);
+    if (TILE_COUNT > 256)
+        set_bkg_data(0, TILE_COUNT - 256, park_tiles + 256u * 16);
     load_letters();
     set_bkg_palette(0, 8, park_palette);
     draw_page(SUMMARY);
     for (uint8_t i = 0; i < COURSE_HOLES; ++i) {
         glyph_at(2, 9 + i, '0', PAPER, FALSE);
         glyph_at(3, 9 + i, '1' + i, PAPER, FALSE);
+        number_at(12, 9 + i, pars[i], PAPER, FALSE);
         number_at(17, 9 + i, scorecard[i], PAPER, FALSE);
+        round_par += pars[i];
     }
+    number_at(12, 15, round_par, PAPER, FALSE);
     number_at(17, 15, total, PAPER, FALSE);
+    if (total == round_par) glyph_at(18, 5, 'E', ENAMEL, FALSE);
+    else {
+        uint16_t margin = total > round_par ? total - round_par : round_par - total;
+        uint8_t col = number_at(18, 5, margin, ENAMEL, FALSE);
+        glyph_at(col, 5, total > round_par ? '+' : '-', ENAMEL, FALSE);
+    }
     DISPLAY_ON;
 }
 

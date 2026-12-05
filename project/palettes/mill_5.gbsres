@@ -1,11 +1,11 @@
 {
   "_resourceType": "palette",
   "id": "ff1033ce-7bbe-5bb6-9be4-f9fbf93ead55",
-  "name": "Mill 6",
+  "name": "Mill / Scenery",
   "colors": [
-    "513329",
-    "9D4934",
-    "F1AA54",
-    "FFEDB5"
+    "FFECC4",
+    "DA9563",
+    "AB5947",
+    "563F42"
   ]
 }

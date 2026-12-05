@@ -1,11 +1,11 @@
 {
   "_resourceType": "palette",
   "id": "274975e1-cfbd-5a5e-8a29-28d0945bad54",
-  "name": "Park 3",
+  "name": "Orchard / Pin",
   "colors": [
-    "ECAD63",
-    "639D42",
-    "418473",
-    "A74C34"
+    "FFF0C3",
+    "D96953",
+    "75A056",
+    "354F3E"
   ]
 }

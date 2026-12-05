@@ -2,21 +2,15 @@
 
 <img src="design/previews/Crazy-Shot-Start-Screen.png" alt="Crazy Shot title screen with a golf ball on the green and the Press Start prompt" width="480">
 
-A trick bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each hole fits on one screen. The short aim guide ends at the rail, so you have to read the bounce yourself. Miss by a few pixels? Play the next shot from where the ball stops.
-
-[![A putt banks off two timber rails beside the aqueduct and drops into the cup on Hole 02](design/previews/Crazy-Shot-Bank.gif)](design/previews/Crazy-Shot-Gameplay.webm)
-
-**[Watch the original two-hole round with sound · 24 seconds](design/previews/Crazy-Shot-Gameplay.webm)**
+This edition keeps Gareth Wham’s original animated title and five bank-shot holes, with a new eight-step putting meter, optional bank preview, illustrated course book, and repainted courses. The Chromatic renders the game at its native 160 × 144 resolution.
 
 ## Play in your browser
 
-1. [Download CrazyShot.gbc](https://github.com/garethjw/crazy-shot/releases/latest/download/CrazyShot.gbc).
-2. Open [binjgb](https://binji.github.io/binjgb/), choose **Upload**, and select the downloaded file. Select **CrazyShot.gbc** in the file list and click **Play**.
-3. Press **Enter** to start. Aim with **← / →**. Tap **X** for a short putt or hold and release **X** for a full one. **Z** returns you to the tee.
+Open the GB Studio web preview and press **Enter** to start. Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↑** to see how the ball will take the first bank. Press **Select** for the course book, including five hole maps and a controls page. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. Its keyboard shortcut for Select is **Shift**.
 
 ## The course
 
-The source build has five playable holes of a planned 18. Each hole has a landmark to help you read the shot.
+Play five holes for a total par of 12. Each hole has a landmark to help you read the shot.
 
 | Hole | Par | What to look for |
 | --- | --- | --- |
@@ -26,9 +20,7 @@ The source build has five playable holes of a planned 18. Each hole has a landma
 | 04 | 2 | A train stands across the green. Line up both open carriage doors to reach the pin. |
 | 05 | 3 | Follow the three bends past the bandstand. Short putts can set up the corners. |
 
-<img src="design/previews/Hole-01-playable.png" alt="Hole 01 beside the windmill and pond" width="240"> <img src="design/previews/Hole-02-playable.png" alt="Hole 02 below the aqueduct with two angled timber rails" width="240">
-
-![Holes 03, 04 and 05 on the Game Boy Color screen](design/previews/Holes-03-05-playable.png)
+![Five upgraded courses and the pocket course book, captured from the cartridge](design/previews/Clubhouse-course.png)
 
 Every putt counts as one stroke. Par gives you a target for each hole. **Park Records ranks the five lowest round totals** and saves them on the cartridge. A qualifying round earns three initials. Earlier rounds keep their place on a tie. Your last initials carry over to the next entry. The five-hole course starts a separate leaderboard. On an existing save, your last three initials carry over and your original two-hole scores stay on the cartridge.
 
@@ -39,7 +31,10 @@ Every putt counts as one stroke. Par gives you a target for each hole. **Park Re
 | Start a round | Start | Enter |
 | Aim in two-degree steps, or hold to sweep | Left / Right | ← / → |
 | Short putt | Tap A | Tap Z |
-| Full putt | Hold A until “Release for full”, then release | Hold Z, then release |
+| Choose one of eight strengths | Hold A and release on the desired notch | Hold Z, then release |
+| Preview the first bank | Hold Up | Hold ↑ |
+| Open the course book from the title or while aiming | Select | Select button in player |
+| Turn pages / close the book | Left or Right / A or B | ← or → / Z or X |
 | Return to the tee, keeping the strokes already taken | B | X |
 | Advance after a hole, continue from the scorecard, or play again | A | Z |
 | Change a letter when entering initials | Up / Down | ↑ / ↓ |
@@ -58,6 +53,8 @@ Place the exported ROM at `build/CrazyShot.gbc`. From the repository root, run t
 ```sh
 python tests/playtest_title.py
 python tests/playtest.py
+python tests/playtest_power.py
+python tests/playtest_book.py
 python tests/playtest_audio.py
 ```
 
@@ -65,4 +62,4 @@ The tests play the ROM. They start rounds at different points in the title music
 
 ## Licence
 
-Crazy Shot is released under the [MIT licence](LICENSE). The [third-party notices](licenses) cover the starter assets and runtime components.
+Based on [Crazy Shot v0.2.0 by Gareth Wham](https://github.com/garethjw/crazy-shot/tree/v0.2.0). Crazy Shot is released under the [MIT licence](LICENSE). The [third-party notices](licenses) cover the starter assets and runtime components.

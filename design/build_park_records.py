@@ -1,11 +1,18 @@
-"""Convert the editable indexed artwork into the results screen's GBC tiles."""
+"""Compile the editable indexed results artwork; pass --redraw to lay out the cards."""
 from pathlib import Path
-from PIL import Image
+import sys
+
+from PIL import Image, ImageDraw
+
+from build_hud import FONT, LANDMARKS
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "plugins/putting/engine/src/states/park_art.inc"
-ART = Image.open(ROOT / "design/park-records.png")
+SOURCE = ROOT / "design/park-records.png"
+ART = Image.open(SOURCE)
 assert ART.mode == "P" and ART.size == (160, 448)
+ROW, SELECTED, GREEN, PAPER = 4, 5, 6, 7
+GOLD = 2
 
 
 def tile_at(x, y):
@@ -21,7 +28,105 @@ def array(name, values, kind="uint8_t"):
     return f"static const {kind} {name}[] = {{\n    " + ",\n    ".join(groups) + "\n};\n"
 
 
+def word(draw, x, y, value, color, headline=False):
+    width = 6 if headline else 4
+    height = 11 if headline else 6
+    for char in value:
+        for j, nibble in enumerate(FONT[char]):
+            bits = int(nibble, 16)
+            for i in range(4):
+                if bits & (8 >> i):
+                    shear = (5 - j) // 3 if headline else 0
+                    draw.rectangle((x + i * width // 4 + shear, y + j * height // 6,
+                                    x + (i + 1) * width // 4 + shear - 1,
+                                    y + (j + 1) * height // 6 - 1), fill=color)
+        x += width + 1
+
+
+def redraw():
+    # Keep the illustrated clubhouse and the original author’s live-letter artwork.
+    skyline = ART.crop((0, 0, 160, 32))
+    palette = ART.getpalette()
+    tones = [
+        ("14574C", "4EC6AB", "A96342", "CEBB73"),  # skyline pines and river
+        ("254E41", "A86F42", "C4B971", "F8E4AB"),  # clubhouse roof and stone
+        ("247066", "71C8B1", "CCBC70", "F7E8B7"),
+        ("14574C", "61B6A1", "4F9A7F", "A8CB78"),
+        ("164A45", "F5EBC9", "2E6558", "0C322E"),  # rank row
+        ("DDB960", "173F36", "F4D887", "A98740"),  # selected row / initial
+        ("0D3634", "FFF1CB", "DCC27C", "446C59"),  # green enamel
+        ("F5E9C8", "184A41", "D4CBAA", "8F9078"),  # card stock
+    ]
+    for i, ramp in enumerate(tones):
+        for j, rgb in enumerate(ramp):
+            p = (i * 4 + j) * 3
+            palette[p:p+3] = bytes.fromhex(rgb)
+    ART.putpalette(palette)
+
+    green, paper, row = GREEN * 4, PAPER * 4, ROW * 4
+    for page in range(3):
+        card = Image.new("P", (160, 144), green)
+        card.paste(skyline, (0, 0))
+        d = ImageDraw.Draw(card)
+        title = ("SCORECARD", "INITIALS", "PARK RECORDS")[page]
+        word(d, 7, 35, title, green + 1, headline=True)
+
+        if page == 0:
+            word(d, 112, 33, "TO PAR", green + 2)
+            d.rectangle((0, 56, 159, 135), fill=paper)
+            for x, label in ((10, "HOLE"), (38, "LANDMARK"), (92, "PAR"), (116, "STROKES")):
+                word(d, x, 60, label, paper + 1)
+            d.line((6, 68, 153, 68), fill=paper + 3)
+            for i, name in enumerate(LANDMARKS):
+                y = (9 + i) * 8
+                word(d, 38, y + 1, name, paper + 1)
+            for x in (34, 87, 112):
+                d.line((x, 72, x, 110), fill=paper + 2)
+            d.line((6, 115, 153, 115), fill=paper + 3)
+            word(d, 12, 121, "ROUND TOTAL", paper + 1)
+            d.line((6, 130, 153, 130), fill=paper + 2)
+            word(d, 61, 137, "A  NEXT", green + 1)
+        elif page == 1:
+            word(d, 95, 37, "NEW RECORD", green + 2)
+            for x in (24, 64, 104):
+                d.rectangle((x, 56, x + 31, 87), fill=green + 3)
+                d.rectangle((x + 1, 57, x + 30, 86), fill=green)
+                d.line((x + 2, 85, x + 29, 85), fill=green + 2)
+            for x, direction in ((23, -1), (34, 1)):
+                point = 99 if direction == -1 else 104
+                d.line((x + 2, 99, x + 2, 104), fill=green + 2)
+                d.line((x, point - 2 * direction, x + 2, point), fill=green + 2)
+                d.line((x + 2, point, x + 4, point - 2 * direction), fill=green + 2)
+            word(d, 72, 99, "CHANGE LETTER", green + 1)
+            word(d, 22, 111, "B", green + 2)
+            word(d, 72, 111, "BACK", green + 1)
+            d.line((8, 128, 151, 128), fill=green + 3)
+            word(d, 50, 137, "A  CONFIRM", green + 1)
+        else:
+            word(d, 7, 49, "RANK", green + 2)
+            word(d, 49, 49, "PLAYER", green + 2)
+            word(d, 112, 49, "STROKES", green + 2)
+            for i in range(5):
+                y = 56 + i * 16
+                d.rectangle((0, y, 159, y + 15), fill=row)
+                d.line((0, y, 159, y), fill=row + 2)
+                d.line((0, y + 15, 159, y + 15), fill=row + 3)
+                for x in (37, 103):
+                    d.line((x, y + 3, x, y + 12), fill=row + 2)
+            word(d, 50, 137, "A  PLAY AGAIN", green + 1)
+        ART.paste(card, (0, 144 * page))
+    # The final glyph is the positive score sign. The original 39 remain at
+    # their published indices, including the ranking pointer and empty entries.
+    d = ImageDraw.Draw(ART)
+    d.rectangle((152, 440, 159, 447), fill=0)
+    d.line((153, 443, 157, 443), fill=1)
+    d.line((155, 441, 155, 445), fill=1)
+    ART.save(SOURCE, optimize=True)
+
+
 def main():
+    if "--redraw" in sys.argv:
+        redraw()
     tiles, tilemap, attributes = {}, [], []
     for y in range(54):
         for x in range(20):
@@ -32,11 +137,11 @@ def main():
             index = tiles.setdefault(key, len(tiles))
             tilemap.append(index % 256)
             attributes.append(palettes.pop() | (8 if index >= 256 else 0))
-    assert 256 < len(tiles) <= 320, "Bank one reserves tiles 64 onwards for live lettering"
+    assert len(tiles) <= 320, "Bank one reserves tiles 64 onwards for live lettering"
     rgb = ART.getpalette()
     palette = [sum(round(rgb[i+c]*31/255) << (5*c) for c in range(3)) for i in range(0, 96, 3)]
     glyphs = []
-    for i in range(39):
+    for i in range(40):
         pixels = tile_at(i % 20, 54 + i // 20)
         glyphs.extend(bitplane(pixels[r:r+8], 0) for r in range(0, 64, 8))
     DEST.write_text("// Generated from design/park-records.png by design/build_park_records.py.\n" +
