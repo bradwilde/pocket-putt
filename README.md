@@ -85,6 +85,7 @@ python tests/playtest.py
 python tests/playtest_modes.py
 python tests/playtest_leaderboards.py
 python tests/playtest_magnolia.py
+python tests/playtest_course_controls.py
 python tests/playtest_power.py
 python tests/playtest_book.py
 python tests/playtest_audio.py

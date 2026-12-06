@@ -9,6 +9,7 @@ from pyboy import PyBoy
 from round_start import choose_round
 
 from front_nine_routes import FULL_POWER_FRAMES, QUICK_ROUTES
+from magnolia_routes import QUICK_ROUTES as MAGNOLIA_ROUTES
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design"))
 from championship import HOLES
 
@@ -191,7 +192,49 @@ def check_putting(rom):
         game.stop(save=False)
 
 
+def check_magnolia_joint(rom):
+    game = PyBoy(str(rom), ram_file=BytesIO(bytes(32768)), window="null", sound_emulated=False)
+    game.set_emulation_speed(0)
+
+    def turn(clicks):
+        for _ in range(abs(clicks)):
+            game.button("right" if clicks > 0 else "left", delay=2)
+            game.tick(7)
+
+    def ball():
+        sprite = game.get_sprite(0)
+        if sprite.on_screen:
+            return sprite.x + 3, sprite.y + 8 + game.memory[0xff42]
+
+    try:
+        game.tick(180)
+        game.button("start")
+        game.tick(45)
+        choose_round(game, magnolia=True)
+        game.tick(130)
+        for route in MAGNOLIA_ROUTES[:3]:
+            for clicks, held in route:
+                turn(clicks)
+                game.button("a", delay=held)
+                game.tick(held + 210)
+            assert ball() is None
+            game.button("a", delay=2)
+            game.tick(145)
+
+        # Two ordinary putts on Flowering Crab Apple reach the junction at
+        # (65,81). The third used to oscillate one pixel for the whole stroke.
+        for clicks, held, rest in ((-8, 2, (48, 124)), (-9, 18, (65, 81)),
+                                   (-5, FULL_POWER_FRAMES, (46, 114))):
+            turn(clicks)
+            game.button("a", delay=held)
+            game.tick(held + 200)
+            assert ball() == rest, ("Flowering Crab Apple", rest, ball())
+    finally:
+        game.stop(save=False)
+
+
 if __name__ == "__main__":
     rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build/PocketPutt.gbc"
     check_putting(rom)
-    print("Passed the slower eight-step meter, original shot distances, full-power latch, held aim, both sights at the cup, bank prediction and both corner escapes.")
+    check_magnolia_joint(rom)
+    print("Passed the eight-step meter, original shot distances, full-power latch, held aim, cup and bank sights, and corner recovery on both courses.")

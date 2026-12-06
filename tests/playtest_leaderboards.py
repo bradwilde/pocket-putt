@@ -83,7 +83,7 @@ def playtest(rom, populated):
         peaks = []
         for _ in range(90):
             game.tick(1, True, True)
-            pcm = game.sound.ndarray
+            pcm = game.sound.ndarray[:game.sound.raw_buffer_head // 2]
             peaks.append(int(pcm.max()) - int(pcm.min()))
         assert max(peaks) > 1, "The title music did not survive browsing the six boards"
     finally:

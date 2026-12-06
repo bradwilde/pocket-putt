@@ -100,7 +100,8 @@ static uint16_t scorecard[COURSE_HOLES];
 static uint8_t hole_pars[COURSE_HOLES];
 typedef struct {
     int16_t x, y, vx, vy;
-    uint8_t angle;
+    uint8_t angle, close_contacts;
+    int16_t contact_x, contact_y;
 } trajectory_t;
 static trajectory_t ball;
 static uint8_t tee_angle, state, remaining, fraction, repeat, sweep_frames, result_delay, hud_dirty;
@@ -186,16 +187,25 @@ static uint8_t rail_at(int16_t x, int16_t y) {
     return course_id == COURSE_MAGNOLIA ? magnolia_face(hole_index, x, y) : championship_face(hole_index, x, y);
 }
 
-// A new shot can start in the subpixel gap where two cushion faces meet.
-// Try both sides of the incoming line first, then rotate by 30 degrees to
-// find a full step back onto the green. Every candidate uses the normal rails.
-static uint8_t escape_joint(trajectory_t *path, uint8_t incoming) {
+// Check every pixel of a candidate exit so a thin rim can never be skipped.
+static uint8_t clear_heading(const trajectory_t *path, uint8_t clearance) {
+    int16_t x = path->x, y = path->y;
+    do {
+        x += path->vx;
+        y += path->vy;
+        if (rail_at(x, y) != NO_RAIL) return FALSE;
+    } while (--clearance);
+    return TRUE;
+}
+
+// Try both sides of the incoming line, then rotate in thirty-degree steps.
+static uint8_t escape_joint(trajectory_t *path, uint8_t incoming, uint8_t clearance) {
     uint8_t angle = incoming < 135 ? incoming + 45 : incoming - 135;
     for (uint8_t i = 0; i < 6; ++i) {
         heading(path, angle);
-        if (rail_at(path->x + path->vx, path->y + path->vy) == NO_RAIL) return TRUE;
+        if (clear_heading(path, clearance)) return TRUE;
         heading(path, angle < 90 ? angle + 90 : angle - 90);
-        if (rail_at(path->x + path->vx, path->y + path->vy) == NO_RAIL) return TRUE;
+        if (clear_heading(path, clearance)) return TRUE;
         angle = angle < 165 ? angle + 15 : angle - 165;
     }
     return FALSE;
@@ -212,7 +222,23 @@ static uint8_t advance_ball(trajectory_t *path) {
         if (rail_at(path->x + path->vx, path->y + path->vy) != NO_RAIL) {
             heading(path, incoming < 90 ? incoming + 90 : incoming - 90);
             if (rail_at(path->x + path->vx, path->y + path->vy) != NO_RAIL &&
-                !escape_joint(path, incoming)) return TRUE;
+                !escape_joint(path, incoming, 1)) return TRUE;
+        }
+        // At a shallow junction two legal reflections can ping-pong between
+        // adjacent subpixels. Eight contacts within six pixels identify the
+        // small pocket. A normal bank has already left it by the next hit.
+        int16_t dx = path->x - path->contact_x, dy = path->y - path->contact_y;
+        if (!path->close_contacts || dx < -Q(6) || dx > Q(6) || dy < -Q(6) || dy > Q(6)) {
+            path->contact_x = path->x;
+            path->contact_y = path->y;
+            path->close_contacts = 1;
+        } else if (++path->close_contacts == 8) {
+            uint8_t reflected = path->angle;
+            if (!escape_joint(path, incoming, 8)) {
+                uint8_t offset = incoming < 173 ? incoming + 7 : incoming - 173;
+                if (!escape_joint(path, offset, 8)) heading(path, reflected);
+            }
+            path->close_contacts = 0;
         }
     }
     path->x += path->vx;
@@ -222,6 +248,7 @@ static uint8_t advance_ball(trajectory_t *path) {
         int16_t dx = (path->x >> 7) - (quarry ? QUARRY_INLET_X : CHAMP_INLET_X);
         int16_t dy = (path->y >> 7) - (quarry ? QUARRY_INLET_Y : CHAMP_INLET_Y);
         if (dx >= -4 && dx <= 4 && dy >= -4 && dy <= 4 && dx * dx + dy * dy <= 16) {
+            path->close_contacts = 0;
             // The inlet consumes one travel step. The exit preserves the shot heading.
             path->x = quarry ? Q(QUARRY_OUTLET_X) : Q(CHAMP_OUTLET_X);
             path->y = quarry ? Q(QUARRY_OUTLET_Y) : Q(CHAMP_OUTLET_Y);
@@ -265,6 +292,7 @@ static uint8_t update_bank_read(void) {
 
 static void aim_from_ball(uint8_t direction) {
     heading(&ball, direction);
+    ball.close_contacts = 0;
     set_state(AIM);
     repeat = 0;
     sweep_frames = 0;

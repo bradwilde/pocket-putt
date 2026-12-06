@@ -21,7 +21,8 @@ def playtest_title(rom):
                 # The first OAM entry is the right half of the 16px title sprite.
                 sprite = game.get_sprite(0)
                 path.append((sprite.x - 1, sprite.y + 8) if sprite.on_screen else None)
-                pcm = game.sound.ndarray
+                # PyBoy's write head counts individual samples in the stereo buffer.
+                pcm = game.sound.ndarray[:game.sound.raw_buffer_head // 2]
                 audible.append(int(pcm.max()) - int(pcm.min()) > 1)
             assert (57, 115) in path, "A should leave the player on the title screen"
             assert any(audible[85:]), "Expected audible title music"
@@ -46,7 +47,7 @@ def playtest_title(rom):
             assert (sprite.x + 3, sprite.y + 8) == (69, 129), "Confirming Front Nine must reach the first tee"
             for _ in range(20):
                 game.tick(1, True, True)
-                pcm = game.sound.ndarray
+                pcm = game.sound.ndarray[:game.sound.raw_buffer_head // 2]
                 assert int(pcm.max()) - int(pcm.min()) <= 1, "Intro audio leaked onto Hole 01"
         finally:
             game.stop(save=False)

@@ -34,6 +34,7 @@ SMALL = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/-<>+.",
 
 
 SMALL["'"] = "220000"
+SMALL[","] = "000024"
 
 
 def label(d, xy, word, color, small=True, space=None):
@@ -48,6 +49,8 @@ def label(d, xy, word, color, small=True, space=None):
                 for ix in range(bits):
                     if row & (1 << (bits - ix - 1)):
                         d.point((x+ix,y+iy), fill=color)
+        elif ch != " ":
+            raise ValueError(f"Missing course-book glyph {ch!r} in {word!r}")
         x += pitch
 
 
