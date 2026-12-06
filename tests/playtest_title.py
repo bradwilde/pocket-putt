@@ -1,10 +1,81 @@
 """Exercise the attract loop and interrupt it at different points in the actual ROM."""
+from io import BytesIO
 from pathlib import Path
 import sys
 
+from PIL import Image
 from pyboy import PyBoy
 
-from round_start import choose_round
+from round_start import BALL_BOX, SIGN_BOX, choose_round, static_title
+
+
+def check_sign_swing(rom):
+    # This is the original, still title captured before adding the swing.
+    reference = Path(__file__).resolve().parents[1] / "design/previews/Pocket-Putt-Start-Screen.png"
+    with Image.open(reference) as art:
+        original = art.convert("RGB").resize((160, 144), Image.Resampling.NEAREST)
+    header = (0, 0, 160, 88)
+    poses = {0: original.crop(header)}
+    # The two rows of letters share one CGB palette in this band.
+    lettering = original.crop((42, 40, 118, 64))
+    game = PyBoy(str(rom), window="null", ram_file=BytesIO(bytes(32768)), sound_emulated=False)
+    game.set_emulation_speed(0)
+
+    def tap(key):
+        game.button(key, delay=3)
+        game.tick(45)
+
+    def check_loop(screen, menu=False):
+        stationary = original.copy()
+        stationary.paste(0, SIGN_BOX)
+        if menu:
+            panel = game.screen.image.crop((0, 88, 160, 144)).convert("RGB")
+            stationary.paste(panel, (0, 88))
+        else:
+            stationary.paste(0, BALL_BOX)
+        offsets, changes = [], []
+        previous = None
+        for frame in range(320):
+            game.tick()
+            assert static_title(game, menu=menu) == stationary, (screen, frame, "beam, scenery or menu moved")
+            image = game.screen.image.crop(header).convert("RGB")
+            if image == previous:
+                continue
+            previous = image
+            matches = [x for x in range(-2, 3) if image.crop((42+x, 40, 118+x, 64)) == lettering]
+            assert len(matches) == 1, (screen, frame, "torn or distorted sign")
+            offset = matches[0]
+            # Revisit every suspension, edge and letter pixel at the same pose
+            # on each pass, including the first frame back from a modal screen.
+            assert image == poses.setdefault(offset, image), (screen, frame, offset, "inconsistent pose")
+            offsets.append(offset)
+            changes.append(frame)
+        assert set(offsets) == {-2, -1, 0, 1, 2}, (screen, "missing sign positions", offsets)
+        first = offsets.index(2)
+        sequence = (2, 1, 0, -1, -2, -1, 0, 1)
+        assert all(x == sequence[(i - first) % len(sequence)] for i, x in enumerate(offsets)), (screen, offsets)
+        # The first visible pose may already be partway through its hold.
+        cycles = [end - start for start, end in zip(changes[1:], changes[9:])]
+        assert cycles and all(135 <= ticks <= 155 for ticks in cycles), (
+            screen, "expected a gentle 2.4-second cycle", changes)
+
+    try:
+        game.tick(160)
+        check_loop("title")
+        tap("start")
+        check_loop("courses", menu=True)
+        tap("a")
+        check_loop("rounds", menu=True)
+        tap("a")
+        tap("b")
+        check_loop("rounds after leaderboard", menu=True)
+        tap("b")
+        tap("b")
+        tap("select")
+        tap("b")
+        check_loop("title after book")
+    finally:
+        game.stop(save=False)
 
 
 def playtest_title(rom):
@@ -54,5 +125,7 @@ def playtest_title(rom):
 
 
 if __name__ == "__main__":
-    playtest_title(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build" / "PocketPutt.gbc")
-    print("Passed title music, two complete bank-and-drop loops and five Start timings.")
+    rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build" / "PocketPutt.gbc"
+    playtest_title(rom)
+    check_sign_swing(rom)
+    print("Passed sign motion and menu restores, title music, two bank-and-drop loops and five Start timings.")

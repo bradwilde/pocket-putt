@@ -7,6 +7,8 @@ import sys
 from PIL import ImageChops
 from pyboy import PyBoy
 
+from round_start import static_title
+
 ROOT = Path(__file__).resolve().parents[1]
 SCORE_BANK = 3 * 8192
 OFFSETS = (0x200, 0x280, 0x300, 0x380, 0x400, 0x480)
@@ -33,11 +35,6 @@ def playtest(rom, populated):
     def screen():
         return game.screen.image.convert("RGB")
 
-    def title_without_ball():
-        img = screen()
-        img.paste(0, (48, 96, 128, 136))
-        return img
-
     def check_standings(board):
         if populated:
             for rank in range(5):
@@ -54,7 +51,7 @@ def playtest(rom, populated):
 
     try:
         game.tick(180, True, True)
-        title = title_without_ball()
+        title = static_title(game)
         tap("start")
         images = set()
         for course in range(2):
@@ -64,7 +61,7 @@ def playtest(rom, populated):
             for mode in range(3):
                 if mode:
                     tap("down")
-                before = screen()
+                before = static_title(game, menu=True)
                 # Holding the confirm button cannot skip the leaderboard and begin the hole.
                 tap("start" if mode == 1 else "a", held=65)
                 board = course * 3 + mode
@@ -73,13 +70,13 @@ def playtest(rom, populated):
                 game.tick(100, True, True)
                 check_standings(board)
                 tap("b")
-                assert not ImageChops.difference(screen(), before).getbbox(), (
+                assert not ImageChops.difference(static_title(game, menu=True), before).getbbox(), (
                     course, mode, "round selector changed when closing the board")
             tap("down")  # Return to Front Nine before choosing the other course.
             tap("b")
         assert len(images) == 6, "Course and round headers must identify every board"
         tap("b")
-        assert not ImageChops.difference(title, title_without_ball()).getbbox(), "Title background/palettes changed"
+        assert not ImageChops.difference(title, static_title(game)).getbbox(), "Title background/palettes changed"
         peaks = []
         for _ in range(90):
             game.tick(1, True, True)

@@ -10,6 +10,7 @@ from pyboy import PyBoy
 
 from back_nine_routes import PAR_ROUTES as BACK_PAR, QUICK_ROUTES as BACK_QUICK
 from front_nine_routes import QUICK_ROUTES as FRONT_QUICK
+from round_start import static_title
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "design"))
@@ -32,12 +33,6 @@ def playtest(rom):
         game.tick(held)
         game.button_release(key)
         game.tick(settle)
-
-    def title_image():
-        # The attract ball travels through this area while the music keeps playing.
-        result = game.screen.image.convert("RGB")
-        result.paste((0, 0, 0), (49, 98, 122, 133))
-        return result
 
     def capture(name):
         if directory := os.getenv("PARK_PLAYTEST_CAPTURES"):
@@ -90,11 +85,11 @@ def playtest(rom):
 
     try:
         game.tick(180)
-        title = title_image()
+        title = static_title(game)
         tap("start", held=36)
         tap("a")
         header = (0, 0, 160, 88)
-        chooser = game.screen.image.convert("RGB")
+        chooser = static_title(game, menu=True)
         capture("round-menu")
         assert not ImageChops.difference(title.crop(header), chooser.crop(header)).getbbox()
         assert ImageChops.difference(title.crop((0, 132, 160, 144)), chooser.crop((0, 132, 160, 144))).getbbox()
@@ -102,15 +97,15 @@ def playtest(rom):
         capture("round-menu-all")
         assert ImageChops.difference(chooser.crop((1, 89, 159, 103)), game.screen.image.convert("RGB").crop((1, 89, 159, 103))).getbbox()
         tap("down")
-        assert not ImageChops.difference(chooser, game.screen.image.convert("RGB")).getbbox()
+        assert not ImageChops.difference(chooser, static_title(game, menu=True)).getbbox()
         tap("b")
         tap("b")
-        assert not ImageChops.difference(title, title_image()).getbbox(), "Cancel changed the original title art"
+        assert not ImageChops.difference(title, static_title(game)).getbbox(), "Cancel changed the original title art"
         tap("select", settle=40)
         tap("b", settle=80)
         tap("start")
         tap("b")
-        assert not ImageChops.difference(title, title_image()).getbbox(), "Title art did not survive guide and menu"
+        assert not ImageChops.difference(title, static_title(game)).getbbox(), "Title art did not survive guide and menu"
 
         tap("start")
         tap("a")

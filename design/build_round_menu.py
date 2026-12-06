@@ -45,10 +45,10 @@ def encode(image, prefix):
         for x in range(20):
             tile = image.crop((8*x,8*y,8*x+8,8*y+8)).tobytes()
             index = tiles.setdefault(tile, len(tiles))
-            layout.append(192 + index % 64)
-            attrs.append(8 * (index // 64) + 3)
-    # These signed-mode tile IDs are unused by the original title in both banks.
-    assert len(tiles) <= 128
+            # Reserve the ends of both VRAM banks for the swinging sign.
+            layout.append(192 + (index if index < 36 else index - 36))
+            attrs.append(3 if index < 36 else 11)
+    assert len(tiles) <= 36 + 43
     encoded = []
     for tile in tiles:
         for row in range(8):

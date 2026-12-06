@@ -13,6 +13,7 @@
 #include "shot_sounds.inc"
 #include "park_results.h"
 #include "round_menu.inc"
+#include "title_swing.inc"
 
 enum { AT_TEE, ROLL_TO_RAIL, ROLL_TO_CUP, SINK };
 enum { TEE_X = 57, TEE_Y = 115, RAIL_X = 78, RAIL_Y = 119,
@@ -24,7 +25,7 @@ static uint8_t previous_cue, elapsed, leaving, choosing;
 uint8_t course_id, round_mode, return_to_round_menu;
 enum { ATTRACT, COURSES, ROUNDS, STANDINGS };
 
-enum { MENU_Y = 11, MENU_ROWS = 7 };
+enum { MENU_Y = 11, MENU_ROWS = 7, MENU_BANK_ZERO = 36 };
 typedef struct {
     const uint8_t *tiles, *map, *attributes;
     uint8_t tile_count;
@@ -36,6 +37,57 @@ static const menu_art_t menus[] = {
 static const palette_color_t selected_palette[4] = {
     RGB(3, 7, 5), RGB(10, 11, 5), RGB(22, 16, 7), RGB(29, 25, 15)
 };
+
+// Stage each new pose a row at a time in unshown tiles. Both pages use
+// the same CGB attributes, so only tile numbers change on the visible frame.
+enum { SIGN_X = 3, SIGN_Y = 3, SIGN_WIDTH = 14, SIGN_ROWS = 7, SHARED_WOOD = 255 };
+static const uint8_t back_rows[SIGN_ROWS] = {128, 142, 228, 242, 128, 142, 235};
+static const uint8_t poses[] = {2, 3, 4, 3, 2, 1, 0, 1};
+static const uint8_t holds[] = {12, 14, 32, 14, 12, 14, 32, 14};
+static uint8_t sign_maps[2][SIGN_ROWS * SIGN_WIDTH];
+static uint8_t phase, staged_rows, pose_start;
+
+static void reset_swing(void) {
+    phase = staged_rows = 0;
+    pose_start = (uint8_t)sys_time;
+}
+
+static void prepare_swing(void) {
+    for (uint8_t y = 0; y < SIGN_ROWS; ++y) {
+        uint8_t at = y * SIGN_WIDTH;
+        MemcpyBanked(sign_maps[0] + at, image_ptr + (SIGN_Y + y) * 20 + SIGN_X,
+                     SIGN_WIDTH, image_bank);
+        for (uint8_t x = 0; x < SIGN_WIDTH; ++x) sign_maps[1][at + x] = back_rows[y] + x;
+    }
+    // The compiler reuses one solid sign tile in the fairway. Give the
+    // moving copy its own slot so the grass below the ball stays still.
+    sign_maps[0][4 * SIGN_WIDTH + 2] = SHARED_WOOD;
+    reset_swing();
+}
+
+static void swing_sign(void) {
+    uint8_t next = (phase + 1) & 7;
+    uint8_t *map = sign_maps[next & 1];
+    if (staged_rows < SIGN_ROWS) {
+        uint8_t row = staged_rows++;
+        uint8_t start = map[row * SIGN_WIDTH];
+        const uint8_t *tiles = sign_tiles[poses[next]] + (uint16_t)row * SIGN_WIDTH * 16u;
+        VBK_REG = row >= 4;
+        if (row == 4 && !(next & 1)) {
+            set_bkg_data(start, 2, tiles);
+            set_bkg_data(SHARED_WOOD, 1, tiles + 32);
+            set_bkg_data(start + 3, SIGN_WIDTH - 3, tiles + 48);
+        } else set_bkg_data(start, SIGN_WIDTH, tiles);
+        VBK_REG = 0;
+    }
+    if (staged_rows < SIGN_ROWS || (uint8_t)(sys_time - pose_start) < holds[phase]) return;
+    // If the LCD is scanning the sign, let it pass before swapping pages.
+    if (LCDC_REG & LCDCF_ON) while (LY_REG < 80) {}
+    set_bkg_tiles(SIGN_X, SIGN_Y, SIGN_WIDTH, SIGN_ROWS, map);
+    phase = next;
+    staged_rows = 0;
+    pose_start = (uint8_t)sys_time;
+}
 
 static void paint_selection(void) {
     const uint8_t *attrs = menus[choosing - COURSES].attributes;
@@ -55,10 +107,10 @@ static void open_menu(uint8_t next) {
     choosing = next;
     display_off();
     VBK_REG = 0;
-    set_bkg_data(192, count > 64 ? 64 : count, art->tiles);
-    if (count > 64) {
+    set_bkg_data(192, MENU_BANK_ZERO, art->tiles);
+    if (count > MENU_BANK_ZERO) {
         VBK_REG = 1;
-        set_bkg_data(192, count - 64, art->tiles + 64u * 16);
+        set_bkg_data(192, count - MENU_BANK_ZERO, art->tiles + MENU_BANK_ZERO * 16u);
         VBK_REG = 0;
     }
     set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, art->map);
@@ -90,6 +142,7 @@ void title_init(void) BANKED {
     previous_cue = title_music_cue = AT_TEE;
     elapsed = leaving = choosing = 0;
     PLAYER.anim_tick = 255; // Pose follows the ball motion.
+    prepare_swing();
     place_ball(TEE_X, TEE_Y, 0);
 }
 
@@ -104,6 +157,7 @@ void title_update(void) BANKED {
         if (INPUT_B_PRESSED) {
             display_off();
             clubhouse_restore_background();
+            reset_swing();
             open_menu(ROUNDS);
         } else if (INPUT_PRESSED(J_A | J_START)) {
             leaving = TRUE;
@@ -141,12 +195,14 @@ void title_update(void) BANKED {
         uint8_t track_bank = music_current_track_bank;
         music_stop();
         clubhouse_guide(0);
+        reset_swing();
         music_current_track_bank = track_bank;
         return;
     } else if (INPUT_START) {
         open_menu(COURSES);
         return;
     }
+    if (choosing != STANDINGS) swing_sign();
     uint8_t cue = title_music_cue;
     if (cue != previous_cue) {
         previous_cue = cue;
@@ -156,6 +212,11 @@ void title_update(void) BANKED {
                                   cue == ROLL_TO_CUP ? rail_knock : cup_drop;
             music_play_sfx(CURRENT_BANK, sound, MUSIC_CH_2 | MUSIC_CH_4, MUSIC_SFX_PRIORITY_NORMAL);
         }
+    }
+    // Keep the shot in sync with the music while menus cover the ball.
+    if (choosing) {
+        if (elapsed != 255) ++elapsed;
+        return;
     }
     PLAYER.flags &= ~ACTOR_FLAG_HIDDEN;
     if (cue == AT_TEE) {
@@ -175,7 +236,5 @@ void title_update(void) BANKED {
         }
         place_ball(x, y, (t >> 2) % 3);
     }
-    // Keep time with the title music while the menu covers the attract shot.
-    if (choosing) PLAYER.flags |= ACTOR_FLAG_HIDDEN;
     if (elapsed != 255) ++elapsed;
 }
