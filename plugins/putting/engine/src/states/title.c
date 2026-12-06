@@ -47,9 +47,23 @@ static const uint8_t poses[] = {2, 3, 4, 3, 2, 1, 0, 1};
 static const uint8_t holds[] = {12, 14, 32, 14, 12, 14, 32, 14};
 static uint8_t sign_maps[2][SIGN_ROWS * SIGN_WIDTH];
 static uint8_t phase, staged_rows, pose_start;
+static uint8_t flag_tick;
+
+// Only the two tiles at the free end of the flag move.
+enum { FLAG_TOP = 75, FLAG_BOTTOM = 95, FLAG_HOLD = 8 };
+static void ripple_flag(void) {
+    if (++flag_tick == FLAG_HOLD * (sizeof(flag_tiles) / sizeof(flag_tiles[0]))) flag_tick = 0;
+    if (flag_tick % FLAG_HOLD) return;
+    const uint8_t *tiles = flag_tiles[(unsigned)flag_tick / FLAG_HOLD];
+    VBK_REG = 1;
+    set_bkg_data(FLAG_TOP, 1, tiles);
+    set_bkg_data(FLAG_BOTTOM, 1, tiles + 16);
+    VBK_REG = 0;
+}
 
 static void reset_title_art(void) {
     phase = staged_rows = 0;
+    flag_tick = 0;
     pose_start = (uint8_t)sys_time;
     reset_sky();
 }
@@ -109,6 +123,9 @@ static void open_menu(uint8_t next) {
     choosing = next;
     display_off();
     VBK_REG = 1;
+    // The menu covers the lower half of the flag and borrows its tiles.
+    flag_tick = 0;
+    set_bkg_data(FLAG_TOP, 1, flag_tiles[0]);
     set_bkg_data(81, MENU_FIRST_RUN, art->tiles);
     if (count > MENU_FIRST_RUN)
         set_bkg_data(157, count - MENU_FIRST_RUN, art->tiles + MENU_FIRST_RUN * 16u);
@@ -217,6 +234,7 @@ void title_update(void) BANKED {
         return;
     }
     if (choosing != STANDINGS) {
+        if (choosing == ATTRACT) ripple_flag();
         swing_sign();
         // Keep map swaps on separate frames, after the LCD has passed them.
         if (staged_rows) drift_clouds();

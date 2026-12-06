@@ -2,6 +2,8 @@
 
 
 SIGN_BOX = (31, 26, 129, 74)
+FLAG_BOX = (112, 83, 120, 93)
+FLAG_TOP = (112, 83, 120, 88)
 BALL_BOX = (49, 98, 122, 133)
 SKY_BOXES = ((0, 0, 160, 16), (0, 16, 24, 32), (136, 16, 160, 32))
 
@@ -16,6 +18,7 @@ def static_title(game, *, menu=False):
     image = game.screen.image.convert("RGB")
     mask_sky(image)
     image.paste(0, SIGN_BOX)
+    image.paste(0, FLAG_TOP if menu else FLAG_BOX)
     if not menu:
         image.paste(0, BALL_BOX)
     return image

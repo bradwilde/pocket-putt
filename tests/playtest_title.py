@@ -6,7 +6,9 @@ import sys
 from PIL import Image
 from pyboy import PyBoy
 
-from round_start import BALL_BOX, SIGN_BOX, SKY_BOXES, choose_round, mask_sky, static_title
+from round_start import (
+    BALL_BOX, FLAG_BOX, FLAG_TOP, SIGN_BOX, SKY_BOXES, choose_round, mask_sky, static_title,
+)
 
 
 def check_clouds(rom):
@@ -53,8 +55,10 @@ def check_sign_swing(rom):
     with Image.open(reference) as art:
         original = art.convert("RGB").resize((160, 144), Image.Resampling.NEAREST)
     mask_sky(original)
-    header = (0, 0, 160, 88)
+    header = (0, 0, 160, 80)
     poses = {0: original.crop(header)}
+    flag_red = original.getpixel((117, 87))
+    menu_flag = original.crop(FLAG_TOP)
     # The two rows of letters share one CGB palette in this band.
     lettering = original.crop((42, 40, 118, 64))
     game = PyBoy(str(rom), window="null", ram_file=BytesIO(bytes(32768)), sound_emulated=False)
@@ -67,17 +71,28 @@ def check_sign_swing(rom):
     def check_loop(screen, menu=False):
         stationary = original.copy()
         stationary.paste(0, SIGN_BOX)
+        stationary.paste(0, FLAG_BOX)
         if menu:
             panel = game.screen.image.crop((0, 88, 160, 144)).convert("RGB")
             stationary.paste(panel, (0, 88))
         else:
             stationary.paste(0, BALL_BOX)
         offsets, changes = [], []
+        flags, tip_rows = [], set()
         previous = None
         for frame in range(320):
             game.tick()
             assert static_title(game, menu=menu) == stationary, (screen, frame, "beam, scenery or menu moved")
-            image = game.screen.image.crop(header).convert("RGB")
+            title = game.screen.image.convert("RGB")
+            if menu:
+                assert title.crop(FLAG_TOP) == menu_flag, (screen, frame, "flag moved")
+            else:
+                # The pole and attached edge are covered by the stationary check.
+                tip = [y for y in range(82, 95) if title.getpixel((117, y)) == flag_red]
+                assert len(tip) == 2 and tip[1] == tip[0] + 1, (screen, frame, "broken flag tip", tip)
+                tip_rows.add(tip[0])
+                flags.append(title.crop(FLAG_BOX))
+            image = title.crop(header)
             mask_sky(image)
             if image == previous:
                 continue
@@ -90,6 +105,9 @@ def check_sign_swing(rom):
             assert image == poses.setdefault(offset, image), (screen, frame, offset, "inconsistent pose")
             offsets.append(offset)
             changes.append(frame)
+        if not menu:
+            assert tip_rows == {85, 86, 87, 88, 89}, (screen, "flag movement", tip_rows)
+            assert flags[96:] == flags[:-96], (screen, "flag cycle did not repeat")
         assert set(offsets) == {-2, -1, 0, 1, 2}, (screen, "missing sign positions", offsets)
         first = offsets.index(2)
         sequence = (2, 1, 0, -1, -2, -1, 0, 1)
@@ -169,4 +187,4 @@ if __name__ == "__main__":
     playtest_title(rom)
     check_clouds(rom)
     check_sign_swing(rom)
-    print("Passed cloud wrap, sign motion, menu restores, music, two bank-and-drop loops and five Start timings.")
+    print("Passed cloud wrap, flag and sign motion, menu restores, music, two bank-and-drop loops and five Start timings.")
