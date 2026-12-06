@@ -45,10 +45,10 @@ def encode(image, prefix):
         for x in range(20):
             tile = image.crop((8*x,8*y,8*x+8,8*y+8)).tobytes()
             index = tiles.setdefault(tile, len(tiles))
-            # Reserve the ends of both VRAM banks for the swinging sign.
-            layout.append(192 + (index if index < 36 else index - 36))
-            attrs.append(3 if index < 36 else 11)
-    assert len(tiles) <= 36 + 43
+            # Reuse the bank-one scenery hidden by the menu itself.
+            layout.append(81 + index if index < 47 else 157 + index - 47)
+            attrs.append(11)
+    assert len(tiles) <= 47 + 35
     encoded = []
     for tile in tiles:
         for row in range(8):

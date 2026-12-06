@@ -90,7 +90,7 @@ def check_putting(rom):
         assert tee == (69, 129)
         normal = guide()
         game.button_press("down")
-        game.tick(12)
+        game.tick(18)  # Six pixels per frame, plus display latency for the last marker.
         extended = guide()
         assert point(0) == tee
         assert len(extended) == 6
@@ -156,6 +156,18 @@ def check_putting(rom):
         # two frames for the input poll and the LCD to show the new segment.
         rests = [(87, 105), (97, 92), (108, 78), (98, 85),
                  (83, 98), (68, 111), (52, 124), (37, 133)]
+        # A brief putt can start while the previous frame's Down press is
+        # still drawing the bank guide. Its charge starts on the actual press.
+        for held in (2, 4, 13):
+            snapshot.seek(0)
+            game.load_state(snapshot)
+            game.button_press("down")
+            game.tick()
+            game.button("a", delay=held)
+            game.tick(held + 12)
+            game.button_release("down")
+            game.tick(150)
+            assert point(0) == rests[(held - 1) // 12], ("A just after Down", held, point(0))
         snapshot.seek(0)
         game.load_state(snapshot)
         game.button_press("a")
@@ -249,6 +261,20 @@ def check_magnolia_joint(rom):
         game.tick(45)
         choose_round(game, magnolia=True)
         game.tick(130)
+        # Check each stage of the long Tea Olive guide at the first cutoff.
+        tee = BytesIO()
+        game.save_state(tee)
+        for delay in range(1, 17):
+            game.button_press("down")
+            game.tick(delay)
+            game.button("a", delay=13)
+            game.tick(16)
+            game.button_release("down")
+            game.tick(170)
+            assert ball() == (50, 163), ("Tea Olive bank timing", delay, ball())
+            tee.seek(0)
+            game.load_state(tee)
+
         for route in MAGNOLIA_ROUTES[:3]:
             for clicks, held in route:
                 turn(clicks)

@@ -14,6 +14,7 @@
 #include "park_results.h"
 #include "round_menu.inc"
 #include "title_swing.inc"
+#include "title_sky.h"
 
 enum { AT_TEE, ROLL_TO_RAIL, ROLL_TO_CUP, SINK };
 enum { TEE_X = 57, TEE_Y = 115, RAIL_X = 78, RAIL_Y = 119,
@@ -25,7 +26,7 @@ static uint8_t previous_cue, elapsed, leaving, choosing;
 uint8_t course_id, round_mode, return_to_round_menu;
 enum { ATTRACT, COURSES, ROUNDS, STANDINGS };
 
-enum { MENU_Y = 11, MENU_ROWS = 7, MENU_BANK_ZERO = 36 };
+enum { MENU_Y = 11, MENU_ROWS = 7, MENU_FIRST_RUN = 47 };
 typedef struct {
     const uint8_t *tiles, *map, *attributes;
     uint8_t tile_count;
@@ -47,9 +48,10 @@ static const uint8_t holds[] = {12, 14, 32, 14, 12, 14, 32, 14};
 static uint8_t sign_maps[2][SIGN_ROWS * SIGN_WIDTH];
 static uint8_t phase, staged_rows, pose_start;
 
-static void reset_swing(void) {
+static void reset_title_art(void) {
     phase = staged_rows = 0;
     pose_start = (uint8_t)sys_time;
+    reset_sky();
 }
 
 static void prepare_swing(void) {
@@ -62,7 +64,7 @@ static void prepare_swing(void) {
     // The compiler reuses one solid sign tile in the fairway. Give the
     // moving copy its own slot so the grass below the ball stays still.
     sign_maps[0][4 * SIGN_WIDTH + 2] = SHARED_WOOD;
-    reset_swing();
+    reset_title_art();
 }
 
 static void swing_sign(void) {
@@ -106,13 +108,11 @@ static void open_menu(uint8_t next) {
     uint8_t count = art->tile_count;
     choosing = next;
     display_off();
+    VBK_REG = 1;
+    set_bkg_data(81, MENU_FIRST_RUN, art->tiles);
+    if (count > MENU_FIRST_RUN)
+        set_bkg_data(157, count - MENU_FIRST_RUN, art->tiles + MENU_FIRST_RUN * 16u);
     VBK_REG = 0;
-    set_bkg_data(192, MENU_BANK_ZERO, art->tiles);
-    if (count > MENU_BANK_ZERO) {
-        VBK_REG = 1;
-        set_bkg_data(192, count - MENU_BANK_ZERO, art->tiles + MENU_BANK_ZERO * 16u);
-        VBK_REG = 0;
-    }
     set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, art->map);
     set_bkg_palette(7, 1, selected_palette);
     paint_selection();
@@ -121,12 +121,19 @@ static void open_menu(uint8_t next) {
 }
 
 static void close_menu(void) {
+    // Restore only the scenery that the menu borrowed. The sky and sign
+    // keep their current positions when backing out of course selection.
+    far_ptr_t background, graphics;
+    ReadBankedFarPtr(&background, (const uint8_t *)&((const scene_t *)current_scene.ptr)->background, current_scene.bank);
+    ReadBankedFarPtr(&graphics, (const uint8_t *)&((const background_t *)background.ptr)->cgb_tileset, background.bank);
+    const uint8_t *tiles = ((const tileset_t *)graphics.ptr)->tiles;
     display_off();
-    VBK_REG = 0;
-    SetBankedBkgTiles(0, MENU_Y, 20, MENU_ROWS, image_ptr + MENU_Y * 20, image_bank);
     VBK_REG = 1;
+    SetBankedBkgData(81, MENU_FIRST_RUN, tiles + 81u * 16u, graphics.bank);
+    SetBankedBkgData(157, 35, tiles + 128u * 16u, graphics.bank);
     SetBankedBkgTiles(0, MENU_Y, 20, MENU_ROWS, image_attr_ptr + MENU_Y * 20, image_attr_bank);
     VBK_REG = 0;
+    SetBankedBkgTiles(0, MENU_Y, 20, MENU_ROWS, image_ptr + MENU_Y * 20, image_bank);
     set_bkg_palette(7, 1, (const palette_color_t *)BkgPalette + 7 * 4);
     choosing = FALSE;
     DISPLAY_ON;
@@ -154,11 +161,18 @@ void title_update(void) BANKED {
         return;
     }
     if (choosing == STANDINGS) {
+        // A music interrupt can shift the engine's once-per-frame poll past
+        // a short tap. Sample again during the visible part of the board.
+        if (!INPUT_PRESSED(J_A | J_START | J_B)) {
+            if (LCDC_REG & LCDCF_ON) while (LY_REG >= 144 || LY_REG < 48) {}
+            input_update();
+        }
         if (INPUT_B_PRESSED) {
             display_off();
             clubhouse_restore_background();
-            reset_swing();
+            reset_title_art();
             open_menu(ROUNDS);
+            return;
         } else if (INPUT_PRESSED(J_A | J_START)) {
             leaving = TRUE;
             sfx_reset_sample();
@@ -195,14 +209,18 @@ void title_update(void) BANKED {
         uint8_t track_bank = music_current_track_bank;
         music_stop();
         clubhouse_guide(0);
-        reset_swing();
+        reset_title_art();
         music_current_track_bank = track_bank;
         return;
     } else if (INPUT_START) {
         open_menu(COURSES);
         return;
     }
-    if (choosing != STANDINGS) swing_sign();
+    if (choosing != STANDINGS) {
+        swing_sign();
+        // Keep map swaps on separate frames, after the LCD has passed them.
+        if (staged_rows) drift_clouds();
+    }
     uint8_t cue = title_music_cue;
     if (cue != previous_cue) {
         previous_cue = cue;

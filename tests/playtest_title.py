@@ -6,7 +6,45 @@ import sys
 from PIL import Image
 from pyboy import PyBoy
 
-from round_start import BALL_BOX, SIGN_BOX, choose_round, static_title
+from round_start import BALL_BOX, SIGN_BOX, SKY_BOXES, choose_round, mask_sky, static_title
+
+
+def check_clouds(rom):
+    """Watch a complete trip across the screen, including the wrap at the edge."""
+    game = PyBoy(str(rom), window="null", ram_file=BytesIO(bytes(32768)), sound_emulated=False)
+    game.set_emulation_speed(0)
+    try:
+        game.tick(160)
+        previous = None
+        seen = set()
+        for tick in range(3200):
+            game.tick()
+            sky = game.screen.image.crop((0, 0, 160, 32)).convert("RGB")
+            key = b"".join(sky.crop(box).tobytes() for box in SKY_BOXES)
+            if key == previous:
+                continue
+            if previous is None:
+                first = key
+                original = sky
+            else:
+                # Both open stretches of sky share the same palette. They
+                # must move together, one pixel right between successive poses.
+                for left, right in ((0, 32), (48, 70), (91, 160)):
+                    assert sky.crop((left+1, 0, right, 8)) == last.crop((left, 0, right-1, 8)), tick
+                assert sky.crop((0, 0, 1, 8)) == last.crop((159, 0, 160, 8)), tick
+                for anchor in ((38, 4), (79, 8), (127, 14), (18, 28)):
+                    assert sky.getpixel(anchor) == original.getpixel(anchor), (tick, anchor)
+                if len(seen) > 1:
+                    assert 17 <= tick - changed <= 20, (tick, "uneven cloud speed")
+                if key == first:
+                    assert len(seen) == 160, len(seen)
+                    return
+            assert key not in seen, (tick, "sky reversed or skipped")
+            seen.add(key)
+            previous, last, changed = key, sky, tick
+        raise AssertionError("Clouds did not complete a full pass")
+    finally:
+        game.stop(save=False)
 
 
 def check_sign_swing(rom):
@@ -14,6 +52,7 @@ def check_sign_swing(rom):
     reference = Path(__file__).resolve().parents[1] / "design/previews/Pocket-Putt-Start-Screen.png"
     with Image.open(reference) as art:
         original = art.convert("RGB").resize((160, 144), Image.Resampling.NEAREST)
+    mask_sky(original)
     header = (0, 0, 160, 88)
     poses = {0: original.crop(header)}
     # The two rows of letters share one CGB palette in this band.
@@ -39,6 +78,7 @@ def check_sign_swing(rom):
             game.tick()
             assert static_title(game, menu=menu) == stationary, (screen, frame, "beam, scenery or menu moved")
             image = game.screen.image.crop(header).convert("RGB")
+            mask_sky(image)
             if image == previous:
                 continue
             previous = image
@@ -127,5 +167,6 @@ def playtest_title(rom):
 if __name__ == "__main__":
     rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "build" / "PocketPutt.gbc"
     playtest_title(rom)
+    check_clouds(rom)
     check_sign_swing(rom)
-    print("Passed sign motion and menu restores, title music, two bank-and-drop loops and five Start timings.")
+    print("Passed cloud wrap, sign motion, menu restores, music, two bank-and-drop loops and five Start timings.")

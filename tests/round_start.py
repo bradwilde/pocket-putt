@@ -3,11 +3,18 @@
 
 SIGN_BOX = (31, 26, 129, 74)
 BALL_BOX = (49, 98, 122, 133)
+SKY_BOXES = ((0, 0, 160, 16), (0, 16, 24, 32), (136, 16, 160, 32))
+
+
+def mask_sky(image):
+    for box in SKY_BOXES:
+        image.paste(0, box)
 
 
 def static_title(game, *, menu=False):
     """Compare fixed scenery and menu text across different animation frames."""
     image = game.screen.image.convert("RGB")
+    mask_sky(image)
     image.paste(0, SIGN_BOX)
     if not menu:
         image.paste(0, BALL_BOX)

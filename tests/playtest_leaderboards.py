@@ -15,6 +15,29 @@ OFFSETS = (0x200, 0x280, 0x300, 0x380, 0x400, 0x480)
 NAMES = ("OUT", "INN", "ALL", "TEE", "PIN", "CUP")
 
 
+def check_back_timing(rom, held):
+    """Exercise the late B sample at frame 802 with both a tap and a hold."""
+    game = PyBoy(str(rom), window="null", ram_file=BytesIO(bytes(32768)))
+    game.set_emulation_speed(0)
+    try:
+        game.tick(125)
+        for button in ("start", "a"):
+            game.tick(144)
+            game.button(button, delay=5)
+            game.tick(50)
+        game.tick(144)
+        rounds = static_title(game, menu=True)
+        game.button("a", delay=5)
+        game.tick(145)
+        assert static_title(game, menu=True) != rounds, "Leaderboard did not open"
+        game.button("b", delay=held)
+        game.tick(held + 40)
+        assert static_title(game, menu=True) == rounds, (
+            held, "B at frame 802 should go back exactly one menu")
+    finally:
+        game.stop(save=False)
+
+
 def playtest(rom, populated):
     ram = bytearray(32768)
     if populated:
@@ -93,4 +116,6 @@ if __name__ == "__main__":
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/PocketPutt.gbc"
     for populated in (False, True):
         playtest(path, populated)
-    print("Verified six empty boards, thirty saved rankings, held-input guards, menu return, title music and read-only SRAM.")
+    for held in (1, 65):
+        check_back_timing(path, held)
+    print("Verified six empty boards, thirty saved rankings, quick and held inputs, menu return, title music and read-only SRAM.")

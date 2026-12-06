@@ -273,7 +273,7 @@ static void charge_power_at(uint8_t tick) {
     }
 }
 
-enum { SIGHT_DOTS = 6, BANK_SPACING = 16, NEAR_SPACING = 5, CHARGE_SIGHT_STEPS = 6 };
+enum { SIGHT_DOTS = 6, BANK_SPACING = 16, NEAR_SPACING = 5, SIGHT_STEPS_PER_FRAME = 6 };
 static trajectory_t sight_path;
 static uint8_t sight_dot, sight_gap, sight_spacing, sight_banks;
 
@@ -310,12 +310,13 @@ static void sight(void) {
     sight_spacing = bank_read ? BANK_SPACING : NEAR_SPACING;
     sight_gap = sight_spacing;
     sight_dot = 1;
-    // During a charge the game must poll A every LCD frame. Reveal the new
-    // guide in short batches, keeping the same path and marker positions.
-    if (state == CHARGE) {
+    // Poll the buttons between batches of the 96-pixel bank preview. Show
+    // the first marker immediately on a turn, and the full short sight.
+    uint8_t short_batch = state == CHARGE || hud_dirty;
+    if (short_batch || bank_read) {
         hide_sight(1);
-        trace_sight(CHARGE_SIGHT_STEPS);
-    } else trace_sight(SIGHT_DOTS * BANK_SPACING);
+        trace_sight(short_batch ? SIGHT_STEPS_PER_FRAME : BANK_SPACING);
+    } else trace_sight(SIGHT_DOTS * NEAR_SPACING);
 }
 
 static uint8_t update_bank_read(void) {
@@ -466,7 +467,7 @@ void putting_update(void) BANKED {
         else {
             charge_power_at((uint8_t)sys_time);
             if (update_bank_read()) sight();
-            else trace_sight(CHARGE_SIGHT_STEPS);
+            else trace_sight(SIGHT_STEPS_PER_FRAME);
         }
     } else if (state == AIM) {
         if (INPUT_SELECT_PRESSED) {
@@ -496,8 +497,7 @@ void putting_update(void) BANKED {
             sweep_frames = 0;
         }
         if (INPUT_A_PRESSED && !(scroll_y_max && INPUT_UP)) {
-            // Timestamp the press before a simultaneous bank sight spends
-            // several LCD frames tracing the projected shot.
+            // Timestamp the press before tracing a simultaneous bank sight.
             charge_start = (uint8_t)sys_time;
             // A player can start charging as soon as they release Look. Put
             // the ball back in view before accepting that first charge frame.
@@ -505,6 +505,7 @@ void putting_update(void) BANKED {
             set_state(CHARGE);
         }
         if (refresh_sight) sight();
+        else if (state == AIM) trace_sight(SIGHT_STEPS_PER_FRAME);
     } else if (state == ROLL) {
         uint16_t travel = fraction + remaining + 24;
         fraction = travel & 63;
