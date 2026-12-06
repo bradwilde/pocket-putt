@@ -50,11 +50,19 @@ def check_controls(game, hole, scrolling):
     # marker. Restore the tee before playing the scored round.
     checkpoint = BytesIO()
     game.save_state(checkpoint)
+    near = tuple(point(game, slot) for slot in range(1, 7))
     game.button_press("down")
     game.tick(20)
-    guide = [p for slot in range(1, 7) if (p := point(game, slot)) is not None]
+    bank = tuple(point(game, slot) for slot in range(1, 7))
+    guide = [p for p in bank if p is not None]
     game.button_press("a")
-    game.tick(95)
+    game.tick(8)
+    game.button_release("down")
+    game.tick(35)
+    assert tuple(point(game, slot) for slot in range(1, 7)) == near, (hole.name, "charging near sight")
+    game.button_press("down")
+    game.tick(60)
+    assert tuple(point(game, slot) for slot in range(1, 7)) == bank, (hole.name, "charging bank sight")
     game.button_release("down")
     game.button_release("a")
     path = [hole.tee]

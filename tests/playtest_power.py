@@ -121,15 +121,29 @@ def check_putting(rom):
             screen = game.screen.image
             return [screen.getpixel((99 + 8 * i, 14)) for i in range(8)]
 
-        def putt(frames, expected_meter=None):
+        def putt(frames, expected_meter=None, bank=False, switch_before=None):
             snapshot.seek(0)
             game.load_state(snapshot)
+            if bank:
+                game.button_press("down")
+                if switch_before is not None:
+                    game.tick(20)
             game.button_press("a")
-            game.tick(frames, True)
+            if switch_before is None:
+                game.tick(frames, True)
+            else:
+                game.tick(frames - switch_before)
+                if bank:
+                    game.button_release("down")
+                else:
+                    game.button_press("down")
+                game.tick(switch_before, True)
             assert point(0) == tee, "Holding A must keep the ball at its lie"
             if expected_meter is not None:
                 assert meter() == expected_meter, f"Wrong power display after {frames} frames"
             game.button_release("a")
+            if bank or switch_before is not None:
+                game.button_release("down")
             path = []
             for _ in range(190):
                 game.tick()
@@ -153,6 +167,29 @@ def check_putting(rom):
             bars = [lit] * (index + 1) + [unlit] * (7 - index)
             for held in (12 * index + 4, 12 * (index + 1) - 1):
                 assert putt(held, bars)[-1] == rest, (held, rest)
+            # Press the bank sight and A together, then release at the first
+            # LCD frame that selects this power on the original short sight.
+            assert putt(12 * index + 1, bank=True)[-1] == rest, ("Down+A", index + 1)
+        # A guide refresh can outlast the physical A press. Switching it in
+        # either direction near a cutoff must retain the same shot strength.
+        for cutoff in (13, 49, 85):
+            for held in (cutoff - 1, cutoff):
+                for bank in (False, True):
+                    for lead in (1, 3):
+                        rest = putt(held, bank=bank, switch_before=lead)[-1]
+                        assert rest == rests[(held - 1) // 12], (held, bank, lead, rest)
+        snapshot.seek(0)
+        game.load_state(snapshot)
+        game.button_press("a")
+        game.tick(3)
+        game.button_press("down")
+        game.tick(24)
+        assert guide() == extended, "Charging bank sight did not reach its six projected markers"
+        game.button_release("down")
+        game.tick(12)
+        assert guide() == normal, "Charging near-field sight did not restore its markers"
+        game.button_release("a")
+        game.tick(200)
         full = putt(FULL_POWER_FRAMES)
         assert putt(300, [lit] * 8)[-1] == full[-1], "Full power must latch across a timer wrap"
         # Every projected marker, including those past the initial angled
@@ -220,6 +257,22 @@ def check_magnolia_joint(rom):
             assert ball() is None
             game.button("a", delay=2)
             game.tick(145)
+
+        # This long bank read previously delayed the level-two release by
+        # one LCD frame. Turn it on with six frames left in a 13-frame hold.
+        tee = BytesIO()
+        game.save_state(tee)
+        turn(7)
+        game.button_press("a")
+        game.tick(7)
+        game.button_press("down")
+        game.tick(6)
+        game.button_release("a")
+        game.button_release("down")
+        game.tick(200)
+        assert ball() == (73, 121), ("Flowering Crab Apple bank timing", ball())
+        tee.seek(0)
+        game.load_state(tee)
 
         # Two ordinary putts on Flowering Crab Apple reach the junction at
         # (65,81). The third used to oscillate one pixel for the whole stroke.

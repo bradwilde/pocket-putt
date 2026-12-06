@@ -262,24 +262,60 @@ static uint8_t at_cup(const trajectory_t *path) {
     return dx >= -3 && dx <= 3 && dy >= -3 && dy <= 3 && dx*dx + dy*dy <= 9;
 }
 
-static void sight(void) {
-    trajectory_t preview = ball;
-    uint8_t visible = state == AIM || state == CHARGE;
-    uint8_t available_banks = bank_read;
-    uint8_t spacing = bank_read ? 16 : 5;
-    for (uint8_t i = 1; i <= 6; i++) {
-        for (uint8_t j = 0; j < spacing && visible; j++) {
-            if (advance_ball(&preview)) {
-                if (!available_banks) visible = FALSE;
-                else --available_banks;
-            }
-            if (at_cup(&preview)) visible = FALSE;
-        }
-        if (visible) {
-            position(&actors[i], preview.x >> 7, preview.y >> 7);
-            actors[i].flags &= ~ACTOR_FLAG_HIDDEN;
-        } else actors[i].flags |= ACTOR_FLAG_HIDDEN;
+static void charge_power_at(uint8_t tick) {
+    if (power_level == POWER_LEVELS) return;
+    uint8_t held = (uint8_t)(tick - charge_start);
+    uint8_t level = 1u + held / TICKS_PER_POWER_LEVEL;
+    if (level > POWER_LEVELS) level = POWER_LEVELS;
+    if (level != power_level) {
+        power_level = level;
+        hud_dirty = 1;
     }
+}
+
+enum { SIGHT_DOTS = 6, BANK_SPACING = 16, NEAR_SPACING = 5, CHARGE_SIGHT_STEPS = 6 };
+static trajectory_t sight_path;
+static uint8_t sight_dot, sight_gap, sight_spacing, sight_banks;
+
+static void hide_sight(uint8_t first) {
+    for (uint8_t i = first; i <= SIGHT_DOTS; i++) actors[i].flags |= ACTOR_FLAG_HIDDEN;
+}
+
+static void trace_sight(uint8_t steps) {
+    while (sight_dot <= SIGHT_DOTS && steps--) {
+        uint8_t bounced = advance_ball(&sight_path);
+        if ((bounced && !sight_banks) || at_cup(&sight_path)) {
+            hide_sight(sight_dot);
+            sight_dot = SIGHT_DOTS + 1;
+            return;
+        }
+        if (bounced) --sight_banks;
+        if (!--sight_gap) {
+            position(&actors[sight_dot], sight_path.x >> 7, sight_path.y >> 7);
+            actors[sight_dot].flags &= ~ACTOR_FLAG_HIDDEN;
+            ++sight_dot;
+            sight_gap = sight_spacing;
+        }
+    }
+}
+
+static void sight(void) {
+    if (state != AIM && state != CHARGE) {
+        hide_sight(1);
+        sight_dot = SIGHT_DOTS + 1;
+        return;
+    }
+    sight_path = ball;
+    sight_banks = bank_read;
+    sight_spacing = bank_read ? BANK_SPACING : NEAR_SPACING;
+    sight_gap = sight_spacing;
+    sight_dot = 1;
+    // During a charge the game must poll A every LCD frame. Reveal the new
+    // guide in short batches, keeping the same path and marker positions.
+    if (state == CHARGE) {
+        hide_sight(1);
+        trace_sight(CHARGE_SIGHT_STEPS);
+    } else trace_sight(SIGHT_DOTS * BANK_SPACING);
 }
 
 static uint8_t update_bank_read(void) {
@@ -426,18 +462,11 @@ void putting_update(void) BANKED {
     } else if (INPUT_B_PRESSED) {
         retee();
     } else if (state == CHARGE) {
-        if (INPUT_A && update_bank_read()) sight();
         if (!INPUT_A) take_stroke();
-        else if (power_level < POWER_LEVELS) {
-            // Use the LCD clock so meter artwork and long bank reads never
-            // change how much physical button time a given strength takes.
-            uint8_t held = (uint8_t)(sys_time - charge_start);
-            uint8_t level = 1u + held / TICKS_PER_POWER_LEVEL;
-            if (level > POWER_LEVELS) level = POWER_LEVELS;
-            if (level != power_level) {
-                power_level = level;
-                hud_dirty = 1;
-            }
+        else {
+            charge_power_at((uint8_t)sys_time);
+            if (update_bank_read()) sight();
+            else trace_sight(CHARGE_SIGHT_STEPS);
         }
     } else if (state == AIM) {
         if (INPUT_SELECT_PRESSED) {
@@ -466,14 +495,16 @@ void putting_update(void) BANKED {
             repeat = 0;
             sweep_frames = 0;
         }
-        if (refresh_sight) sight();
         if (INPUT_A_PRESSED && !(scroll_y_max && INPUT_UP)) {
+            // Timestamp the press before a simultaneous bank sight spends
+            // several LCD frames tracing the projected shot.
+            charge_start = (uint8_t)sys_time;
             // A player can start charging as soon as they release Look. Put
             // the ball back in view before accepting that first charge frame.
             update_view(TRUE);
-            charge_start = (uint8_t)sys_time;
             set_state(CHARGE);
         }
+        if (refresh_sight) sight();
     } else if (state == ROLL) {
         uint16_t travel = fraction + remaining + 24;
         fraction = travel & 63;
