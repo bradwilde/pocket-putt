@@ -12,7 +12,7 @@ from pyboy import PyBoy
 
 from round_start import choose_round
 
-from course_view import check_view
+from course_view import check_view, static_view
 from front_nine_routes import FULL_POWER_FRAMES, PAR_ROUTES, QUICK_ROUTES
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design"))
@@ -96,10 +96,19 @@ def run_rounds(cart):
         if directory := os.getenv("PARK_PLAYTEST_CAPTURES"):
             game.screen.image.save(Path(directory) / f"{name}.png")
 
-    def stable():
-        before = game.screen.image.tobytes()
+    def stable(fireworks=False):
+        def page():
+            # Only under-par summaries have sky bursts. The entire underlying
+            # map, including the artwork behind both bursts, must stay put.
+            image = game.screen.image.copy()
+            if fireworks:
+                image.paste(0, (3, 0, 55, 16))
+                image.paste(0, (106, 0, 158, 16))
+            bg = tuple(bytes(game.memory[b, 0x9800:0x9c00]) for b in (0, 1))
+            return image.tobytes(), bg
+        before = page()
         game.tick(180)
-        assert game.screen.image.tobytes() == before, "Results must wait for a button"
+        assert page() == before, "Results must wait for a button"
 
     def play_hole(index, route, scout=False):
         hole = HOLES[index]
@@ -109,7 +118,7 @@ def run_rounds(cart):
             check_view(game, hole.slug)
         if scout and hole.height > 144:
             start = game.memory[0xff42]
-            view = game.screen.image.tobytes()
+            view = static_view(game, hole.slug)
             plaque = game.screen.image.crop((0,0,64,16)).tobytes()
             game.button_press("up")
             game.tick(120)
@@ -122,13 +131,13 @@ def run_rounds(cart):
             game.tick(65)
             game.button_release("up")
             game.tick(120)
-            assert game.screen.image.tobytes() == view, (hole.name, "scouting changed the lie")
+            assert static_view(game, hole.slug) == view, (hole.name, "scouting changed the lie")
             tap("select")
             game.tick(40)
             assert len(game.screen.image.getcolors(256)) == 4
             tap("b")
             game.tick(80)
-            assert game.screen.image.tobytes() == view, (hole.name, "book return")
+            assert static_view(game, hole.slug) == view, (hole.name, "book return")
 
         track = [hole.tee]
         for shot, (clicks, held) in enumerate(route, 1):
@@ -180,7 +189,7 @@ def run_rounds(cart):
             assert tile(sign_x, 3) == 64 + (39 if margin > 0 else 36)
         else:
             assert tile(18, 3) == 64 + 10 + ord("E") - ord("A")
-        stable()
+        stable(fireworks=margin < 0)
         capture("summary")
         next_screen()
         if player is not None:

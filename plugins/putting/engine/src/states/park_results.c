@@ -7,6 +7,8 @@
 #include "input.h"
 #include "music_manager.h"
 #include "park_results.h"
+#include "tour.h"
+#include "celebrations.h"
 #include "scores.inc"
 #include "park_art.inc"
 
@@ -150,6 +152,10 @@ static void show_records(uint8_t preview) {
     draw_page(RECORDS);
     uint8_t board = course_id * 3 + round_mode;
     draw_board_strip(5, LARGE, board_headers + (uint16_t)board * 20u * 16u);
+    if (challenge) {
+        text_at(0, 3, "    LEADERBOARD     ", ENAMEL);
+        text_at(0, 4, "     CHALLENGE      ", GOLD);
+    }
     if (preview) draw_board_strip(17, (uint8_t)(LARGE + 20u), board_start_keys);
     if (!records[0].total) {
         VBK_REG = 1;
@@ -184,7 +190,7 @@ static void show_records(uint8_t preview) {
         }
     }
     DISPLAY_ON;
-    if (!preview) music_load(BANK(song_first_light_Data), &song_first_light_Data);
+    if (!preview && career.sound) music_load(BANK(song_first_light_Data), &song_first_light_Data);
 }
 
 static void draw_summary(uint8_t first) {
@@ -258,6 +264,7 @@ void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t 
     for (rank = 0; rank < RANK_COUNT && records[rank].total && records[rank].total <= total; ++rank) {}
     load_results_art();
     draw_summary(ROUND_FIRST_HOLE);
+    if (round_score < round_par) fireworks_open();
 }
 
 uint8_t park_results_update(void) BANKED {
@@ -272,6 +279,7 @@ uint8_t park_results_update(void) BANKED {
         return RESULTS_REPLAY;
     }
     if (page == SUMMARY) {
+        if (round_score < round_par) fireworks_tick();
         if (round_mode == ROUND_ALL) {
             if (card_first == 0 && INPUT_PRESSED(J_A | J_RIGHT)) {
                 draw_summary(SIDE_HOLES);
@@ -283,6 +291,7 @@ uint8_t park_results_update(void) BANKED {
             }
         }
         if (!INPUT_A_PRESSED) return RESULTS_WAIT;
+        if (round_score < round_par) celebrate_close();
         if (rank == RANK_COUNT) show_records(FALSE);
         else {
             cursor = repeat_delay = 0;

@@ -1,6 +1,7 @@
 """Compare the visible terrain in native VRAM to the authored pixels and palettes."""
 import json
 import re
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -8,10 +9,14 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'design'))
+from build_living_course import animate, holes
+
+CUPS = {slug: (x, y) for slug, x, y in holes()}
 GREYS = ((224,248,207), (134,192,108), (48,104,80), (7,24,33))
 
 
-@lru_cache(maxsize=18)
+@lru_cache(maxsize=36)
 def course_art(slug):
     path = ROOT / 'assets/backgrounds' / (slug + '.png')
     with Image.open(path) as image:
@@ -22,11 +27,36 @@ def course_art(slug):
     attrs = []
     for value, count in re.findall(r'([0-9a-f]{2})(!|[0-9a-f]+\+)', encoded):
         attrs.extend([int(value,16)] * (1 if count == '!' else int(count[:-1],16)))
-    return matches.argmax(axis=0), np.array(attrs).reshape(rgb.shape[0]//8,20)
+    # Keep the source PNG as the pre-animation reference. Derive the allowed
+    # animation poses independently of the generated C banks being tested.
+    source = matches.argmax(axis=0).astype(np.uint8)
+    frames, _, _, _ = animate(slug, *CUPS[slug])
+    poses = np.stack([source, *[np.asarray(frame) for frame in frames]])
+    varying = (poses != source).any(axis=0)
+    x, y = CUPS[slug]
+    assert len({pose[y-14:y-4,x:x+10].tobytes() for pose in poses[1:]}) == 8, (slug, "flag")
+    assert not varying[:16].any() and not varying[y-3:y+2,x-3:x+3].any(), (slug, "HUD/cup")
+    return poses, np.array(attrs).reshape(rgb.shape[0]//8,20), varying
+
+
+def static_view(game, slug):
+    """Compare every fixed pixel, including HUD and all the visible aim dots.
+
+    Scenery can advance between choosing an action and returning from it. Only
+    varying pixels from the authored animation poses are normalized. VRAM is
+    still checked underneath those pixels, and the ball must not move at all.
+    """
+    check_view(game, slug)
+    _, _, varying = course_art(slug)
+    offset = game.memory[0xff42]
+    image = np.array(game.screen.image)
+    image[16:][varying[offset+16:offset+144]] = 0
+    ball = game.get_sprite(0)
+    return offset, ball.on_screen, ball.x, ball.y, image.tobytes()
 
 
 def check_view(game, slug):
-    expected, attrs = course_art(slug)
+    poses, attrs, _ = course_art(slug)
     offset = game.memory[0xff42]
     # Skip the two fixed HUD rows. Partial terrain rows at each viewport edge
     # can be mid-transfer, so test the complete rows currently on screen.
@@ -52,4 +82,7 @@ def check_view(game, slug):
                 pixels = pixels[::-1]
             if attr & 32:
                 pixels = pixels[:,::-1]
-            assert np.array_equal(pixels, expected[y*8:y*8+8,x*8:x*8+8]), (slug,'pixels',x,y)
+            # Flags and water can be in different batches of a single upload.
+            # A complete 8x8 pattern must match one authored pose exactly.
+            allowed = poses[:,y*8:y*8+8,x*8:x*8+8]
+            assert (allowed == pixels).all(axis=(1,2)).any(), (slug,'pixels',x,y)

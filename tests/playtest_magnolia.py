@@ -6,7 +6,7 @@ import sys
 
 from pyboy import PyBoy
 
-from course_view import check_view
+from course_view import check_view, static_view
 from magnolia_routes import PAR_ROUTES, QUICK_ROUTES
 from playtest_book import assert_book_page
 from magnolia import HOLES
@@ -65,7 +65,7 @@ def playtest(rom):
                 if mode == 2:
                     check_view(game, hole.slug)
                     capture(f"tee-{i+1:02}")
-                    tee_picture = game.screen.image.tobytes()
+                    tee_picture = static_view(game, hole.slug)
                     game.button_press("up")
                     game.tick(130)
                     check_view(game, hole.slug)
@@ -76,7 +76,7 @@ def playtest(rom):
                     assert_book_page(game, i + 1, magnolia=True)
                     capture(f"guide-{i+1:02}")
                     tap("b", settle=85)
-                    assert game.screen.image.tobytes() == tee_picture, (hole.name, "return to tee")
+                    assert static_view(game, hole.slug) == tee_picture, (hole.name, "return to tee")
                 for stroke, (clicks, held) in enumerate(routes[i], 1):
                     for _ in range(abs(clicks)):
                         tap("right" if clicks > 0 else "left", settle=5)

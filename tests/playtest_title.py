@@ -121,7 +121,21 @@ def check_sign_swing(rom):
         game.tick(160)
         check_loop("title")
         tap("start")
-        check_loop("courses", menu=True)
+        park = game.screen.image.convert("RGB")
+        assert park.crop(header) != original.crop(header)
+        tap("right")
+        magnolia = game.screen.image.convert("RGB")
+        assert park.crop((0, 16, 160, 96)) != magnolia.crop((0, 16, 160, 96))
+        tap("left")
+        assert game.screen.image.convert("RGB") == park, "Course card did not restore"
+        tap("select")
+        assert game.screen.image.convert("RGB") != park, "Players setup did not open"
+        tap("b")
+        assert game.screen.image.convert("RGB") == park, "Setup changed without saving"
+        tap("start")
+        assert game.screen.image.convert("RGB") != park, "Clubhouse did not open"
+        tap("b")
+        assert game.screen.image.convert("RGB") == park, "Clubhouse did not close"
         tap("a")
         check_loop("rounds", menu=True)
         tap("a")
@@ -132,6 +146,65 @@ def check_sign_swing(rom):
         tap("select")
         tap("b")
         check_loop("title after book")
+    finally:
+        game.stop(save=False)
+
+
+def check_clubhouse(rom):
+    """Exercise temporary setup changes and persistent audio without a debug ROM."""
+    def boot(ram):
+        game = PyBoy(str(rom), window="null", ram_file=ram,
+                     sound_emulated=True, sound_volume=100)
+        game.set_emulation_speed(0)
+        game.tick(180, True, True)
+        return game
+
+    def press(buttons):
+        for key in buttons.split():
+            game.button(key, delay=3)
+            game.tick(30, True, True)
+
+    def screen():
+        return game.screen.image.convert("RGB")
+
+    def volume():
+        peaks = []
+        for _ in range(160):
+            game.tick(1, True, True)
+            pcm = game.sound.ndarray[:game.sound.raw_buffer_head // 2]
+            peaks.append(int(pcm.max()) - int(pcm.min()))
+        return max(peaks)
+
+    ram = BytesIO(bytes(32768))
+    game = boot(ram)
+    try:
+        press("start")
+        solo = screen()
+        # Wrap to four players, pick match + challenge, swap colors and edit initials.
+        press("select left down right down right down right a up a down a up a start")
+        match = screen()
+        assert match != solo, "Saved multiplayer setup was not shown"
+        press("select right b")
+        assert screen() == match, "B committed an unwanted setup change"
+        press("start")
+        stats = screen()
+        press("right")
+        trophies = screen()
+        press("right")
+        bests = screen()
+        press("right")
+        assert screen() == stats and len({im.tobytes() for im in (stats, trophies, bests)}) == 3
+        press("a right b b b")
+        assert volume() <= 1, "Title sound did not mute"
+    finally:
+        ram.seek(0)
+        game.stop(save=True, ram_file=ram)
+
+    game = boot(BytesIO(ram.getvalue()))
+    try:
+        assert volume() <= 1, "Saved mute was cleared by the title song on reboot"
+        press("start start a right b b b")
+        assert volume() > 1, "Turning sound back on did not restore the title song"
     finally:
         game.stop(save=False)
 
@@ -187,4 +260,5 @@ if __name__ == "__main__":
     playtest_title(rom)
     check_clouds(rom)
     check_sign_swing(rom)
-    print("Passed cloud wrap, flag and sign motion, menu restores, music, two bank-and-drop loops and five Start timings.")
+    check_clubhouse(rom)
+    print("Passed cloud wrap, flag and sign motion, menu restores, clubhouse, saved audio, two bank-and-drop loops and five Start timings.")

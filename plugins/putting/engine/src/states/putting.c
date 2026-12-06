@@ -51,14 +51,19 @@
 #include "data/scene_magnolia18.h"
 #include "math.h"
 #include "angles.inc"
-#include "hud.inc"
+#include "tour.h"
+#include "score_display.h"
+#include "celebrations.h"
+#include "v2_menus.h"
+#include "living_course.h"
+#include "challenge.h"
 #include "shot_sounds.inc"
 #include "hole_jingle.inc"
 #include "park_results.h"
 #include "clubhouse_guide.h"
 
-enum { AIM, CHARGE, ROLL, WIN, SCORECARD };
-enum { POWER_LEVELS = 8, TICKS_PER_POWER_LEVEL = 12 };
+
+enum { TICKS_PER_POWER_LEVEL = 12 };
 static const uint8_t putt_lengths[POWER_LEVELS] = {30, 46, 64, 84, 104, 124, 144, 164};
 #define Q(v) ((int16_t)((v) * 128))
 #include "championship_rails.h"
@@ -96,11 +101,13 @@ static const far_ptr_t hole_scenes[][COURSE_HOLES] = {{
     HOLE_SCENE(magnolia13), HOLE_SCENE(magnolia14), HOLE_SCENE(magnolia15),
     HOLE_SCENE(magnolia16), HOLE_SCENE(magnolia17), HOLE_SCENE(magnolia18)
 }};
-static uint16_t scorecard[COURSE_HOLES];
-static uint8_t hole_pars[COURSE_HOLES];
+extern uint8_t overlay_cut_scanline, return_to_round_menu;
+static uint8_t finished, intro, penalty, sight_count;
+typedef struct { int16_t x,y; uint8_t angle,tee; } lie_t;
+static lie_t lies[4];
 typedef struct {
     int16_t x, y, vx, vy;
-    uint8_t angle, close_contacts;
+    uint8_t angle, close_contacts, latched, grade;
     int16_t contact_x, contact_y;
 } trajectory_t;
 static trajectory_t ball;
@@ -113,7 +120,7 @@ static uint8_t rail_cache_top;
 static uint8_t fanfare_pending, advance_requested;
 static uint16_t strokes, round_total;
 static void play_contact(const uint8_t *effect) {
-    music_play_sfx(CURRENT_BANK, effect, MUSIC_CH_2 | MUSIC_CH_4, MUSIC_SFX_PRIORITY_NORMAL);
+    if (career.sound) music_play_sfx(CURRENT_BANK, effect, MUSIC_CH_2 | MUSIC_CH_4, MUSIC_SFX_PRIORITY_NORMAL);
 }
 
 static int16_t sine(uint8_t a) {
@@ -154,7 +161,11 @@ static void set_state(uint8_t next) {
     hud_dirty = 1;
 }
 
-#include "score_display.inc"
+static void draw_hud(void) {
+    paint_hud(hole_index,state,strokes,power_level,bank_read,scouting);
+    hud_dirty=0;
+}
+#include "challenge_physics.inc"
 
 static void position(actor_t *actor, int16_t x, int16_t y) {
     actor->pos.x = PX_TO_SUBPX(x-3);
@@ -273,20 +284,25 @@ static void charge_power_at(uint8_t tick) {
     }
 }
 
-enum { SIGHT_DOTS = 6, BANK_SPACING = 16, NEAR_SPACING = 5, SIGHT_STEPS_PER_FRAME = 6 };
+enum { BANK_SPACING = 16, NEAR_SPACING = 5, SIGHT_STEPS_PER_FRAME = 6 };
 static trajectory_t sight_path;
 static uint8_t sight_dot, sight_gap, sight_spacing, sight_banks;
 
 static void hide_sight(uint8_t first) {
-    for (uint8_t i = first; i <= SIGHT_DOTS; i++) actors[i].flags |= ACTOR_FLAG_HIDDEN;
+    for (uint8_t i = first; i <= sight_count; i++) actors[i].flags |= ACTOR_FLAG_HIDDEN;
 }
 
 static void trace_sight(uint8_t steps) {
-    while (sight_dot <= SIGHT_DOTS && steps--) {
+    while (sight_dot <= sight_count && steps--) {
         uint8_t bounced = advance_ball(&sight_path);
+        if (challenge) {
+            uint8_t effect=contact(&sight_path);
+            if (effect==SPLASH) { hide_sight(sight_dot); sight_dot=sight_count+1; return; }
+            if (effect==REBOUND) bounced=TRUE;
+        }
         if ((bounced && !sight_banks) || at_cup(&sight_path)) {
             hide_sight(sight_dot);
-            sight_dot = SIGHT_DOTS + 1;
+            sight_dot = sight_count + 1;
             return;
         }
         if (bounced) --sight_banks;
@@ -302,7 +318,7 @@ static void trace_sight(uint8_t steps) {
 static void sight(void) {
     if (state != AIM && state != CHARGE) {
         hide_sight(1);
-        sight_dot = SIGHT_DOTS + 1;
+        sight_dot = sight_count + 1;
         return;
     }
     sight_path = ball;
@@ -316,7 +332,7 @@ static void sight(void) {
     if (short_batch || bank_read) {
         hide_sight(1);
         trace_sight(short_batch ? SIGHT_STEPS_PER_FRAME : BANK_SPACING);
-    } else trace_sight(SIGHT_DOTS * NEAR_SPACING);
+    } else trace_sight(sight_count * NEAR_SPACING);
 }
 
 static uint8_t update_bank_read(void) {
@@ -329,7 +345,7 @@ static uint8_t update_bank_read(void) {
 
 static void aim_from_ball(uint8_t direction) {
     heading(&ball, direction);
-    ball.close_contacts = 0;
+    ball.close_contacts = ball.latched = ball.grade = 0;
     set_state(AIM);
     repeat = 0;
     sweep_frames = 0;
@@ -348,12 +364,15 @@ static void update_view(uint8_t snap) {
         scouting = look;
         hud_dirty = TRUE;
     }
-    int16_t target = (look ? hole->cup_y : (ball.y >> 7)) - BALL_SCREEN_Y;
+    int16_t target = ((look || intro>1) ? hole->cup_y : (ball.y >> 7)) - BALL_SCREEN_Y;
     if (target < 0) target = 0;
     if (target > (int16_t)scroll_y_max) target = scroll_y_max;
+    if (intro == 1 && target == view_top) intro=0;
     int16_t delta = target - view_top;
     if (!snap) {
-        if (delta > 3) delta = 3;
+        if (intro==1 && delta>4) delta=4;
+        else if (intro==1 && delta< -4) delta=-4;
+        else if (delta > 3) delta = 3;
         else if (delta < -3) delta = -3;
     }
     view_top += delta;
@@ -367,12 +386,55 @@ static void retee(void) {
     update_view(TRUE);
 }
 
+static void count_shot(void) {
+    if (strokes < UINT16_MAX) ++strokes;
+    if (round_total < UINT16_MAX) ++round_total;
+    cards[current_player][hole_index]=strokes;
+    totals[current_player]=round_total;
+}
+
+static void next_player(void) {
+    do {
+        if (++current_player==player_count) current_player=0;
+    } while (finished & (1u<<current_player));
+    lie_t *lie=&lies[current_player];
+    ball.x=lie->x;
+    ball.y=lie->y;
+    tee_angle=lie->tee;
+    strokes=cards[current_player][hole_index];
+    round_total=totals[current_player];
+    paint_ball();
+    aim_from_ball(lie->angle);
+    update_view(TRUE);
+}
+static void stop_ball(uint8_t water) {
+    lie_t *lie=&lies[current_player];
+    if (water) {
+        count_shot();
+        // Keep the penalty on the golfer who earned it before handing over.
+        penalty=45;
+        play_contact(splash_sound);
+        set_state(DROP);
+        PLAYER.flags |= ACTOR_FLAG_HIDDEN;
+        return;
+    } else {
+        lie->x=ball.x; lie->y=ball.y;
+        lie->angle=direction_to_cup();
+        lie->tee=tee_angle;
+    }
+    next_player();
+}
+
 static void take_stroke(void) {
     if (ball.x == Q(hole->tee_x) && ball.y == Q(hole->tee_y)) tee_angle = ball.angle;
     remaining = putt_lengths[power_level - 1];
     fraction = 0;
-    if (strokes < UINT16_MAX) ++strokes;
-    if (round_total < UINT16_MAX) ++round_total;
+    penalty=0;
+    lies[current_player].x=ball.x;
+    lies[current_player].y=ball.y;
+    lies[current_player].angle=ball.angle;
+    lies[current_player].tee=tee_angle;
+    count_shot();
     play_contact(putter_tap);
     set_state(ROLL);
     sight();
@@ -381,19 +443,29 @@ static void take_stroke(void) {
 // Sweep one pixel of travel at a time so rail and cup checks stay deterministic.
 static void roll_pixel(void) {
     uint8_t bounced = advance_ball(&ball);
+    if (challenge) {
+        uint8_t effect=contact(&ball);
+        if (effect==SPLASH) { stop_ball(TRUE); return; }
+        if (effect==REBOUND) bounced=TRUE;
+        if (effect==LONG_GRASS && remaining>1) --remaining;
+        if (effect==DEEP_SAND) remaining=remaining>3 ? remaining-3 : 1;
+    }
     if (at_cup(&ball)) {
         play_contact(cup_drop);
-        fanfare_pending = TRUE;
+        fanfare_pending = career.sound;
         advance_requested = FALSE;
         set_state(WIN);
         PLAYER.flags |= ACTOR_FLAG_HIDDEN;
-        scorecard[hole_index] = strokes;
-        if (hole_index == ROUND_LAST_HOLE) result_delay = 60;
+        finished |= 1u<<current_player;
+        celebrate_open(hole->par,strokes);
+        // Wait for A between players even on the final green. Otherwise a
+        // late acknowledgement can charge the next golfer's ball.
+        result_delay = (hole_index == ROUND_LAST_HOLE && finished == (1u<<player_count)-1u) ? 60 : 0;
         return;
     }
     if (bounced) play_contact(rail_knock);
     if (--remaining == 0) {
-        aim_from_ball(direction_to_cup());
+        stop_ball(FALSE);
     }
 }
 
@@ -416,35 +488,86 @@ void putting_init(void) BANKED {
         actors[i].flags &= ~ACTOR_FLAG_PINNED;
         actors[i].flags |= ACTOR_FLAG_PERSISTENT;
     }
-    hole_pars[hole_index] = hole->par;
+    if (hole_index==ROUND_FIRST_HOLE) tour_reset();
+    current_player=finished=intro=penalty=0;
+    course_pars[hole_index] = hole->par;
+    for (uint8_t i=0; i<player_count; ++i) {
+        lies[i].x=Q(hole->tee_x); lies[i].y=Q(hole->tee_y);
+        lies[i].angle=lies[i].tee=hole->initial_angle;
+    }
+    round_total=totals[0];
+    paint_ball();
+    sight_count=6;
+    if (challenge) {
+        obstacle_open(hole_index);
+        sight_count=feature.kind==TUNNEL ? 4 : 5;
+    }
+    course_ambience_init(hole_index,career.lighting);
     tee_angle = hole->initial_angle;
     strokes = 0;
     invalidate_hud();
-    if (hole_index == ROUND_FIRST_HOLE) {
-        memset(scorecard, 0, sizeof(scorecard));
-        round_total = 0;
-    }
+    if (career.intros && scroll_y_max) intro=12;
     retee();
     draw_hud();
 }
 
+// Every round-ending scene already owns GB Studio scripts for both replay
+// points and the menu. Reuse those scripts when pausing on an earlier green.
+static void round_action(uint8_t action) {
+    if (action==RESULTS_WAIT) return;
+    uint8_t target = action==RESULTS_MENU ? 2 : (round_mode==ROUND_BACK ? 1 : 0);
+    if (action==RESULTS_MENU) return_to_round_menu=TRUE;
+    if (hole_index!=ROUND_LAST_HOLE) {
+        far_ptr_t dest=hole_scenes[course_id][ROUND_LAST_HOLE], ptr;
+        const scene_t *scene=dest.ptr;
+        ReadBankedFarPtr(&ptr,(const uint8_t *)&scene->triggers,dest.bank);
+        triggers_len=ReadBankedUBYTE(&scene->n_triggers,dest.bank);
+        MemcpyBanked(triggers,ptr.ptr,sizeof(trigger_t)*triggers_len,ptr.bank);
+    }
+    trigger_activate_at(target,0,TRUE);
+}
+
 void putting_update(void) BANKED {
     if (state == SCORECARD) {
-        uint8_t action = park_results_update();
-        if (action == RESULTS_REPLAY) trigger_activate_at(round_mode == ROUND_BACK ? 1 : 0, 0, TRUE);
-        else if (action == RESULTS_MENU) trigger_activate_at(2, 0, TRUE);
+        round_action(player_count>1 ? podium_update() : park_results_update());
         return;
     }
+    if (intro) {
+        if (joy) { intro=0; update_view(TRUE); }
+        else if (intro>1) --intro;
+    }
+    if (state==DROP) {
+        if (!--penalty || INPUT_A_PRESSED) {
+            penalty=0;
+            next_player();
+            draw_hud();
+        }
+        return;
+    }
+    if (challenge && state!=WIN) {
+        uint8_t prior=phase;
+        obstacle_tick();
+        // Recalculate the dotted line when a moving face changes direction.
+        if (prior!=phase && state==AIM && sight_dot>sight_count && !joy) sight();
+    }
     if (state == WIN) {
+        celebrate_tick();
         if (INPUT_A_PRESSED) advance_requested = TRUE;
         if (hole_index == ROUND_LAST_HOLE && result_delay && !--result_delay) advance_requested = TRUE;
         if (sfx_play_bank == SFX_STOP_BANK) {
             if (fanfare_pending) {
                 fanfare_pending = FALSE;
-                music_play_sfx(CURRENT_BANK, hole_jingle, MUSIC_CH_1 | MUSIC_CH_2 | MUSIC_CH_3 | MUSIC_CH_4,
+                music_play_sfx(CURRENT_BANK, course_id==COURSE_PARK ? hole_jingle : magnolia_jingle, MUSIC_CH_1 | MUSIC_CH_2 | MUSIC_CH_3 | MUSIC_CH_4,
                                MUSIC_SFX_PRIORITY_NORMAL);
             } else if (advance_requested) {
                 advance_requested = FALSE;
+                celebrate_close();
+                if (finished != (1u<<player_count)-1u) {
+                    next_player();
+                    draw_hud();
+                    return;
+                }
+                tour_score_hole(hole_index);
                 if (hole_index < ROUND_LAST_HOLE) trigger_activate_at(hole->cup_x >> 3, hole->cup_y >> 3, TRUE);
                 else {
                     state = SCORECARD;
@@ -455,12 +578,15 @@ void putting_update(void) BANKED {
                     camera_y = PX_TO_SUBPX(SCREEN_HEIGHT_HALF);
                     scroll_update();
                     pending_w_i = pending_h_i = 0;
-                    park_results_open(scorecard, round_total, hole_pars);
+                    for (uint8_t i=1;i<=6;++i) actors[i].flags |= ACTOR_FLAG_HIDDEN;
+                    tour_finish();
+                    if (player_count>1) podium_open();
+                    else park_results_open(cards[0], totals[0], course_pars);
                     return;
                 }
             }
         }
-    } else if (INPUT_B_PRESSED) {
+    } else if (INPUT_B_PRESSED && (state!=ROLL || (player_count==1 && !challenge))) {
         retee();
     } else if (state == CHARGE) {
         if (!INPUT_A) take_stroke();
@@ -470,8 +596,16 @@ void putting_update(void) BANKED {
             else trace_sight(SIGHT_STEPS_PER_FRAME);
         }
     } else if (state == AIM) {
-        if (INPUT_SELECT_PRESSED) {
-            clubhouse_guide(hole_index + 1);
+        if (INPUT_SELECT_PRESSED || INPUT_START_PRESSED) {
+            if (INPUT_START_PRESSED) {
+                uint8_t action=v2_pause(hole_index);
+                if (action!=PAUSE_RESUME) {
+                    round_action(action==PAUSE_RESTART ? RESULTS_REPLAY : RESULTS_MENU);
+                    return;
+                }
+            } else clubhouse_guide(hole_index + 1);
+            course_ambience_init(hole_index,career.lighting);
+            paint_ball();
             aim_from_ball(ball.angle);
             invalidate_hud();
             draw_hud();
@@ -512,6 +646,8 @@ void putting_update(void) BANKED {
         for (uint8_t i = travel>>6; i && state == ROLL; i--) roll_pixel();
         position(&PLAYER, ball.x >> 7, ball.y >> 7);
     }
+    if (state==AIM && !hud_dirty && !joy && !scouting && sight_dot>sight_count)
+        course_ambience_tick(career.sound);
     update_view(FALSE);
     if (hud_dirty) draw_hud();
 }

@@ -32,3 +32,11 @@ static const uint8_t cup_drop[] = {
     SFX_END
 };
 
+
+// Short wash of noise with a descending bubble.
+static const uint8_t splash_sound[] = {
+    SFX_FRAME(12, 2), PULSE(2, 10, 0x61, 1830), NOISE(11, 0x73, 0x36),
+    SFX_FRAME(12, 1), PULSE(2, 11, 0x52, 1698),
+    SFX_FRAME(15, 1), PULSE(2, 14, 0x42, 1432),
+    SFX_END
+};

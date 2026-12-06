@@ -1,4 +1,4 @@
-# Pocket Putt
+# Pocket Putt 2.0
 
 <img src="design/previews/Pocket-Putt-Start-Screen.png" alt="Pocket Putt title screen with a golf ball on the green and the Press Start prompt" width="480">
 
@@ -8,7 +8,36 @@ Pocket Putt opens beneath a wooden Pocket Putt sign, with the original ball anim
 
 Press **Enter** at the title to choose **Pocket Park** or **Magnolia National**. Pick **Front Nine**, **Back Nine**, or **All 18** to see that round’s five best scores. Press **Z** or **Enter** on the leaderboard to tee off, or **X** to pick another round.
 
-Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. Its keyboard shortcut for Select is **Shift**.
+Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. The in-app player uses **P** for Select. The standalone export uses **Shift**.
+
+## Playing together
+
+On the illustrated course screen press **Select** to set up one to four golfers. Change the highlighted value with Left or Right. On a golfer’s row, Left and Right trade ball colors. Press A to edit initials, Up or Down to change a letter, and A to accept it. Start saves the setup. B backs out without changing it.
+
+Share one handheld. After a putt, the header, ball and aim dots identify the next golfer. When a ball drops, press A to hand over. Golfers who finish early sit out the rest of that hole. Start while aiming brings up standings, settings, restart and quit. Restart and quit require confirmation.
+
+* **Stroke play** awards the round to the lowest total.
+* **Match play** gives a point to the only player with the fewest strokes on a hole. Tied holes award no points. Players tied for first share the win.
+* **Podium** shows finishing ranks. Left and Right browse individual cards. Up and Down turn the card over during an 18-hole round. B returns to the podium, where A replays and B returns to the round menu.
+
+## Classic and Challenge
+
+Change **Rules** in the player setup. Classic keeps the original greens and six solo leaderboards. Challenge adds one feature to every hole and keeps its six solo boards separate. Both rules work in group play. Multiplayer scores are kept on the round podium and in the shared career.
+
+| Feature | How to play it |
+| --- | --- |
+| Moving windmill | Time the putt to clear the turning blades. |
+| Slope | Arrows show the direction the ball will curve. |
+| Sand | Allow extra power to cross the bunker. |
+| Water | Take one penalty stroke and replay from the previous lie. |
+| Moving bridge | Cross on the sliding planks, or play around the water. |
+| Tunnel | The inlet carries the ball to the other opening on its original heading. |
+| Rough | Long grass costs distance, with less resistance than sand. |
+| Rotating bumper | Bank off the rotating face. Its angle changes during the shot. |
+
+Press **Start** on a postcard to visit the clubhouse. Left and Right cycle between statistics, six trophies and Classic personal bests. A opens settings for sound, flyovers and day, sunset or night lighting. Any gameplay input skips the flyover. Background motion and game sounds return after closing the book or pause screen.
+
+Career totals count every golfer’s completed card on this device. An outright multiplayer win counts once per game. Aces have their own category. The career begins with 2.0 and does not infer lifetime statistics from older leaderboards. Settings and career data alternate between two checksummed copies in save bank 3. The original leaderboards and legacy initials remain in place.
 
 ## Pocket Park
 
@@ -54,7 +83,9 @@ At **Golden Bell (12)**, line up the bridge over Rae’s Creek to reach a shallo
 | Action | Chromatic | GB Studio web preview |
 | --- | --- | --- |
 | Open course menu | Start | Enter |
-| Choose a course or round | Up or Down, then A or Start | ↑ or ↓, then Z or Enter |
+| Choose a course or round | Up or Down, then A | ↑ or ↓, then Z |
+| Set up golfers and rules on a postcard | Select | P |
+| Open clubhouse on a postcard or pause while aiming | Start | Enter |
 | Tee off / return from the pre-round leaderboard | A or Start / B | Z or Enter / X |
 | Aim in two-degree steps, or hold to sweep | Left / Right | ← / → |
 | Short putt | Tap A | Tap Z |
@@ -89,9 +120,12 @@ python tests/playtest_course_controls.py
 python tests/playtest_power.py
 python tests/playtest_book.py
 python tests/playtest_audio.py
+python tests/playtest_podium.py
+python tests/playtest_tour.py
+python tests/playtest_challenge.py
 ```
 
-The tests drive the ROM with joypad input. They exercise the six course and round combinations, the boards shown at the tee and after play, the individual course-book maps, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
+The playthroughs use joypad input. The Challenge physics test also moves each obstacle into the path of a controlled putt in isolated emulator memory. The multiplayer tests cover early finishers, ties, an outright match win despite a higher stroke total, restart, quit, separate boards and a cold save reload. They exercise the six course and round combinations, the boards shown at the tee and after play, the individual course-book maps, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
 
 ## Licence
 

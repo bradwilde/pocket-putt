@@ -17,7 +17,10 @@ static volatile record_save_t * const original_nine = (volatile record_save_t *)
 static volatile record_save_t * const course_boards[] = {
     (volatile record_save_t *)0xa200, (volatile record_save_t *)0xa280,
     (volatile record_save_t *)0xa300, (volatile record_save_t *)0xa380,
-    (volatile record_save_t *)0xa400, (volatile record_save_t *)0xa480
+    (volatile record_save_t *)0xa400, (volatile record_save_t *)0xa480,
+    (volatile record_save_t *)0xa600, (volatile record_save_t *)0xa680,
+    (volatile record_save_t *)0xa700, (volatile record_save_t *)0xa780,
+    (volatile record_save_t *)0xa800, (volatile record_save_t *)0xa880
 };
 static volatile record_save_t *saves;
 static uint8_t save_version;
@@ -62,7 +65,7 @@ static uint8_t course_slot(const volatile record_save_t *slots, uint8_t version)
 }
 
 static void load_records(void) {
-    uint8_t board = course_id * 3u + round_mode;
+    uint8_t board = course_id * 3u + round_mode + (challenge ? 6 : 0);
     uint8_t previous_bank = _current_ram_bank;
     SWITCH_RAM_BANK(SCORE_BANK, RAM_BANKS_ONLY);
     saves = course_boards[board];

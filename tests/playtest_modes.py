@@ -52,7 +52,7 @@ def playtest(rom):
                 finished = n + 1 == len(route)
                 assert (ball() is None) == finished, (hole.name, n, ball())
             if index + 1 < len(routes):
-                tap("a", settle=130)
+                tap("a", settle=175)  # Allow the new cup-to-tee flyover.
         game.tick(150)
 
     def digits(x, y, count):

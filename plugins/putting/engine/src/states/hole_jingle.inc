@@ -38,3 +38,23 @@ static const uint8_t hole_jingle[] = {
     SFX_FRAME(1, 3), 0x20, 0, 0x21, 0, 0x82, 0,
     SFX_END
 };
+
+// Magnolia's descending pentatonic answer, played by two soft pulses.
+static const uint8_t magnolia_jingle[] = {
+    SFX_FRAME(14, 1), 0x05,
+    0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef,
+    0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10,
+    EIGHTH(3, LEAD(D6, 26), HARMONY(G4), BASS(BASS_G2, 112)),
+    SIXTEENTH(1, LEAD(B5, 17)), SIXTEENTH(1, LEAD(A5, 17)),
+    EIGHTH(3, RING(G5), HARMONY(D5), BASS(BASS_G3, 83)),
+    EIGHTH(1, HARMONY(B4)),
+    EIGHTH(3, LEAD(E5, 28), HARMONY(C5), BASS(BASS_C3, 80)),
+    EIGHTH(1, LEAD(G5, 25)),
+    EIGHTH(3, RING(A5), HARMONY(F4), BASS(BASS_F3, 78)),
+    EIGHTH(1, HARMONY(C5)),
+    EIGHTH(3, LEAD(D5, 28), HARMONY(B4), BASS(BASS_D3, 42)),
+    EIGHTH(3, RING(G5), HARMONY(G4), BASS(BASS_G2, 116)),
+    EIGHTH(1, HARMONY(B4)),
+    EIGHTH(1, HARMONY(D5)),
+    SFX_FRAME(1, 3), 0x20, 0, 0x21, 0, 0x82, 0, SFX_END
+};

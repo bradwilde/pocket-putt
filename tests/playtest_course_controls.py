@@ -10,6 +10,7 @@ from back_nine_routes import QUICK_ROUTES as BACK_ROUTES
 from front_nine_routes import QUICK_ROUTES as FRONT_ROUTES
 from magnolia_routes import QUICK_ROUTES as MAGNOLIA_ROUTES
 from round_start import choose_round
+from course_view import static_view
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "design"))
@@ -30,21 +31,21 @@ def point(game, slot):
 
 
 def check_controls(game, hole, scrolling):
-    screen = game.screen.image.tobytes()
+    screen = static_view(game, hole.slug)
     if scrolling:
         game.button_press("up")
         game.tick(90)
         tap(game, "a", 36)
         game.button_release("up")
         game.tick(90)
-        assert game.screen.image.tobytes() == screen, (hole.name, "putt during look-ahead")
+        assert static_view(game, hole.slug) == screen, (hole.name, "putt during look-ahead")
 
     game.button_press("a")
     game.tick(40)
     tap(game, "b")
     game.button_release("a")
     game.tick(40)
-    assert game.screen.image.tobytes() == screen, (hole.name, "cancel charge at tee")
+    assert static_view(game, hole.slug) == screen, (hole.name, "cancel charge at tee")
 
     # Compare the actual path of a full-strength shot with every visible bank
     # marker. Restore the tee before playing the scored round.

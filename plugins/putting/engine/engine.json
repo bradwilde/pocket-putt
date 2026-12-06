@@ -25,7 +25,18 @@
         "src/states/clubhouse_book_bank_9.c",
         "src/states/clubhouse_book_bank_10.c",
         "src/states/clubhouse_book_bank_11.c",
-        "src/states/clubhouse_book_bank_12.c"
+        "src/states/clubhouse_book_bank_12.c",
+        "src/states/celebrations.c",
+        "src/states/challenge.c",
+        "src/states/living_course.c",
+        "src/states/living_frames_0.c",
+        "src/states/living_frames_1.c",
+        "src/states/podium.c",
+        "src/states/score_display.c",
+        "src/states/tour.c",
+        "src/states/tour_art_0.c",
+        "src/states/tour_art_1.c",
+        "src/states/v2_menus.c"
       ],
       "collisionTiles": []
     },
