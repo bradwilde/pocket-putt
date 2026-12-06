@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "af2cd708-ceed-545e-808b-22f13965dc75",
+  "_index": 19,
+  "type": "PUTTING",
+  "name": "Magnolia 01 / Tea Olive",
+  "symbol": "scene_magnolia01",
+  "x": 0,
+  "y": 720,
+  "width": 20,
+  "height": 29,
+  "backgroundId": "8a84dbed-062b-59e0-abff-be1930cc3c92",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "062a1118-1ab9-5f0d-8f44-97bc69060761",
+    "0a83a78a-49d0-5c2f-875a-748619194262",
+    "18bc4113-7d35-5d87-b2d0-6cd85ed133d0",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "851a6a8f-1d17-5d13-bbdc-06aea4061f2b",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00244+"
+}

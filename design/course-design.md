@@ -31,3 +31,11 @@ The [front-nine layouts](championship.py) and [back-nine layouts](back_nine.py) 
 The longer holes use landmarks to explain where to leave a putt. Orchard offers two planter faces. Station asks the player to line up a carriage doorway. Middle Lockgate offers a narrow cut and a wider passage between its basins. Eclipse keeps the shot heading after a well transfer, so the angle into the inlet matters.
 
 The [front-nine tees](previews/Front-nine.png) and [back-nine tees](previews/Back-nine.png) show the starting lies from the cartridge. After changing a layout, run `python design/championship.py` for the native contact tables, `python design/build_championship_art.py` and `python design/build_back_nine_art.py` for the panoramas and scene links, and `python design/build_clubhouse.py` for the pocket maps.
+
+## Magnolia National
+
+The second course has its own 18 holes. Its two nines use separate banks of collision data, with local hole numbers 1–18 for scoring, map pages, and replays. Each bunker island uses the same raised edge for its visible lip and its ball contact. Refer to the course definitions for the inner edges, apron, tee, cup and caddie notes. [Magnolia layouts](magnolia.py)
+
+The botanical sequence and the shape of Amen Corner follow the Augusta course reference. The green on Golden Bell lies across Rae’s Creek. At Redbud the pond runs down the left. The layouts compress those features to the distance a ball can travel at each of the eight power settings. [Masters course map](https://www.masters.com/pdf/2026%20Masters%20Course%20Map.pdf)
+
+After editing a Magnolia layout, run `python design/magnolia.py` to regenerate its collision tables, `python design/build_magnolia_art.py` to rebuild the backgrounds and scenes, and `python design/build_clubhouse.py` to update the in-game course book. Export the ROM and run `python tests/playtest_magnolia.py` to check each hole from tee to scorecard.

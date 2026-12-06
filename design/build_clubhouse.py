@@ -1,4 +1,4 @@
-"""Build cartridge tile pages for the 18-hole pocket course book."""
+"""Build cartridge tile pages for both pocket course books."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -33,6 +33,9 @@ SMALL = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/-<>+.",
      "000002").split()))
 
 
+SMALL["'"] = "220000"
+
+
 def label(d, xy, word, color, small=True, space=None):
     glyphs, bits, height = (SMALL,4,6) if small else (FONT,5,7)
     x,y = xy
@@ -52,11 +55,11 @@ BOOK_COLORS=[INK,TEAL,MINT,CREAM]
 PAGE_COUNT = len(HOLES) + 1
 
 
-def book_page(page):
+def book_page(page, magnolia=False):
     im=Image.new('L',(160,144),3)
     d=ImageDraw.Draw(im)
     d.rectangle((0,0,159,17),fill=0)
-    label(d,(7,5),'COURSE BOOK',3,small=False)
+    label(d,(7,5),'MAGNOLIA NATIONAL' if magnolia and page else 'COURSE BOOK',3,small=False)
     counter = f'{page+1}/{PAGE_COUNT}'
     label(d,(155 - len(counter)*5,6),counter,2)
     d.rectangle((0,128,159,143),fill=0)
@@ -73,8 +76,15 @@ def book_page(page):
             label(d,(40,y),instruction,0)
         label(d,(8,118),'SELECT OPENS THIS BOOK',1)
         return im
-    hole = HOLES[page-1]
-    label(d,(7,23),f'{page:02} / {hole.name}',0,small=False)
+    if magnolia:
+        from magnolia import HOLES as magnolia_holes
+        hole = magnolia_holes[page-1]
+        label(d,(6,23),f'{page:02}',0,small=False)
+        d.line((20,21,20,31),fill=1)
+        label(d,(24,23),hole.name,0,small=len(hole.name) > 16)
+    else:
+        hole = HOLES[page-1]
+        label(d,(7,23),f'{page:02} / {hole.name}',0,small=False)
     label(d,(127,24),f'PAR {hole.par}',1)
     d.rectangle((6,37,82,118),fill=0)
     for x in range(10,82,9):
@@ -126,9 +136,9 @@ def book_page(page):
     return im
 
 
-def encode_page(index):
+def encode_page(index, magnolia=False):
     """Keep each page in the 128 background-only slots of each VRAM bank."""
-    artwork = book_page(index)
+    artwork = book_page(index, magnolia)
     tile_ids = {}
     tilemap = []
     for y in range(0, 144, 8):
@@ -151,8 +161,11 @@ def encode_book():
     # directly from ROM to VRAM and leave the ball, HUD and sprite memory alone.
     banks = [bytearray()]
     pages = []
-    for index in range(PAGE_COUNT):
-        data, count = encode_page(index)
+    # The two guides share the controls page. Store both sets of hole maps in order.
+    for index in range(2 * PAGE_COUNT - 1):
+        magnolia = index >= PAGE_COUNT
+        page = index - len(HOLES) if magnolia else index
+        data, count = encode_page(page, magnolia)
         if len(banks[-1]) + len(data) > 16 * 1024:
             banks.append(bytearray())
         pages.append((len(banks) - 1, len(banks[-1]), count))

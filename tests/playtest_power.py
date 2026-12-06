@@ -6,6 +6,8 @@ import sys
 
 from pyboy import PyBoy
 
+from round_start import choose_round
+
 from front_nine_routes import FULL_POWER_FRAMES, QUICK_ROUTES
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design"))
 from championship import HOLES
@@ -81,7 +83,7 @@ def check_putting(rom):
         game.tick(180)
         game.button("start")
         game.tick(30)
-        game.button("a")
+        choose_round(game)
         game.tick(90)
         tee = point(0)
         assert tee == (69, 129)

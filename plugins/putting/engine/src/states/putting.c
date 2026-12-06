@@ -31,6 +31,24 @@
 #include "data/scene_sawmill.h"
 #include "data/scene_lantern.h"
 #include "data/scene_clubhouse.h"
+#include "data/scene_magnolia01.h"
+#include "data/scene_magnolia02.h"
+#include "data/scene_magnolia03.h"
+#include "data/scene_magnolia04.h"
+#include "data/scene_magnolia05.h"
+#include "data/scene_magnolia06.h"
+#include "data/scene_magnolia07.h"
+#include "data/scene_magnolia08.h"
+#include "data/scene_magnolia09.h"
+#include "data/scene_magnolia10.h"
+#include "data/scene_magnolia11.h"
+#include "data/scene_magnolia12.h"
+#include "data/scene_magnolia13.h"
+#include "data/scene_magnolia14.h"
+#include "data/scene_magnolia15.h"
+#include "data/scene_magnolia16.h"
+#include "data/scene_magnolia17.h"
+#include "data/scene_magnolia18.h"
 #include "math.h"
 #include "angles.inc"
 #include "hud.inc"
@@ -45,6 +63,7 @@ static const uint8_t putt_lengths[POWER_LEVELS] = {30, 46, 64, 84, 104, 124, 144
 #define Q(v) ((int16_t)((v) * 128))
 #include "championship_rails.h"
 #include "back_nine_rails.h"
+#include "magnolia_rails.h"
 
 typedef struct {
     uint8_t tee_x, tee_y, cup_x, cup_y, initial_angle, par;
@@ -54,20 +73,29 @@ typedef struct {
 enum { NO_RAIL = 255 };
 enum { MILL, AQUEDUCT, ORCHARD, STATION, BANDSTAND, TIDEPOOL, PINBALL, LOCKGATE, ECLIPSE,
        VIADUCT, APIARY, FOUNDRY, QUARRY, GLASSHOUSE, CASCADE, SAWMILL, LANTERN, CLUBHOUSE };
-static const hole_t course[COURSE_HOLES] = {
+static const hole_t courses[][COURSE_HOLES] = {{
 #include "championship_info.inc"
 #include "back_nine_info.inc"
-};
+}, {
+#include "magnolia_info.inc"
+}};
 static const hole_t *hole;
 static uint8_t hole_index, rail_bank;
 #define HOLE_SCENE(name) TO_FAR_PTR_T(scene_##name)
-static const far_ptr_t hole_scenes[COURSE_HOLES] = {
+static const far_ptr_t hole_scenes[][COURSE_HOLES] = {{
     HOLE_SCENE(start), HOLE_SCENE(switchback), HOLE_SCENE(orchard), HOLE_SCENE(station),
     HOLE_SCENE(bandstand), HOLE_SCENE(tidepool), HOLE_SCENE(pinball), HOLE_SCENE(lockgate),
     HOLE_SCENE(eclipse), HOLE_SCENE(viaduct), HOLE_SCENE(apiary), HOLE_SCENE(foundry),
     HOLE_SCENE(quarry), HOLE_SCENE(conservatory), HOLE_SCENE(cascade), HOLE_SCENE(sawmill),
     HOLE_SCENE(lantern), HOLE_SCENE(clubhouse)
-};
+}, {
+    HOLE_SCENE(magnolia01), HOLE_SCENE(magnolia02), HOLE_SCENE(magnolia03),
+    HOLE_SCENE(magnolia04), HOLE_SCENE(magnolia05), HOLE_SCENE(magnolia06),
+    HOLE_SCENE(magnolia07), HOLE_SCENE(magnolia08), HOLE_SCENE(magnolia09),
+    HOLE_SCENE(magnolia10), HOLE_SCENE(magnolia11), HOLE_SCENE(magnolia12),
+    HOLE_SCENE(magnolia13), HOLE_SCENE(magnolia14), HOLE_SCENE(magnolia15),
+    HOLE_SCENE(magnolia16), HOLE_SCENE(magnolia17), HOLE_SCENE(magnolia18)
+}};
 static uint16_t scorecard[COURSE_HOLES];
 static uint8_t hole_pars[COURSE_HOLES];
 typedef struct {
@@ -133,6 +161,7 @@ static void position(actor_t *actor, int16_t x, int16_t y) {
 }
 
 #include "championship_obstacles.inc"
+#include "magnolia_obstacles.inc"
 
 // An eight-row slice keeps the active contact data in WRAM. Ball and guide
 // share the cache, fetching a new slice only when they cross its boundary.
@@ -154,7 +183,7 @@ static uint8_t rail_at(int16_t x, int16_t y) {
     uint8_t eighth = (y & 127) >> 4;
     if (x < row->left + row->left_slope * (int16_t)eighth) return row->left_tangent;
     if (x > row->right + row->right_slope * (int16_t)eighth) return row->right_tangent;
-    return championship_face(hole_index, x, y);
+    return course_id == COURSE_MAGNOLIA ? magnolia_face(hole_index, x, y) : championship_face(hole_index, x, y);
 }
 
 // A new shot can start in the subpixel gap where two cushion faces meet.
@@ -188,7 +217,7 @@ static uint8_t advance_ball(trajectory_t *path) {
     }
     path->x += path->vx;
     path->y += path->vy;
-    if (hole_index == ECLIPSE || hole_index == QUARRY) {
+    if (course_id == COURSE_PARK && (hole_index == ECLIPSE || hole_index == QUARRY)) {
         uint8_t quarry = hole_index == QUARRY;
         int16_t dx = (path->x >> 7) - (quarry ? QUARRY_INLET_X : CHAMP_INLET_X);
         int16_t dy = (path->y >> 7) - (quarry ? QUARRY_INLET_Y : CHAMP_INLET_Y);
@@ -304,12 +333,16 @@ static void roll_pixel(void) {
 }
 
 void putting_init(void) BANKED {
+    const far_ptr_t *scenes = hole_scenes[course_id];
     for (hole_index = 0; hole_index < COURSE_HOLES - 1; ++hole_index) {
-        if (current_scene.bank == hole_scenes[hole_index].bank &&
-            current_scene.ptr == hole_scenes[hole_index].ptr) break;
+        if (current_scene.bank == scenes[hole_index].bank &&
+            current_scene.ptr == scenes[hole_index].ptr) break;
     }
-    rail_bank = hole_index < SIDE_HOLES ? BANK(championship_rails) : BANK(back_nine_rails);
-    hole = &course[hole_index];
+    if (course_id == COURSE_MAGNOLIA)
+        rail_bank = hole_index < SIDE_HOLES ? BANK(magnolia_front_rails) : BANK(magnolia_back_rails);
+    else
+        rail_bank = hole_index < SIDE_HOLES ? BANK(championship_rails) : BANK(back_nine_rails);
+    hole = &courses[course_id][hole_index];
     cache_rails(hole->tee_y);
     camera_settings = CAMERA_UNLOCKED;
     camera_x = PX_TO_SUBPX(SCREEN_WIDTH_HALF);

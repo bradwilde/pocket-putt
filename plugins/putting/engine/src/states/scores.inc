@@ -16,7 +16,8 @@ static volatile record_save_t * const original_nine = (volatile record_save_t *)
 // The existing par-36 front board stays in its published version-5 slots.
 static volatile record_save_t * const course_boards[] = {
     (volatile record_save_t *)0xa200, (volatile record_save_t *)0xa280,
-    (volatile record_save_t *)0xa300
+    (volatile record_save_t *)0xa300, (volatile record_save_t *)0xa380,
+    (volatile record_save_t *)0xa400, (volatile record_save_t *)0xa480
 };
 static volatile record_save_t *saves;
 static uint8_t save_version;
@@ -40,7 +41,7 @@ static uint8_t valid_slot(const volatile record_save_t *slot, uint8_t version) {
     if (slot->tag != SCORE_TAG || slot->version != version || !valid_initials(slot->last_name)) return FALSE;
     // Only initials are imported from earlier course formats.
     if (version < COURSE_SAVE_VERSION) return TRUE;
-    uint8_t min_score = version == COURSE_SAVE_VERSION + ROUND_ALL ? COURSE_HOLES : SIDE_HOLES;
+    uint8_t min_score = (version - COURSE_SAVE_VERSION) % 3 == ROUND_ALL ? COURSE_HOLES : SIDE_HOLES;
     uint8_t filled = 0;
     uint16_t previous = 0;
     for (uint8_t i = 0; i < RANK_COUNT; ++i) {
@@ -60,11 +61,12 @@ static uint8_t course_slot(const volatile record_save_t *slots, uint8_t version)
                        slots[0].generation, slots[1].generation);
 }
 
-static void load_records(uint16_t total) {
+static void load_records(void) {
+    uint8_t board = course_id * 3u + round_mode;
     uint8_t previous_bank = _current_ram_bank;
     SWITCH_RAM_BANK(SCORE_BANK, RAM_BANKS_ONLY);
-    saves = course_boards[round_mode];
-    save_version = COURSE_SAVE_VERSION + round_mode;
+    saves = course_boards[board];
+    save_version = COURSE_SAVE_VERSION + board;
     save_slot = course_slot(saves, save_version);
     if (save_slot < 2) {
         generation = saves[save_slot].generation;
@@ -73,8 +75,8 @@ static void load_records(uint16_t total) {
     } else {
         const volatile record_save_t *old_course = NULL;
         uint8_t old_slot = 2;
-        for (uint8_t mode = 0; mode <= ROUND_ALL && old_slot == 2; ++mode) {
-            if (mode == round_mode) continue;
+        for (uint8_t mode = 0; mode < sizeof(course_boards) / sizeof(course_boards[0]) && old_slot == 2; ++mode) {
+            if (mode == board) continue;
             old_course = course_boards[mode];
             old_slot = course_slot(old_course, COURSE_SAVE_VERSION + mode);
         }
@@ -99,8 +101,7 @@ static void load_records(uint16_t total) {
         generation = 255;
     }
     SWITCH_RAM_BANK(previous_bank, RAM_BANKS_AND_FLAGS);
-    // Earlier rounds keep their position on ties.
-    for (rank = 0; rank < RANK_COUNT && records[rank].total && records[rank].total <= total; ++rank) {}
+
 }
 
 static void save_record(uint16_t total) {

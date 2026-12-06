@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 3,
+  "id": "ef21deef-cf5e-57fc-8a5f-3996d8fa0aaa",
+  "symbol": "trigger_magnolia18_round_menu",
+  "prefabId": "",
+  "name": "Return to round menu",
+  "x": 2,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "5ae5a41b-bbaa-51db-ad1c-229aee3fbd28",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "72de8727-5025-58a7-8112-f4309e84f145",
+        "x": {
+          "type": "number",
+          "value": 8
+        },
+        "y": {
+          "type": "number",
+          "value": 16
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

@@ -10,6 +10,8 @@ from tempfile import TemporaryDirectory
 
 from pyboy import PyBoy
 
+from round_start import choose_round
+
 from course_view import check_view
 from front_nine_routes import FULL_POWER_FRAMES, PAR_ROUTES, QUICK_ROUTES
 
@@ -35,7 +37,7 @@ def run_rounds(cart):
         game.tick(180)
         game.button("start")
         game.tick(30)
-        game.button("a")
+        choose_round(game)
         game.tick(80)
         return game
 
@@ -261,7 +263,7 @@ def quick_round_to_card(game, extra=0):
 
     game.tick(180)
     tap("start")
-    tap("a")
+    choose_round(game)
     game.tick(100)
     for _ in range(extra):
         game.button("a", delay=2)

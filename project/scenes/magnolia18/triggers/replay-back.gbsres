@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 2,
+  "id": "b0b6ea0b-3cd2-530a-a7ac-29f9bb432092",
+  "symbol": "trigger_magnolia18_replay_back",
+  "prefabId": "",
+  "name": "Replay from hole 10",
+  "x": 1,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "8299d1f1-6c74-5381-876b-240c2dbbdaa7",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "5cb1ec65-a0e1-5bbd-bdeb-f0ceb8143bb1",
+        "x": {
+          "type": "number",
+          "value": 4
+        },
+        "y": {
+          "type": "number",
+          "value": 4
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

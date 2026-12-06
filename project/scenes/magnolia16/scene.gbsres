@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "ebd40838-b832-590b-b4db-446b99e1f4d5",
+  "_index": 34,
+  "type": "PUTTING",
+  "name": "Magnolia 16 / Redbud",
+  "symbol": "scene_magnolia16",
+  "x": 1536,
+  "y": 1080,
+  "width": 20,
+  "height": 22,
+  "backgroundId": "4c8c28df-d71b-5804-9253-986fd4d106e7",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "19ec7c76-c813-5379-8105-6dbc34ecf81a",
+    "3cb5bbe8-5a47-5425-b9cd-e460aa864df8",
+    "3b9e7749-aeda-515a-af6d-30a972578f05",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "190c020a-2521-5d6a-a6d4-24c7628fa163",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "001b8+"
+}

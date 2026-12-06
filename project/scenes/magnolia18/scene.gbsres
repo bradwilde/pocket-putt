@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "b4940f94-e231-53e8-8a06-31ae29b43e8f",
+  "_index": 36,
+  "type": "PUTTING",
+  "name": "Magnolia 18 / Holly",
+  "symbol": "scene_magnolia18",
+  "x": 2048,
+  "y": 1080,
+  "width": 20,
+  "height": 31,
+  "backgroundId": "ce5f4483-0f2a-5e2d-a070-84a6dfcd35fd",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "54b8ab39-dc3e-5743-a34b-dad7ab08d686",
+    "c4a095ce-065b-5041-a399-ce84ae1768e7",
+    "3f070e55-37a3-517e-801c-c4bb51f8b853",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "851a6a8f-1d17-5d13-bbdc-06aea4061f2b",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "0026c+"
+}

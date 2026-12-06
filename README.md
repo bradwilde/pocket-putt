@@ -2,13 +2,15 @@
 
 <img src="design/previews/Pocket-Putt-Start-Screen.png" alt="Pocket Putt title screen with a golf ball on the green and the Press Start prompt" width="480">
 
-The course opens beneath a wooden Pocket Putt sign, with the original ball animation and title music. Each hole has a hand-shaped putting green, an illustrated map, and a landmark that helps you read the shot. The Chromatic renders the game at its native 160 × 144 resolution.
+Pocket Putt opens beneath a wooden Pocket Putt sign, with the original ball animation and title music. Each hole has a hand-shaped putting green, an illustrated map, and a landmark that helps you read the shot. The Chromatic renders the game at its native 160 × 144 resolution.
 
 ## Play in your browser
 
-Press **Enter** at the title, choose **Front Nine**, **Back Nine**, or **All 18** with **↑ / ↓**, then press **Z** or **Enter** to tee off. Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. Its keyboard shortcut for Select is **Shift**.
+Press **Enter** at the title to choose **Pocket Park** or **Magnolia National**. Pick **Front Nine**, **Back Nine**, or **All 18** to see that round’s five best scores. Press **Z** or **Enter** on the leaderboard to tee off, or **X** to pick another round.
 
-## The course
+Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. Its keyboard shortcut for Select is **Shift**.
+
+## Pocket Park
 
 Both nines play to **par 36**, for **par 72** across all 18. Back Nine starts at Hole 10. All 18 carries the same score across the turn. Millpond opens with a chance at an ace, and the scrolling greens give you room to play for a landing spot.
 
@@ -39,12 +41,21 @@ Every putt counts as one stroke. The scorecard shows each hole against par. **Pa
 
 ![Back nine tees captured from the 18-hole ROM](design/previews/Back-nine.png)
 
+## Magnolia National
+
+This second par-72 course follows Augusta National’s botanical hole names, order, and par values. The miniature greens translate its doglegs, creek crossings, and bunker placements into putts. Raised bunker lips can bank the ball back into play. The in-game course book shows each hole’s layout and a suggested line. [Official Masters course map](https://www.masters.com/pdf/2026%20Masters%20Course%20Map.pdf)
+
+At **Golden Bell (12)**, line up the bridge over Rae’s Creek to reach a shallow green. **Azalea (13)** bends around the creek and rewards a well-placed second shot. At **Redbud (16)**, a bank on the high side gives you a route back toward the pond-side flag. **Holly (18)** finishes through a pine chute and around the left-side bunkers.
+
+![Magnolia National tees and approaches captured from the ROM](design/previews/Magnolia-National.png)
+
 ## Controls
 
 | Action | Chromatic | GB Studio web preview |
 | --- | --- | --- |
-| Open round menu | Start | Enter |
-| Choose a round / tee off | Up or Down / A or Start | ↑ or ↓ / Z or Enter |
+| Open course menu | Start | Enter |
+| Choose a course or round | Up or Down, then A or Start | ↑ or ↓, then Z or Enter |
+| Tee off / return from the pre-round leaderboard | A or Start / B | Z or Enter / X |
 | Aim in two-degree steps, or hold to sweep | Left / Right | ← / → |
 | Short putt | Tap A | Tap Z |
 | Choose one of eight strengths (one notch every 0.2 seconds, full at 1.4 seconds) | Hold A and release on the desired notch | Hold Z, then release |
@@ -72,12 +83,14 @@ Place the exported ROM at `build/PocketPutt.gbc`. From the repository root, run 
 python tests/playtest_title.py
 python tests/playtest.py
 python tests/playtest_modes.py
+python tests/playtest_leaderboards.py
+python tests/playtest_magnolia.py
 python tests/playtest_power.py
 python tests/playtest_book.py
 python tests/playtest_audio.py
 ```
 
-The tests drive the ROM with joypad input. They exercise all three rounds, every course-book page, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
+The tests drive the ROM with joypad input. They exercise the six course and round combinations, the boards shown at the tee and after play, the individual course-book maps, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
 
 ## Licence
 

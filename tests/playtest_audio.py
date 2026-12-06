@@ -5,6 +5,8 @@ import sys
 
 from pyboy import PyBoy
 
+from round_start import choose_round
+
 from front_nine_routes import FULL_POWER_FRAMES, QUICK_ROUTES
 
 
@@ -71,7 +73,7 @@ def playtest_audio(rom, full_board=False):
         game.tick(180)
         game.button("start")
         game.tick(30)
-        game.button("a")
+        choose_round(game)
         game.tick(80)
         assert audible_runs("left", 8) == [], "Aiming should be quiet"
         tap("right")

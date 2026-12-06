@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "843c36da-5b97-5dfa-8352-9703c79d7fac",
+  "_index": 32,
+  "type": "PUTTING",
+  "name": "Magnolia 14 / Chinese Fir",
+  "symbol": "scene_magnolia14",
+  "x": 1024,
+  "y": 1080,
+  "width": 20,
+  "height": 29,
+  "backgroundId": "b5278366-8ea1-5e47-8810-6866ce80eaee",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "19ec7c76-c813-5379-8105-6dbc34ecf81a",
+    "3cb5bbe8-5a47-5425-b9cd-e460aa864df8",
+    "3b9e7749-aeda-515a-af6d-30a972578f05",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "0f76120b-eb59-5656-8373-25851395d0f1",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00244+"
+}

@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "003c1c28-9ed9-5348-95cc-725caab83ec3",
+  "_index": 20,
+  "type": "PUTTING",
+  "name": "Magnolia 02 / Pink Dogwood",
+  "symbol": "scene_magnolia02",
+  "x": 256,
+  "y": 720,
+  "width": 20,
+  "height": 31,
+  "backgroundId": "ee31ccd3-fd25-523a-92c8-bd283dd5f566",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "54b8ab39-dc3e-5743-a34b-dad7ab08d686",
+    "c4a095ce-065b-5041-a399-ce84ae1768e7",
+    "3f070e55-37a3-517e-801c-c4bb51f8b853",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "190c020a-2521-5d6a-a6d4-24c7628fa163",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "0026c+"
+}

@@ -3,11 +3,15 @@
 #include <gb/cgb.h>
 #include <string.h>
 #include "system.h"
+#include "bankdata.h"
 #include "input.h"
 #include "music_manager.h"
 #include "park_results.h"
 #include "scores.inc"
 #include "park_art.inc"
+
+BANKREF_EXTERN(score_labels)
+extern const uint8_t scorecard_names[], board_headers[], board_start_keys[];
 
 // The title scene references this same tracker asset.
 BANKREF_EXTERN(song_first_light_Data)
@@ -130,10 +134,33 @@ static void draw_initials(void) {
     }
 }
 
-static void show_records(void) {
+// Headers and footer strips share the title-case sign lettering with the scorecard.
+static void draw_board_strip(uint8_t y, uint8_t base, const uint8_t *label) {
+    uint8_t ids[20];
+    for (uint8_t i = 0; i < 20; ++i) ids[i] = base + i;
+    VBK_REG = 1;
+    SetBankedBkgData(base, 20, label, BANK(score_labels));
+    fill_bkg_rect(0, y, 20, 1, BANK_ONE | ENAMEL);
+    VBK_REG = 0;
+    set_bkg_tiles(0, y, 20, 1, ids);
+}
+
+static void show_records(uint8_t preview) {
     display_off();
     draw_page(RECORDS);
-    text_at(13, 5, mode_label(), ENAMEL);
+    uint8_t board = course_id * 3 + round_mode;
+    draw_board_strip(5, LARGE, board_headers + (uint16_t)board * 20u * 16u);
+    if (preview) draw_board_strip(17, (uint8_t)(LARGE + 20u), board_start_keys);
+    if (!records[0].total) {
+        VBK_REG = 1;
+        fill_bkg_rect(0, 6, 20, 11, BANK_ONE | ENAMEL);
+        VBK_REG = 0;
+        fill_bkg_rect(0, 6, 20, 11, FONT + glyph_index(' '));
+        text_at(3, 9, "NO SCORES YET", ENAMEL);
+        text_at(1, 11, "SET THE FIRST SCORE", ENAMEL);
+        DISPLAY_ON;
+        return;
+    }
     for (uint8_t i = 0; i < RANK_COUNT; ++i) {
         uint8_t y = 7 + 2*i;
         uint8_t palette = i == rank ? GOLD : WOOD;
@@ -157,7 +184,7 @@ static void show_records(void) {
         }
     }
     DISPLAY_ON;
-    music_load(BANK(song_first_light_Data), &song_first_light_Data);
+    if (!preview) music_load(BANK(song_first_light_Data), &song_first_light_Data);
 }
 
 static void draw_summary(uint8_t first) {
@@ -165,11 +192,12 @@ static void draw_summary(uint8_t first) {
     card_first = first;
     draw_page(SUMMARY);
     text_at(9, 2, mode_label(), ENAMEL);
-    if (first == SIDE_HOLES) {
+    if (course_id == COURSE_MAGNOLIA || first == SIDE_HOLES) {
+        uint8_t group = course_id == COURSE_PARK ? 0 : 1 + (first == SIDE_HOLES);
         uint8_t ids[7], attrs[7];
         memset(attrs, BANK_ONE | PAPER, sizeof(attrs));
         VBK_REG = 1;
-        set_bkg_data(LARGE, 7 * SIDE_HOLES, back_landmarks);
+        SetBankedBkgData(LARGE, 7 * SIDE_HOLES, scorecard_names + (uint16_t)group * 7u * SIDE_HOLES * 16u, BANK(score_labels));
         for (uint8_t row = 0; row < SIDE_HOLES; ++row) {
             for (uint8_t j = 0; j < 7; ++j) ids[j] = LARGE + row * 7 + j;
             VBK_REG = 1;
@@ -198,13 +226,7 @@ static void draw_summary(uint8_t first) {
     DISPLAY_ON;
 }
 
-void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t *pars) BANKED {
-    round_card = scorecard;
-    round_pars = pars;
-    round_score = total;
-    round_par = 0;
-    for (uint8_t i = ROUND_FIRST_HOLE; i <= ROUND_LAST_HOLE; ++i) round_par += pars[i];
-    load_records(total);
+static void load_results_art(void) {
     display_off();
     VBK_REG = 0;
     enum { TILE_COUNT = sizeof(park_tiles) / 16 };
@@ -216,6 +238,25 @@ void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t 
         set_bkg_data(0, TILE_COUNT - 256, park_tiles + 256u * 16);
     load_letters();
     set_bkg_palette(0, 8, park_palette);
+}
+
+void park_leaderboard_preview(void) BANKED {
+    load_records();
+    rank = RANK_COUNT;
+    load_results_art();
+    show_records(TRUE);
+}
+
+void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t *pars) BANKED {
+    round_card = scorecard;
+    round_pars = pars;
+    round_score = total;
+    round_par = 0;
+    for (uint8_t i = ROUND_FIRST_HOLE; i <= ROUND_LAST_HOLE; ++i) round_par += pars[i];
+    load_records();
+    // Earlier rounds keep their position on ties.
+    for (rank = 0; rank < RANK_COUNT && records[rank].total && records[rank].total <= total; ++rank) {}
+    load_results_art();
     draw_summary(ROUND_FIRST_HOLE);
 }
 
@@ -242,7 +283,7 @@ uint8_t park_results_update(void) BANKED {
             }
         }
         if (!INPUT_A_PRESSED) return RESULTS_WAIT;
-        if (rank == RANK_COUNT) show_records();
+        if (rank == RANK_COUNT) show_records(FALSE);
         else {
             cursor = repeat_delay = 0;
             display_off();
@@ -255,7 +296,7 @@ uint8_t park_results_update(void) BANKED {
     if (INPUT_A_PRESSED) {
         if (cursor == INITIALS_COUNT-1) {
             save_record(round_score);
-            show_records();
+            show_records(FALSE);
         } else {
             ++cursor;
             draw_initials();

@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 2,
+  "id": "866a0005-83b7-5c91-aa1e-789886e11305",
+  "symbol": "trigger_title_start_magnolia_front",
+  "prefabId": "",
+  "name": "Start Magnolia front nine",
+  "x": 2,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "03095c5b-f102-5573-a446-49a5546a38d6",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "af2cd708-ceed-545e-808b-22f13965dc75",
+        "x": {
+          "type": "number",
+          "value": 4
+        },
+        "y": {
+          "type": "number",
+          "value": 26
+        },
+        "direction": "down",
+        "fadeSpeed": "0"
+      }
+    }
+  ],
+  "leaveScript": []
+}

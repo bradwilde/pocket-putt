@@ -1,0 +1,31 @@
+{
+  "_resourceType": "actor",
+  "id": "b590626c-603f-5178-a6dc-67fa7d0989e0",
+  "_index": 5,
+  "symbol": "actor_magnolia07_sight_6",
+  "prefabId": "",
+  "name": "Sight 6",
+  "coordinateType": "tiles",
+  "x": 6,
+  "y": 10,
+  "frame": 0,
+  "animate": false,
+  "spriteSheetId": "e45222aa-1f26-4727-a649-4663916c37b8",
+  "paletteId": "",
+  "direction": "down",
+  "moveSpeed": 1,
+  "animSpeed": 15,
+  "isPinned": true,
+  "persistent": false,
+  "collisionGroup": "",
+  "collisionExtraFlags": [
+    "solid"
+  ],
+  "prefabScriptOverrides": {},
+  "script": [],
+  "startScript": [],
+  "updateScript": [],
+  "hit1Script": [],
+  "hit2Script": [],
+  "hit3Script": []
+}

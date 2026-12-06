@@ -2,6 +2,7 @@
 
 #include <gb/cgb.h>
 #include "clubhouse_guide.h"
+#include "park_results.h"
 #include "data_manager.h"
 #include "bankdata.h"
 #include "interrupts.h"
@@ -17,10 +18,11 @@ typedef struct {
 } book_page_t;
 #include "clubhouse_pages.inc"
 
-enum { PAGE_COUNT = sizeof(book_pages) / sizeof(book_pages[0]), MAP_SIZE = 20 * 18 };
+enum { PAGE_COUNT = COURSE_HOLES + 1, MAP_SIZE = 20 * 18 };
 
 static void draw_book_page(uint8_t index) {
-    const book_page_t *page = &book_pages[index];
+    uint8_t offset = (course_id == COURSE_MAGNOLIA && index) ? COURSE_HOLES : 0;
+    const book_page_t *page = &book_pages[offset + index];
     const uint8_t *map = page->data + page->tile_count * 16u;
     uint8_t first_count = page->tile_count > 128u ? 128u : (uint8_t)page->tile_count;
 
@@ -43,6 +45,21 @@ static void draw_book_page(uint8_t index) {
 // GB Studio exposes this background-only loader in core/data_manager.c.
 // Reloading its static map lets the player resume without re-entering a scene.
 extern void load_background(const background_t *background, UBYTE bank) BANKED;
+
+// The caller has disabled the display. Restore the current scene's native tiles,
+// map and palette after a full-screen book or standings page.
+void clubhouse_restore_background(void) BANKED {
+    const scene_t *scene = current_scene.ptr;
+    far_ptr_t bg;
+    ReadBankedFarPtr(&bg, (const uint8_t *)&scene->background, current_scene.bank);
+    VBK_REG = 0;
+    load_background(bg.ptr, bg.bank);
+    SetBankedBkgTiles(0, 0, image_tile_width, image_tile_height, image_ptr, image_bank);
+    VBK_REG = 1;
+    SetBankedBkgTiles(0, 0, image_tile_width, image_tile_height, image_attr_ptr, image_attr_bank);
+    VBK_REG = 0;
+    set_bkg_palette(0, 8, (const palette_color_t *)BkgPalette);
+}
 
 void clubhouse_guide(uint8_t page) BANKED {
     uint8_t old_hide = hide_sprites;
@@ -73,16 +90,7 @@ void clubhouse_guide(uint8_t page) BANKED {
         input_update();
     }
     display_off();
-    const scene_t *scene = current_scene.ptr;
-    far_ptr_t bg;
-    ReadBankedFarPtr(&bg, (const uint8_t *)&scene->background, current_scene.bank);
-    VBK_REG = 0;
-    load_background(bg.ptr, bg.bank);
-    SetBankedBkgTiles(0, 0, image_tile_width, image_tile_height, image_ptr, image_bank);
-    VBK_REG = 1;
-    SetBankedBkgTiles(0, 0, image_tile_width, image_tile_height, image_attr_ptr, image_attr_bank);
-    VBK_REG = 0;
-    set_bkg_palette(0, 8, (const palette_color_t *)BkgPalette);
+    clubhouse_restore_background();
     draw_scroll_y = old_scroll;
     SCY_REG = (uint8_t)old_scroll;
     ui_set_pos(0, old_window_y);

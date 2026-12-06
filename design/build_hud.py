@@ -52,11 +52,12 @@ NUMBERS = (
 )
 
 
-def paint_hole_id(image, hole_index):
+def paint_hole_id(image, hole_index, name=None):
     """Stamp the color-indexed source header into an RGB Game Boy background."""
-    from championship import HOLES as front
-    from back_nine import HOLES as back
-    name = (front if hole_index < 9 else back)[hole_index % 9].name
+    if name is None:
+        from championship import HOLES as front
+        from back_nine import HOLES as back
+        name = (front if hole_index < 9 else back)[hole_index % 9].name
     plaque = Image.new("L", (160, 16), INK)
     draw = ImageDraw.Draw(plaque)
     draw.polygon([(0, 0), (18, 0), (15, 15), (0, 15)], fill=GOLD)

@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "775c9616-c319-5d48-824e-42664da0ca34",
+  "_index": 35,
+  "type": "PUTTING",
+  "name": "Magnolia 17 / Nandina",
+  "symbol": "scene_magnolia17",
+  "x": 1792,
+  "y": 1080,
+  "width": 20,
+  "height": 29,
+  "backgroundId": "e9110be7-21f8-5c1d-b0a2-90aa7d9aad87",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "062a1118-1ab9-5f0d-8f44-97bc69060761",
+    "0a83a78a-49d0-5c2f-875a-748619194262",
+    "18bc4113-7d35-5d87-b2d0-6cd85ed133d0",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "d89e0641-2473-50ff-a5f8-74d93bc22b76",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00244+"
+}

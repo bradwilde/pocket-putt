@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "02bf8a63-520f-587b-8645-20a4a3d63777",
+  "symbol": "trigger_magnolia06_cup",
+  "prefabId": "",
+  "name": "Next hole",
+  "x": 15,
+  "y": 17,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "2907d148-961f-52ad-9785-dbe5389d985e",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "80cd2f82-ea58-559c-8a02-27a2c0d1b4d1",
+        "x": {
+          "type": "number",
+          "value": 8
+        },
+        "y": {
+          "type": "number",
+          "value": 25
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

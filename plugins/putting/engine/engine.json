@@ -8,6 +8,9 @@
         "src/states/putting.c",
         "src/states/championship_rails.c",
         "src/states/back_nine_rails.c",
+        "src/states/magnolia_front_rails.c",
+        "src/states/magnolia_back_rails.c",
+        "src/states/score_labels.c",
         "src/states/park_results.c",
         "src/states/clubhouse_guide.c",
         "src/states/clubhouse_book_bank_0.c",
@@ -16,7 +19,13 @@
         "src/states/clubhouse_book_bank_3.c",
         "src/states/clubhouse_book_bank_4.c",
         "src/states/clubhouse_book_bank_5.c",
-        "src/states/clubhouse_book_bank_6.c"
+        "src/states/clubhouse_book_bank_6.c",
+        "src/states/clubhouse_book_bank_7.c",
+        "src/states/clubhouse_book_bank_8.c",
+        "src/states/clubhouse_book_bank_9.c",
+        "src/states/clubhouse_book_bank_10.c",
+        "src/states/clubhouse_book_bank_11.c",
+        "src/states/clubhouse_book_bank_12.c"
       ],
       "collisionTiles": []
     },

@@ -4,6 +4,8 @@ import sys
 
 from pyboy import PyBoy
 
+from round_start import choose_round
+
 
 def playtest_title(rom):
     for skip_at in (98, 285, 310, 357, 835):
@@ -38,7 +40,7 @@ def playtest_title(rom):
                     first = path.index((57, 115), hidden)
             game.button("start")
             game.tick(15)
-            game.button("a")
+            choose_round(game)
             game.tick(60)
             sprite = game.get_sprite(0)
             assert (sprite.x + 3, sprite.y + 8) == (69, 129), "Confirming Front Nine must reach the first tee"

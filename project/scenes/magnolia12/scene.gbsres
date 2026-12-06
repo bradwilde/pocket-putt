@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "2dbb0a81-110d-5756-8760-bf39e61ea0b8",
+  "_index": 30,
+  "type": "PUTTING",
+  "name": "Magnolia 12 / Golden Bell",
+  "symbol": "scene_magnolia12",
+  "x": 512,
+  "y": 1080,
+  "width": 20,
+  "height": 20,
+  "backgroundId": "583ab980-232c-5e26-b79b-09137b21589e",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "19ec7c76-c813-5379-8105-6dbc34ecf81a",
+    "3cb5bbe8-5a47-5425-b9cd-e460aa864df8",
+    "3b9e7749-aeda-515a-af6d-30a972578f05",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "f8efd1ff-7da0-5ddc-8386-ec78798428b1",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00190+"
+}

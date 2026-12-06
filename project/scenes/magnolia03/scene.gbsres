@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "419a70b8-67c6-569c-84fa-3a01648eead5",
+  "_index": 21,
+  "type": "PUTTING",
+  "name": "Magnolia 03 / Flowering Peach",
+  "symbol": "scene_magnolia03",
+  "x": 512,
+  "y": 720,
+  "width": 20,
+  "height": 26,
+  "backgroundId": "de5e09aa-5372-5828-bbea-c1adbae0377f",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "a14b546b-fc02-541f-aa96-94b26b719172",
+    "851e1685-00db-5eba-a925-5e27c41d3a04",
+    "c1008c44-260f-577c-874b-8efc1e564a3e",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "e18cde1f-c3cd-5379-b24a-98e08eb523ac",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00208+"
+}

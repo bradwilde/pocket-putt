@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 3,
+  "id": "2b799114-36f9-5482-875d-ceb7a99ab727",
+  "symbol": "trigger_title_start_magnolia_back",
+  "prefabId": "",
+  "name": "Start Magnolia back nine",
+  "x": 3,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "be48e0e8-4f65-518b-9844-1892937b916c",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "5cb1ec65-a0e1-5bbd-bdeb-f0ceb8143bb1",
+        "x": {
+          "type": "number",
+          "value": 4
+        },
+        "y": {
+          "type": "number",
+          "value": 4
+        },
+        "direction": "down",
+        "fadeSpeed": "0"
+      }
+    }
+  ],
+  "leaveScript": []
+}

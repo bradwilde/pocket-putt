@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "fe06255f-3307-5de3-a9a7-1a9d67f519c6",
+  "_index": 26,
+  "type": "PUTTING",
+  "name": "Magnolia 08 / Yellow Jasmine",
+  "symbol": "scene_magnolia08",
+  "x": 1792,
+  "y": 720,
+  "width": 20,
+  "height": 31,
+  "backgroundId": "72a1585a-5779-56b4-a50d-760295e47f90",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "a14b546b-fc02-541f-aa96-94b26b719172",
+    "851e1685-00db-5eba-a925-5e27c41d3a04",
+    "c1008c44-260f-577c-874b-8efc1e564a3e",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "f8efd1ff-7da0-5ddc-8386-ec78798428b1",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "0026c+"
+}

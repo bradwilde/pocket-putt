@@ -21,38 +21,50 @@ enum { TEE_X = 57, TEE_Y = 115, RAIL_X = 78, RAIL_Y = 119,
 // First Light sets this byte via tracker routines on rows 0, 32, 40 and 48.
 uint8_t title_music_cue;
 static uint8_t previous_cue, elapsed, leaving, choosing;
-uint8_t round_mode, return_to_round_menu;
+uint8_t course_id, round_mode, return_to_round_menu;
+enum { ATTRACT, COURSES, ROUNDS, STANDINGS };
 
 enum { MENU_Y = 11, MENU_ROWS = 7 };
+typedef struct {
+    const uint8_t *tiles, *map, *attributes;
+    uint8_t tile_count;
+} menu_art_t;
+static const menu_art_t menus[] = {
+    { course_menu_tiles, course_menu_map, course_menu_attributes, sizeof(course_menu_tiles) / 16u },
+    { round_menu_tiles, round_menu_map, round_menu_attributes, sizeof(round_menu_tiles) / 16u },
+};
 static const palette_color_t selected_palette[4] = {
     RGB(3, 7, 5), RGB(10, 11, 5), RGB(22, 16, 7), RGB(29, 25, 15)
 };
 
 static void paint_selection(void) {
+    const uint8_t *attrs = menus[choosing - COURSES].attributes;
+    uint8_t selected = choosing == COURSES ? course_id + 1 : round_mode;
     uint8_t row[40];
     for (uint8_t i = 0; i < sizeof(row); ++i)
-        row[i] = (menu_attributes[round_mode * 40 + i] & 8) | 7;
+        row[i] = (attrs[selected * 40 + i] & 8) | 7;
     VBK_REG = 1;
-    set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, menu_attributes);
-    set_bkg_tiles(0, MENU_Y + round_mode * 2, 20, 2, row);
+    set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, attrs);
+    set_bkg_tiles(0, MENU_Y + selected * 2, 20, 2, row);
     VBK_REG = 0;
 }
 
-static void open_menu(void) {
-    enum { COUNT = sizeof(menu_tiles) / 16 };
+static void open_menu(uint8_t next) {
+    const menu_art_t *art = &menus[next - COURSES];
+    uint8_t count = art->tile_count;
+    choosing = next;
     display_off();
     VBK_REG = 0;
-    set_bkg_data(192, COUNT > 64 ? 64 : COUNT, menu_tiles);
-    if (COUNT > 64) {
+    set_bkg_data(192, count > 64 ? 64 : count, art->tiles);
+    if (count > 64) {
         VBK_REG = 1;
-        set_bkg_data(192, COUNT - 64, menu_tiles + 64u * 16);
+        set_bkg_data(192, count - 64, art->tiles + 64u * 16);
         VBK_REG = 0;
     }
-    set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, menu_map);
+    set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, art->map);
     set_bkg_palette(7, 1, selected_palette);
     paint_selection();
     PLAYER.flags |= ACTOR_FLAG_HIDDEN;
-    choosing = TRUE;
     DISPLAY_ON;
 }
 
@@ -85,22 +97,39 @@ void title_update(void) BANKED {
     if (leaving) return;
     if (return_to_round_menu) {
         return_to_round_menu = FALSE;
-        open_menu();
+        open_menu(ROUNDS);
         return;
     }
-    if (choosing) {
-        if (INPUT_B_PRESSED) close_menu();
-        else if (INPUT_PRESSED(J_A | J_START)) {
+    if (choosing == STANDINGS) {
+        if (INPUT_B_PRESSED) {
+            display_off();
+            clubhouse_restore_background();
+            open_menu(ROUNDS);
+        } else if (INPUT_PRESSED(J_A | J_START)) {
             leaving = TRUE;
             sfx_reset_sample();
             music_stop();
             music_sfx_priority = MUSIC_SFX_PRIORITY_MINIMAL;
             music_mute_mask = MUTE_MASK_NONE;
             music_effective_mute = driver_set_mute_mask(music_global_mute_mask);
-            trigger_activate_at(round_mode == ROUND_BACK ? 1 : 0, 0, TRUE);
+            trigger_activate_at(course_id * 2 + (round_mode == ROUND_BACK), 0, TRUE);
+            return;
+        }
+    } else if (choosing) {
+        if (INPUT_B_PRESSED) {
+            if (choosing == COURSES) close_menu();
+            else open_menu(COURSES);
+        } else if (INPUT_PRESSED(J_A | J_START)) {
+            if (choosing == COURSES) open_menu(ROUNDS);
+            else {
+                choosing = STANDINGS;
+                PLAYER.flags |= ACTOR_FLAG_HIDDEN;
+                park_leaderboard_preview();
+            }
             return;
         } else if (INPUT_UP_PRESSED || INPUT_DOWN_PRESSED) {
-            if (INPUT_UP_PRESSED) round_mode = round_mode == ROUND_FRONT ? ROUND_ALL : round_mode - 1;
+            if (choosing == COURSES) course_id ^= 1;
+            else if (INPUT_UP_PRESSED) round_mode = round_mode == ROUND_FRONT ? ROUND_ALL : round_mode - 1;
             else round_mode = round_mode == ROUND_ALL ? ROUND_FRONT : round_mode + 1;
             paint_selection();
         }
@@ -115,7 +144,7 @@ void title_update(void) BANKED {
         music_current_track_bank = track_bank;
         return;
     } else if (INPUT_START) {
-        open_menu();
+        open_menu(COURSES);
         return;
     }
     uint8_t cue = title_music_cue;

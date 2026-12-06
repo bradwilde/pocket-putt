@@ -1,0 +1,31 @@
+{
+  "_resourceType": "actor",
+  "id": "a0ad72b3-b6c4-5fd3-9952-65f6b4924400",
+  "_index": 0,
+  "symbol": "actor_magnolia01_sight_1",
+  "prefabId": "",
+  "name": "Sight 1",
+  "coordinateType": "tiles",
+  "x": 6,
+  "y": 10,
+  "frame": 0,
+  "animate": false,
+  "spriteSheetId": "e45222aa-1f26-4727-a649-4663916c37b8",
+  "paletteId": "",
+  "direction": "down",
+  "moveSpeed": 1,
+  "animSpeed": 15,
+  "isPinned": true,
+  "persistent": false,
+  "collisionGroup": "",
+  "collisionExtraFlags": [
+    "solid"
+  ],
+  "prefabScriptOverrides": {},
+  "script": [],
+  "startScript": [],
+  "updateScript": [],
+  "hit1Script": [],
+  "hit2Script": [],
+  "hit3Script": []
+}

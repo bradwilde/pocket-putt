@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "7ded4d9c-552d-594b-91fe-6dd7988e2655",
+  "_index": 23,
+  "type": "PUTTING",
+  "name": "Magnolia 05 / Magnolia",
+  "symbol": "scene_magnolia05",
+  "x": 1024,
+  "y": 720,
+  "width": 20,
+  "height": 30,
+  "backgroundId": "dcc0198b-fdb0-57dd-963c-94567950cd47",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "57d76881-a8d4-571b-85ac-597e97f02957",
+    "54b8ab39-dc3e-5743-a34b-dad7ab08d686",
+    "c4a095ce-065b-5041-a399-ce84ae1768e7",
+    "3f070e55-37a3-517e-801c-c4bb51f8b853",
+    "b4591ccf-df6e-5c4f-8a65-81964e6dd0a7",
+    "851a6a8f-1d17-5d13-bbdc-06aea4061f2b",
+    "510af524-60cf-5f3c-a828-cf3c30aa6f65"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00258+"
+}

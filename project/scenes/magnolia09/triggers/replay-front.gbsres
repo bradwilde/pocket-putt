@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 1,
+  "id": "ea148248-1cb8-5fd1-ba52-24106a71357d",
+  "symbol": "trigger_magnolia09_replay_front",
+  "prefabId": "",
+  "name": "Replay from hole 01",
+  "x": 0,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "cd420e9b-1200-5648-8742-827394debfaa",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "af2cd708-ceed-545e-808b-22f13965dc75",
+        "x": {
+          "type": "number",
+          "value": 4
+        },
+        "y": {
+          "type": "number",
+          "value": 26
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

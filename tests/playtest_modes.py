@@ -92,6 +92,7 @@ def playtest(rom):
         game.tick(180)
         title = title_image()
         tap("start", held=36)
+        tap("a")
         header = (0, 0, 160, 88)
         chooser = game.screen.image.convert("RGB")
         capture("round-menu")
@@ -103,6 +104,7 @@ def playtest(rom):
         tap("down")
         assert not ImageChops.difference(chooser, game.screen.image.convert("RGB")).getbbox()
         tap("b")
+        tap("b")
         assert not ImageChops.difference(title, title_image()).getbbox(), "Cancel changed the original title art"
         tap("select", settle=40)
         tap("b", settle=80)
@@ -111,7 +113,9 @@ def playtest(rom):
         assert not ImageChops.difference(title, title_image()).getbbox(), "Title art did not survive guide and menu"
 
         tap("start")
+        tap("a")
         tap("down")
+        tap("a", settle=40)
         tap("a", settle=120)
         play_holes(BACK, BACK_PAR)
         back_score = sum(map(len, BACK_PAR))
@@ -126,7 +130,8 @@ def playtest(rom):
         game.load_state(board)
         tap("b", settle=170)
         tap("down")
-        tap("start", settle=140)
+        tap("start", settle=40)
+        tap("a", settle=140)
         holes = FRONT + BACK
         routes = FRONT_QUICK + BACK_QUICK
         total = sum(map(len, routes))
