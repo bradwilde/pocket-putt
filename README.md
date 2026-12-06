@@ -6,13 +6,13 @@ Pocket Putt opens beneath a wooden Pocket Putt sign, with the original ball anim
 
 ## Play in your browser
 
-Press **Enter** at the title to choose **Pocket Park** or **Magnolia National**. Pick **Front Nine**, **Back Nine**, or **All 18** to see that round’s five best scores. Press **Z** or **Enter** on the leaderboard to tee off, or **X** to pick another round.
+Press **Enter** at the title, switch between **Pocket Park** and **Magnolia National** with the arrow keys, then press **Z** for **Next**. Pick **Front Nine**, **Back Nine**, or **All 18** to see that round’s five best scores. Press **Z** or **Enter** on the leaderboard to tee off, or **X** to pick another round.
 
 Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. The in-app player uses **P** for Select. The standalone export uses **Shift**.
 
 ## Playing together
 
-On the illustrated course screen press **Select** to set up one to four golfers. Change the highlighted value with Left or Right. On a golfer’s row, Left and Right trade ball colors. Press A to edit initials, Up or Down to change a letter, and A to accept it. Start saves the setup. B backs out without changing it.
+On **Choose Course**, press **Select** for **Setup** to change the rules or set up one to four golfers. Change the highlighted value with Left or Right. On a golfer’s row, Left and Right trade ball colors. Press A to edit initials, Up or Down to change a letter, and A to accept it. Start saves the setup. B backs out without changing it.
 
 Share one handheld. After a putt, the header, ball and aim dots identify the next golfer. When a ball drops, press A to hand over. Golfers who finish early sit out the rest of that hole. Start while aiming brings up standings, settings, restart and quit. Restart and quit require confirmation.
 

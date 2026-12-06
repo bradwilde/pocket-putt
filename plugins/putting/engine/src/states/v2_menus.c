@@ -117,12 +117,20 @@ void v2_audio(void) BANKED {
 }
 
 void v2_course_card(void) BANKED {
-    uint8_t x = player_count > 1 && !match_play ? 0 : 1;
+    // Center the active setup in the mint ink shared with the water palette.
+    uint8_t solo = player_count == 1;
+    uint8_t left = solo ? 4 : match_play ? 8 : 9;
+    uint8_t right = challenge ? 9 : 7;
+    uint8_t gap = challenge && !solo ? 1 : 3;
+    uint8_t x = (20 - left - right - gap) / 2;
     page(course_id);
-    number(x, 13, player_count, PAPER);
-    text(x + 1, 13, player_count == 1 ? "P SOLO" : match_play ? "P MATCH" : "P STROKE", PAPER);
-    // The water palette on the postcards doubles as mint lettering.
-    text(11, 13, challenge ? "CHALLENGE" : " CLASSIC ", 4);
+    if (solo) text(x, 13, "SOLO", 4);
+    else {
+        number(x, 13, player_count, 4);
+        text(x + 1, 13, match_play ? "P MATCH" : "P STROKE", 4);
+    }
+    text(x + left + (gap >> 1), 13, "/", 4);
+    text(x + left + gap, 13, challenge ? "CHALLENGE" : "CLASSIC", 4);
     DISPLAY_ON;
 }
 

@@ -183,7 +183,16 @@ def check_clubhouse(rom):
         # Wrap to four players, pick match + challenge, swap colors and edit initials.
         press("select left down right down right down right a up a down a up a start")
         match = screen()
-        assert match != solo, "Saved multiplayer setup was not shown"
+        status = (0, 104, 160, 112)
+        footer = (0, 114, 160, 144)
+        assert match.crop(status) != solo.crop(status), "Saved multiplayer setup was not shown"
+        assert match.crop(footer) == solo.crop(footer), "Status changed the course controls"
+        press("select down right start")
+        stroke = screen()
+        assert stroke.crop(status) != match.crop(status)
+        assert stroke.crop(footer) == solo.crop(footer)
+        press("select down right start")
+        assert screen() == match, "Switching back to match play left stale text"
         press("select right b")
         assert screen() == match, "B committed an unwanted setup change"
         press("start")

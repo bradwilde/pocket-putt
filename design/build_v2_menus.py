@@ -15,7 +15,7 @@ GLYPHS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-./<>:*'
 FONT_START = 128 - len(GLYPHS)
 # Common screen geometry. Dynamic text never touches borrowed sprite tiles.
 SCREENS = (
-    ('PLAYERS', 'L/R BALL  A NAME  START SAVE', 'balls'),
+    ('GAME SETUP', 'L/R BALL  A NAME  START SAVE', 'balls'),
     ('CLUBHOUSE', '< > PAGE   A SETTINGS   B BACK', 'cup'),
     ('TROPHIES', '< > PAGE   A SETTINGS   B BACK', 'cup'),
     ('PERSONAL BESTS', '< > PAGE   A SETTINGS   B BACK', 'cup'),
@@ -125,22 +125,26 @@ def page(index):
     im=Image.new('RGB',(160,144),D)
     d=ImageDraw.Draw(im)
     if index<2:
-        center(d,4,'POCKET PUTT',C,False,47,7)
-        label(d,(112,5),'TOUR 2.0',G)
+        center(d,4,'CHOOSE COURSE',C,False,80,7)
+        for x in (8,132):
+            d.line((x,7,x+19,7),T)
+            d.line((x,8,x+19,8),T)
         im.paste(scenic(index),(0,16))
         d.rectangle((0,80,159,97),fill=G)
         center(d,84,'MAGNOLIA NATIONAL' if index else 'POCKET PARK',D,False,80,7)
         for x,s in [(6,'<'),(149,'>')]: label(d,(x,84),s,D,False)
-        # Reserve one line for the live player count and rules.
+        # The active course is the only selection. Keep navigation at left
+        # and put the optional destinations together on the right.
         d.line((8,114,151,114),T)
-        for y,key,word,button,action in [(117,'SELECT','PLAYERS/RULES','A','ROUNDS'),
-                                         (131,'START','CLUBHOUSE','B','BACK')]:
-            d.rounded_rectangle((5,y,38,y+9),2,G)
-            center(d,y+2,key,D,True,22)
-            label(d,(42,y+2),word,C)
-            d.rounded_rectangle((112,y,121,y+9),2,G)
-            label(d,(115,y+2),button,D)
-            label(d,(125,y+2),action,C)
+        for y,button,action,key,word in [(117,'A','NEXT','SELECT','SETUP'),
+                                         (131,'B','BACK','START','CLUBHOUSE')]:
+            primary = button == 'A'
+            d.rounded_rectangle((9,y,20,y+9),3,G if primary else C)
+            center(d,y+2,button,D,True,15)
+            label(d,(26,y+2),action,G if primary else C,True,6)
+            d.rounded_rectangle((69,y,102,y+9),2,outline=T)
+            center(d,y+2,key,C,True,86)
+            label(d,(108,y+2),word,C)
         return im, ART
     title,helptext,icon = SCREENS[index-2]
     for x in range(5,160,8):
@@ -168,7 +172,7 @@ def page(index):
             d.point((x+1,y+2),D)
     for y in range(33,128,8):
         for x in (2,157): d.point((x,y),T)
-    if title=='PLAYERS':
+    if title=='GAME SETUP':
         for y in (76,115): d.line((8,y,151,y),T)
     if title=='PAUSED': d.line((8,83,151,83),T)
     if title=='CLUBHOUSE':

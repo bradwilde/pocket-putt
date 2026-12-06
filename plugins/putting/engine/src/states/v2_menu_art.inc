@@ -8,11 +8,11 @@ static const uint16_t menu_colors[][32] = {
     {7393, 13828, 10047, 25535, 10047, 13828, 25535, 7393, 7393, 13828, 25535, 10047, 7393, 13828, 26516, 19316, 7393, 13828, 25535, 32767, 7393, 13828, 25535, 10687, 7393, 13828, 25535, 10047, 7393, 13828, 25535, 32492},
 };
 static const menu_page_t pages[] = {
-    {tour_art_0 + 0, BANK(tour_art_0), 262, 0},
-    {tour_art_0 + 4912, BANK(tour_art_0), 269, 0},
-    {tour_art_0 + 9936, BANK(tour_art_0), 62, 1},
-    {tour_art_0 + 11648, BANK(tour_art_0), 66, 1},
-    {tour_art_0 + 13424, BANK(tour_art_0), 60, 1},
+    {tour_art_0 + 0, BANK(tour_art_0), 248, 0},
+    {tour_art_0 + 4688, BANK(tour_art_0), 255, 0},
+    {tour_art_0 + 9488, BANK(tour_art_0), 67, 1},
+    {tour_art_0 + 11280, BANK(tour_art_0), 66, 1},
+    {tour_art_0 + 13056, BANK(tour_art_0), 60, 1},
     {tour_art_1 + 0, BANK(tour_art_1), 69, 1},
     {tour_art_1 + 1824, BANK(tour_art_1), 51, 1},
     {tour_art_1 + 3360, BANK(tour_art_1), 50, 1},
