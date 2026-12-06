@@ -8,16 +8,15 @@ static const uint16_t menu_colors[][32] = {
     {7393, 13828, 10047, 25535, 10047, 13828, 25535, 7393, 7393, 13828, 25535, 10047, 7393, 13828, 26516, 19316, 7393, 13828, 25535, 32767, 7393, 13828, 25535, 10687, 7393, 13828, 25535, 10047, 7393, 13828, 25535, 32492},
 };
 static const menu_page_t pages[] = {
-    {tour_art_0 + 0, BANK(tour_art_0), 248, 0},
-    {tour_art_0 + 4688, BANK(tour_art_0), 255, 0},
-    {tour_art_0 + 9488, BANK(tour_art_0), 67, 1},
-    {tour_art_0 + 11280, BANK(tour_art_0), 66, 1},
-    {tour_art_0 + 13056, BANK(tour_art_0), 60, 1},
+    {tour_art_0 + 0, BANK(tour_art_0), 250, 0},
+    {tour_art_0 + 4720, BANK(tour_art_0), 257, 0},
+    {tour_art_0 + 9552, BANK(tour_art_0), 103, 1},
+    {tour_art_0 + 11920, BANK(tour_art_0), 66, 1},
+    {tour_art_0 + 13696, BANK(tour_art_0), 60, 1},
     {tour_art_1 + 0, BANK(tour_art_1), 69, 1},
     {tour_art_1 + 1824, BANK(tour_art_1), 51, 1},
     {tour_art_1 + 3360, BANK(tour_art_1), 50, 1},
     {tour_art_1 + 4880, BANK(tour_art_1), 50, 1},
-    {tour_art_1 + 6400, BANK(tour_art_1), 64, 1},
 };
 #define FONT_START 83
 static const uint8_t glyphs[] = {

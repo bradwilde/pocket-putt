@@ -15,14 +15,13 @@ GLYPHS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-./<>:*'
 FONT_START = 128 - len(GLYPHS)
 # Common screen geometry. Dynamic text never touches borrowed sprite tiles.
 SCREENS = (
-    ('GAME SETUP', 'L/R BALL  A NAME  START SAVE', 'balls'),
+    ('GAME SETUP', 'A / START  CONFIRM     B  BACK', 'balls'),
     ('CLUBHOUSE', '< > PAGE   A SETTINGS   B BACK', 'cup'),
     ('TROPHIES', '< > PAGE   A SETTINGS   B BACK', 'cup'),
     ('PERSONAL BESTS', '< > PAGE   A SETTINGS   B BACK', 'cup'),
     ('SETTINGS', '< > CHANGE      B DONE', 'flag'),
     ('PAUSED', 'A CHOOSE     B RESUME', 'flag'),
     ('CONFIRM', 'A CONFIRM     B CANCEL', 'flag'),
-    ('INITIALS', 'UP/DOWN LETTER  A NEXT  B UNDO', 'balls'),
 )
 
 def center(d, y, text, color, small=False, x=80, space=None):
@@ -136,8 +135,8 @@ def page(index):
         # The active course is the only selection. Keep navigation at left
         # and put the optional destinations together on the right.
         d.line((8,114,151,114),T)
-        for y,button,action,key,word in [(117,'A','NEXT','SELECT','SETUP'),
-                                         (131,'B','BACK','START','CLUBHOUSE')]:
+        for y,button,action,key,word in [(117,'A','NEXT','START','CLUBHOUSE'),
+                                         (131,'B','BACK','SELECT','SETUP')]:
             primary = button == 'A'
             d.rounded_rectangle((9,y,20,y+9),3,G if primary else C)
             center(d,y+2,button,D,True,15)
@@ -173,7 +172,19 @@ def page(index):
     for y in range(33,128,8):
         for x in (2,157): d.point((x,y),T)
     if title=='GAME SETUP':
-        for y in (76,115): d.line((8,y,151,y),T)
+        d.line((8,74,151,74),T)
+        center(d,78,'BALL COLOR',G,True,67)
+        center(d,78,'INITIALS',G,True,132)
+        d.line((105,78,105,118),T)
+        # Draw one D-pad legend for every field, including each initial.
+        for x in (12,22):
+            top,tip = (126,121) if x == 12 else (121,126)
+            d.line((x,top,x,tip),G)
+            stem = tip + (2 if x == 12 else -2)
+            d.line((x-2,stem,x,tip,x+2,stem),G)
+        label(d,(31,121),'MOVE',C,True,6)
+        label(d,(78,121),'< >',G)
+        label(d,(99,121),'CHANGE',C,True,6)
     if title=='PAUSED': d.line((8,83,151,83),T)
     if title=='CLUBHOUSE':
         for y in (74,107): d.line((16,y,143,y),T)

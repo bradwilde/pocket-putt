@@ -12,7 +12,7 @@ Use **← / →** to aim. Hold **Z** to build power and release to putt. The fir
 
 ## Playing together
 
-On **Choose Course**, press **Select** for **Setup** to change the rules or set up one to four golfers. Change the highlighted value with Left or Right. On a golfer’s row, Left and Right trade ball colors. Press A to edit initials, Up or Down to change a letter, and A to accept it. Start saves the setup. B backs out without changing it.
+On **Choose Course**, press **Select** for **Setup** to change the rules or set up one to four golfers. Use Up or Down to move through players, format, rules, ball colors and individual initials. Left or Right changes the highlighted value. Choosing a color already in use swaps it with its current owner. Press **A or Start** anywhere to confirm and return to the course. **B** discards the edits. To reach the last initial quickly, press Up from the player count.
 
 Share one handheld. After a putt, the header, ball and aim dots identify the next golfer. When a ball drops, press A to hand over. Golfers who finish early sit out the rest of that hole. Start while aiming brings up standings, settings, restart and quit. Restart and quit require confirmation.
 

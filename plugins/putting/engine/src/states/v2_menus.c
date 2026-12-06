@@ -19,7 +19,7 @@ typedef struct {
 } menu_page_t;
 #include "v2_menu_art.inc"
 
-enum { PARK_CARD, MAGNOLIA_CARD, PLAYERS, STATS, TROPHIES, BESTS, SETTINGS, PAUSED, CONFIRM, INITIALS };
+enum { PARK_CARD, MAGNOLIA_CARD, PLAYERS, STATS, TROPHIES, BESTS, SETTINGS, PAUSED, CONFIRM };
 enum { PAPER, ACTIVE, GOLD, MINT, BALL };
 enum { MAP_CELLS = 20 * 18, FONT_COUNT = 128 - FONT_START };
 
@@ -138,122 +138,118 @@ static const char * const colors[] = {"WHITE ", "RED   ", "YELLOW", "BLUE  "};
 static char names[4][4];
 static uint8_t shades[4], count, match, hard;
 
-static void edit_name(uint8_t player) {
-    char draft[4];
-    uint8_t cursor = 0, repeat = 0;
-    for (uint8_t i = 0; i < 4; ++i) draft[i] = names[player][i];
-    page(INITIALS);
-    text(6, 5, "PLAYER", GOLD);
-    number(13, 5, player + 1, GOLD);
-    text(4, 9, "*", BALL + shades[player]);
-    text(4, 13, "LEFT / RIGHT", MINT);
-    while (TRUE) {
-        for (uint8_t i = 0; i < 3; ++i) {
-            char c[2];
-            c[0] = draft[i]; c[1] = 0;
-            text(7 + 3 * i, 9, c, i == cursor ? ACTIVE : PAPER);
-        }
-        DISPLAY_ON;
-        while (TRUE) {
-            poll();
-            if (INPUT_B_PRESSED) return;
-            if (INPUT_START_PRESSED || (INPUT_A_PRESSED && cursor == 2)) {
-                for (uint8_t i = 0; i < 3; ++i) names[player][i] = draft[i];
-                return;
-            }
-            if (INPUT_PRESSED(J_A | J_LEFT | J_RIGHT)) {
-                cursor = step(cursor, 3, INPUT_LEFT_PRESSED);
-                break;
-            }
-            if (!INPUT_UP && !INPUT_DOWN) { repeat = 0; continue; }
-            if (repeat) { --repeat; continue; }
-            repeat = INPUT_PRESSED(J_UP | J_DOWN) ? 16 : 4;
-            draft[cursor] = 'A' + step(draft[cursor] - 'A', 26, INPUT_DOWN);
-            break;
-        }
+// Traverse the settings, then the ball colors, then each golfer's three
+// initials. The main choices stay close together even with four golfers.
+enum { SET_COUNT, SET_FORMAT, SET_RULES, FIRST_BALL };
+#define FIRST_LETTER (FIRST_BALL + count)
+#define SETUP_FIELDS (FIRST_LETTER + 3 * count)
+
+static void golfer_row(uint8_t i, uint8_t focus) {
+    uint8_t y = 11 + i;
+    if (i >= count) {
+        text(1, y, "            ", PAPER);
+        text(14, y, "     ", PAPER);
+        return;
+    }
+    uint8_t first = FIRST_LETTER + 3 * i;
+    uint8_t ball = focus == FIRST_BALL + i;
+    uint8_t active = ball || (focus >= first && focus < first + 3);
+    text(1, y, "P", active ? GOLD : PAPER);
+    number(2, y, i + 1, active ? GOLD : PAPER);
+    text(4, y, "*", BALL + shades[i]);
+    text(6, y, colors[shades[i]], ball ? ACTIVE : PAPER);
+    text(15, y, names[i], PAPER);
+    if (!ball && active) {
+        uint8_t k = focus - first;
+        char letter[2] = { names[i][k], 0 };
+        text(15 + k, y, letter, ACTIVE);
     }
 }
 
-static void setup_row(uint8_t row, uint8_t active) {
-    uint8_t p = active ? ACTIVE : PAPER;
-    if (!row) {
+static void setup_field(uint8_t field, uint8_t focus) {
+    uint8_t p = field == focus ? ACTIVE : PAPER;
+    if (field == SET_COUNT) {
         text(1, 4, "PLAYERS", p);
-        text(10, 4, "<   1   >", p);
+        text(10, 4, "<       >", p);
         number(14, 4, count, p);
-    } else if (row == 1) {
-        text(1, 6, "FORMAT", p);
-        text(10, 6, count == 1 ? "  SOLO   " : match ? "< MATCH >" : "<STROKE >", p);
-    } else if (row == 2) {
+    } else if (field == SET_FORMAT) {
+        text(1, 6, "FORMAT", count == 1 ? MINT : p);
+        text(10, 6, count == 1 ? "  SOLO   " : match ? "< MATCH >" : "<STROKE >",
+             count == 1 ? MINT : p);
+    } else if (field == SET_RULES) {
         text(1, 8, "RULES", p);
         text(10, 8, hard ? "CHALLENGE" : " CLASSIC ", p);
-    } else if (row == 7) {
-        text(4, 15, " SAVE SETUP ", p);
     } else {
-        uint8_t i = row - 3;
-        uint8_t y = i + 10;
-        if (i >= count) { text(1, y, "                  ", PAPER); return; }
-        text(1, y, "P", p);
-        number(2, y, i + 1, p);
-        text(4, y, names[i], p);
-        text(8, y, "*", BALL + shades[i]);
-        text(10, y, "<", p);
-        text(12, y, colors[shades[i]], p);
-        text(18, y, ">", p);
+        golfer_row(field < FIRST_LETTER ? field - FIRST_BALL : (field - FIRST_LETTER) / 3, focus);
     }
+}
+
+static void change_field(uint8_t field, uint8_t left) {
+    if (field == SET_COUNT) {
+        count = 1 + step(count - 1, 4, left);
+        setup_field(SET_FORMAT, field);
+        for (uint8_t i = 0; i < 4; ++i) golfer_row(i, field);
+    } else if (field == SET_FORMAT) match ^= 1;
+    else if (field == SET_RULES) hard ^= 1;
+    else if (field < FIRST_LETTER) {
+        // Trade colors with the previous owner, including unused slots.
+        uint8_t i = field - FIRST_BALL;
+        uint8_t next = step(shades[i], 4, left);
+        for (uint8_t j = 0; j < 4; ++j) {
+            if (shades[j] != next) continue;
+            shades[j] = shades[i];
+            if (j < count) golfer_row(j, field);
+            break;
+        }
+        shades[i] = next;
+    } else {
+        uint8_t offset = field - FIRST_LETTER;
+        char *letter = &names[offset / 3][offset % 3];
+        *letter = 'A' + step(*letter - 'A', 26, left);
+    }
+    setup_field(field, field);
 }
 
 void v2_players(void) BANKED {
-    uint8_t row = 0;
-    count = player_count; match = match_play; hard = challenge;
+    uint8_t field = SET_COUNT, repeat = 0;
+    count = player_count;
+    match = match_play;
+    hard = challenge;
     for (uint8_t i = 0; i < 4; ++i) {
         shades[i] = ball_colors[i];
         for (uint8_t j = 0; j < 4; ++j) names[i][j] = player_names[i][j];
     }
+    page(PLAYERS);
+    for (uint8_t i = 0; i < FIRST_LETTER; ++i) setup_field(i, field);
+    DISPLAY_ON;
     while (TRUE) {
-        page(PLAYERS);
-        for (uint8_t i = 0; i < 8; ++i) setup_row(i, i == row);
-        DISPLAY_ON;
-        while (TRUE) {
-            poll();
-            if (INPUT_B_PRESSED) return;
-            if (INPUT_START_PRESSED || (INPUT_A_PRESSED && row == 7)) {
-                player_count = count;
-                match_play = count > 1 && match;
-                challenge = hard;
-                for (uint8_t i = 0; i < 4; ++i) {
-                    ball_colors[i] = shades[i];
-                    for (uint8_t j = 0; j < 4; ++j) player_names[i][j] = names[i][j];
-                }
-                return;
+        poll();
+        if (INPUT_B_PRESSED) return;
+        if (INPUT_PRESSED(J_A | J_START)) {
+            player_count = count;
+            match_play = count > 1 && match;
+            challenge = hard;
+            for (uint8_t i = 0; i < 4; ++i) {
+                ball_colors[i] = shades[i];
+                for (uint8_t j = 0; j < 4; ++j) player_names[i][j] = names[i][j];
             }
-            if (INPUT_PRESSED(J_UP | J_DOWN)) {
-                uint8_t prev = row;
-                do row = step(row, 8, INPUT_UP_PRESSED);
-                while ((row >= 3 + count && row < 7) || (row == 1 && count == 1));
-                setup_row(prev, FALSE);
-                setup_row(row, TRUE);
-            } else if (INPUT_PRESSED(J_LEFT | J_RIGHT | J_A)) {
-                if (!row) {
-                    count = 1 + step(count - 1, 4, INPUT_LEFT_PRESSED);
-                    setup_row(1, FALSE);
-                    for (uint8_t i = 3; i < 7; ++i) setup_row(i, FALSE);
-                } else if (row == 1) match ^= 1;
-                else if (row == 2) hard ^= 1;
-                else if (row < 7) {
-                    if (INPUT_A_PRESSED) { edit_name(row - 3); break; }
-                    // Swap colors, including unused slots, so every ball stays unique.
-                    uint8_t i = row - 3;
-                    uint8_t next = step(shades[i], 4, INPUT_LEFT_PRESSED);
-                    for (uint8_t j = 0; j < 4; ++j) if (shades[j] == next) {
-                        shades[j] = shades[i];
-                        if (j < count) setup_row(j + 3, FALSE);
-                        break;
-                    }
-                    shades[i] = next;
-                }
-                setup_row(row, TRUE);
-            }
+            return;
         }
+        uint8_t dir = joy & (J_UP | J_DOWN | J_LEFT | J_RIGHT);
+        if (dir != J_UP && dir != J_DOWN && dir != J_LEFT && dir != J_RIGHT) {
+            repeat = 0;
+            continue;
+        }
+        if (joy_pressed & dir) repeat = 18;
+        else if (repeat) { --repeat; continue; }
+        else repeat = 5;
+        if (dir == J_UP || dir == J_DOWN) {
+            uint8_t previous = field;
+            do field = step(field, SETUP_FIELDS, dir == J_UP);
+            while (field == SET_FORMAT && count == 1);
+            setup_field(previous, field);
+            setup_field(field, field);
+        } else change_field(field, dir == J_LEFT);
     }
 }
 
