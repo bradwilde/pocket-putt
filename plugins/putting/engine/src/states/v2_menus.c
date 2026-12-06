@@ -184,9 +184,22 @@ static void setup_field(uint8_t field, uint8_t focus) {
     }
 }
 
-static void change_field(uint8_t field, uint8_t left) {
+static void setup_arrows(uint8_t editing) {
+    const menu_page_t *art = pages + PLAYERS;
+    const uint8_t *row = art->data + art->count * 16u + 15 * 20;
+    // Swap both the arrow tiles and their mirror attributes.
+    for (uint8_t bank = 0; bank < 2; ++bank) {
+        VBK_REG = bank;
+        SetBankedBkgTiles(1, 15, 3, 1, row + (editing ? 9 : 1), art->bank);
+        SetBankedBkgTiles(9, 15, 3, 1, row + (editing ? 1 : 9), art->bank);
+        row += MAP_CELLS;
+    }
+    VBK_REG = 0;
+}
+
+static void change_field(uint8_t field, uint8_t back) {
     if (field == SET_COUNT) {
-        count = 1 + step(count - 1, 4, left);
+        count = 1 + step(count - 1, 4, back);
         setup_field(SET_FORMAT, field);
         for (uint8_t i = 0; i < 4; ++i) golfer_row(i, field);
     } else if (field == SET_FORMAT) match ^= 1;
@@ -194,7 +207,7 @@ static void change_field(uint8_t field, uint8_t left) {
     else if (field < FIRST_LETTER) {
         // Trade colors with the previous owner, including unused slots.
         uint8_t i = field - FIRST_BALL;
-        uint8_t next = step(shades[i], 4, left);
+        uint8_t next = step(shades[i], 4, back);
         for (uint8_t j = 0; j < 4; ++j) {
             if (shades[j] != next) continue;
             shades[j] = shades[i];
@@ -205,13 +218,13 @@ static void change_field(uint8_t field, uint8_t left) {
     } else {
         uint8_t offset = field - FIRST_LETTER;
         char *letter = &names[offset / 3][offset % 3];
-        *letter = 'A' + step(*letter - 'A', 26, left);
+        *letter = 'A' + step(*letter - 'A', 26, back);
     }
     setup_field(field, field);
 }
 
 void v2_players(void) BANKED {
-    uint8_t field = SET_COUNT, repeat = 0;
+    uint8_t field = SET_COUNT, repeat = 0, blocked = 0;
     count = player_count;
     match = match_play;
     hard = challenge;
@@ -236,20 +249,28 @@ void v2_players(void) BANKED {
             return;
         }
         uint8_t dir = joy & (J_UP | J_DOWN | J_LEFT | J_RIGHT);
+        blocked &= dir;
         if (dir != J_UP && dir != J_DOWN && dir != J_LEFT && dir != J_RIGHT) {
             repeat = 0;
             continue;
         }
+        if (blocked) continue;
         if (joy_pressed & dir) repeat = 18;
         else if (repeat) { --repeat; continue; }
         else repeat = 5;
-        if (dir == J_UP || dir == J_DOWN) {
+        uint8_t editing = field >= FIRST_LETTER;
+        if (editing ? (dir == J_LEFT || dir == J_RIGHT) : (dir == J_UP || dir == J_DOWN)) {
             uint8_t previous = field;
-            do field = step(field, SETUP_FIELDS, dir == J_UP);
+            do field = step(field, SETUP_FIELDS, dir == J_UP || dir == J_LEFT);
             while (field == SET_FORMAT && count == 1);
+            if (editing != (field >= FIRST_LETTER)) {
+                // A held movement must never become an edit at the boundary.
+                blocked = dir;
+                setup_arrows(!editing);
+            }
             setup_field(previous, field);
             setup_field(field, field);
-        } else change_field(field, dir == J_LEFT);
+        } else change_field(field, editing ? dir == J_DOWN : dir == J_LEFT);
     }
 }
 

@@ -176,14 +176,15 @@ def page(index):
         center(d,78,'BALL COLOR',G,True,67)
         center(d,78,'INITIALS',G,True,132)
         d.line((105,78,105,118),T)
-        # Draw one D-pad legend for every field, including each initial.
-        for x in (12,22):
-            top,tip = (126,121) if x == 12 else (121,126)
+        # The two arrow pairs occupy tile columns 1-3 and 9-11.
+        # The game swaps them while the cursor is on a letter.
+        for x in (14,24):
+            top,tip = (126,121) if x == 14 else (121,126)
             d.line((x,top,x,tip),G)
-            stem = tip + (2 if x == 12 else -2)
+            stem = tip + (2 if x == 14 else -2)
             d.line((x-2,stem,x,tip,x+2,stem),G)
-        label(d,(31,121),'MOVE',C,True,6)
-        label(d,(78,121),'< >',G)
+        label(d,(34,121),'MOVE',C,True,6)
+        label(d,(77,121),'< >',G)
         label(d,(99,121),'CHANGE',C,True,6)
     if title=='PAUSED': d.line((8,83,151,83),T)
     if title=='CLUBHOUSE':

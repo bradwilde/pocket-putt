@@ -12,7 +12,9 @@ Use **← / →** to aim. Hold **Z** to build power and release to putt. The fir
 
 ## Playing together
 
-On **Choose Course**, press **Select** for **Setup** to change the rules or set up one to four golfers. Use Up or Down to move through players, format, rules, ball colors and individual initials. Left or Right changes the highlighted value. Choosing a color already in use swaps it with its current owner. Press **A or Start** anywhere to confirm and return to the course. **B** discards the edits. To reach the last initial quickly, press Up from the player count.
+On **Choose Course**, press **Select** for **Setup** to change the rules or set up one to four golfers. Use Up or Down to move through players, format, rules and ball colors. Left or Right changes the highlighted value. Choosing a color already in use swaps it with its current owner. Press **A or Start** anywhere to confirm and return to the course. **B** discards the edits.
+
+Press **Down** past the last ball color to edit initials. **Left and Right** move between letters and golfers. **Up** advances a letter (A to B) and **Down** goes back (A to Z). Move left past the first letter to return to ball colors or right past the last to return to Players. Pressing Up from Players jumps straight to the last letter.
 
 Share one handheld. After a putt, the header, ball and aim dots identify the next golfer. When a ball drops, press A to hand over. Golfers who finish early sit out the rest of that hole. Start while aiming brings up standings, settings, restart and quit. Restart and quit require confirmation.
 
@@ -98,7 +100,8 @@ At **Golden Bell (12)**, line up the bridge over Rae’s Creek to reach a shallo
 | Advance after a hole, continue from the scorecard, or play again | A | Z |
 | Return to the round menu from Park Records | B | X |
 | Change a letter when entering initials | Up / Down | ↑ / ↓ |
-| Confirm a letter / go back one letter | A / B | Z / X |
+| Move between initials in Game Setup | Left / Right | ← / → |
+| Confirm a letter / go back one letter on the leaderboard | A / B | Z / X |
 
 ## Play or build
 

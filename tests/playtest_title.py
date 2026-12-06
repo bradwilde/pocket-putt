@@ -180,9 +180,44 @@ def check_clubhouse(rom):
     try:
         press("start")
         solo = screen()
+        def field(x, y, expected):
+            start = 0x9800 + y * 32 + x
+            assert game.memory[0, start:start+len(expected)] == [
+                84 + ord(c) - ord("A") for c in expected], (x, y, expected)
+
+        def hold(key):
+            game.button(key, delay=55)
+            game.tick(65, True, True)
+
+        # Holding a direction across the change of axes must not edit a value.
+        press("select")
+        top = screen()
+        press("down down")
+        color = screen()
+        hold("down")
+        first = screen()
+        field(15, 11, "ACE")
+        for x, other in [(8, 72), (72, 8)]:
+            assert first.crop((x, 120, x+24, 128)) == top.crop((other, 120, other+24, 128))
+        press("down")
+        field(15, 11, "ZCE")
+        press("up")
+        assert screen() == first, "Z should wrap back to A"
+        hold("left")
+        assert screen() == color, "Left changed the ball color on exit"
+        press("down right right")
+        last = screen()
+        hold("right")
+        assert screen() == top, "Right changed the player count on exit"
+        hold("up")
+        assert screen() == last, "Up changed the last letter on entry"
+        press("b")
         # Wrap to four players, pick match + challenge, swap colors and edit initials.
         press("select left down right down right down right")
-        press("down down down down right down left down right a")
+        press("down down down down up right down right up")
+        press("right up")
+        field(15, 12, "CEE")
+        press("down left a")
         match = screen()
         status = (0, 104, 160, 112)
         footer = (0, 114, 160, 144)
@@ -191,24 +226,22 @@ def check_clubhouse(rom):
         press("select")
         saved = screen()
 
-        def field(x, y, expected):
-            start = 0x9800 + y * 32 + x
-            assert game.memory[0, start:start+len(expected)] == [
-                84 + ord(c) - ord("A") for c in expected], (x, y, expected)
-
         field(15, 11, "BBF")  # ACE with the first and third raised and second lowered.
+        field(15, 12, "BEE")
         field(6, 11, "RED")
         field(6, 12, "WHITE")
         # Cancel a color trade and an edit to the last golfer's final letter.
-        press("down down down left up up up up right b select")
+        press("down down down left up up up up up")
+        field(15, 14, "DOD")
+        press("b select")
         assert screen() == saved, "B retained temporary colors or initials"
         # Both confirmation keys must work from every setting and every initial.
         press("b")
         for key in ("a", "start"):
             for n in range(19):
                 press("select")
-                for _ in range(n):
-                    game.button("down", delay=2)
+                for i in range(n):
+                    game.button("down" if i < 7 else "right", delay=2)
                     game.tick(6)
                 game.button(key, delay=24)
                 game.tick(35)
