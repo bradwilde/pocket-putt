@@ -67,16 +67,68 @@ def playtest(cart):
         game.stop(save=False)
 
 
-def front_nine(cart):
-    """Replay a real round including moving gates without changing memory."""
-    from front_nine_routes import PAR_ROUTES, QUICK_ROUTES
+# Clockwise aim clicks, charge frames and wait frames before aiming.
+CHALLENGE_ROUTES = (
+    (  # Park front
+        ((-9, 90, 0),),
+        ((3, 90, 0), (-15, 90, 0), (51, 90, 0)),
+        ((4, 90, 0), (1, 90, 0)),
+        ((3, 42, 0), (-3, 54, 0)),
+        ((3, 42, 0), (0, 78, 0), (-3, 78, 0), (3, 54, 0), (0, 2, 0)),
+        ((15, 90, 0),),
+        ((16, 90, 0), (-20, 90, 0), (0, 90, 0)),
+        ((0, 78, 0), (-15, 90, 0), (0, 54, 0)),
+        ((-2, 90, 0), (0, 18, 0)),
+    ),
+    (  # Park back
+        ((-1, 90, 0), (9, 78, 0)),
+        ((9, 90, 0),),
+        ((66, 78, 0), (0, 54, 0)),
+        ((0, 90, 0), (5, 90, 0), (20, 90, 0), (0, 90, 0)),
+        ((-9, 90, 0), (12, 66, 0), (0, 90, 0)),
+        ((4, 54, 0), (0, 90, 0)),
+        ((-1, 90, 0), (19, 90, 0), (0, 30, 0)),
+        ((-4, 66, 0), (2, 90, 0), (-2, 90, 0), (0, 90, 0)),
+        ((-6, 90, 0), (6, 90, 0), (2, 66, 0), (-4, 54, 0)),
+    ),
+    (  # Magnolia front
+        ((0, 90, 0), (0, 30, 0)),
+        ((0, 54, 0), (12, 66, 0), (20, 90, 0)),
+        ((0, 2, 0), (0, 18, 0), (-1, 90, 0)),
+        ((0, 90, 0), (0, 2, 0)),
+        ((0, 18, 27), (0, 66, 0), (0, 42, 0), (1, 30, 0)),
+        ((2, 78, 36),),
+        ((1, 18, 27), (0, 30, 0), (-2, 42, 0), (0, 18, 0)),
+        ((0, 78, 0), (20, 90, 0), (-12, 66, 0), (0, 90, 0)),
+        ((-1, 90, 0), (0, 54, 0)),
+    ),
+    (  # Magnolia back
+        ((5, 90, 0), (0, 54, 0)),
+        ((-16, 90, 0), (0, 90, 0), (0, 90, 0)),
+        ((0, 66, 27), (0, 30, 0)),
+        ((-4, 90, 0), (5, 90, 0), (-20, 90, 0)),
+        ((0, 18, 0), (4, 90, 0), (0, 90, 0)),
+        ((14, 78, 0), (11, 90, 0), (-10, 78, 0)),
+        ((0, 66, 0), (0, 18, 0), (-1, 30, 0)),
+        ((0, 30, 0), (-2, 42, 0), (0, 42, 0), (0, 18, 0)),
+        ((-2, 42, 0), (7, 66, 0), (-3, 66, 0), (-1, 78, 0)),
+    ),
+)
+
+
+def play_round(cart, course, mode):
+    """Play from a clean boot through score submission using just the joypad."""
     sys.path.insert(0, str(ROOT / "design"))
-    from championship import HOLES
-    routes = list(QUICK_ROUTES)
-    routes[0] = ((-9, 90),)
-    routes[3] = routes[3][:2]  # Station tunnel
-    routes[4] = PAR_ROUTES[4]
-    routes[6] = ((16, 90), (-20, 90), (0, 90))
+    from championship import HOLES as front
+    from back_nine import HOLES as back
+    from magnolia import HOLES as magnolia
+    holes = magnolia if course else front + back
+    routes = CHALLENGE_ROUTES[2*course] + CHALLENGE_ROUTES[2*course+1]
+    if mode != 2:
+        holes = holes[mode*9:mode*9+9]
+        routes = routes[mode*9:mode*9+9]
+    total = sum(map(len, routes))
+    board = course*3+mode
     ram = BytesIO(bytes(32768))
     game = PyBoy(str(cart), window="null", ram_file=ram)
     game.set_emulation_speed(0)
@@ -87,35 +139,44 @@ def front_nine(cart):
 
     try:
         game.tick(180)
-        for key in "start select down right start a a a".split():
+        keys = "start select down right start".split()
+        if course:
+            keys.append("down")
+        for key in keys + ["a"] + ["down"]*mode + ["a", "a"]:
             tap(key)
         game.tick(130)
         for h, shots in enumerate(routes):
             sp = game.get_sprite(0)
-            assert (sp.x+3,sp.y+8+game.memory[0xff42]) == HOLES[h].tee, (h, sp)
-            for clicks, held in shots:
+            assert (sp.x+3,sp.y+8+game.memory[0xff42]) == holes[h].tee, (h, sp)
+            for clicks, held, delay in shots:
+                if delay:
+                    game.tick(delay)
                 for _ in range(abs(clicks)):
                     tap("right" if clicks>0 else "left", 2, 4)
                 tap("a", held, 190)
-            if h < 8:
+            if h < len(holes)-1:
                 assert any(64 <= game.get_sprite(i).tile_identifier <= 82 and
                            game.get_sprite(i).on_screen for i in range(18)), h
                 tap("a", 3, 150)
         game.tick(180)
         end = 0x9800 + 32*15 + 16
-        assert game.memory[0,end:end+2] == [66,66], "Expected 22 on the Challenge card"
-        for _ in range(4):
+        assert game.memory[0,end:end+2] == [64+int(d) for d in str(total)], (board, total)
+        for _ in range(5 if mode == 2 else 4):
             tap("a")
     finally:
         ram.seek(0)
         game.stop(save=True, ram_file=ram)
     data = ram.getvalue()[3*8192:]
-    assert data[0x600:0x608] == bytes((0xc5,11,0,22,0)) + b"AAA"
+    slot = 0x600 + board*128
+    assert data[slot:slot+8] == bytes((0xc5,11+board,0,total,0)) + b"AAA"
+    print("Magnolia" if course else "Park", ("Front", "Back", "All 18")[mode], total, "strokes")
     assert data[0x200:0x500] == bytes(0x300), "Challenge changed Classic scores"
 
 
 if __name__ == "__main__":
     cart = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/PocketPutt.gbc"
     playtest(cart)
-    front_nine(cart)
+    for course in range(2):
+        for mode in range(3):
+            play_round(cart, course, mode)
     print("Passed moving mill, slope, sand, water, sliding bridge, tunnel, rough and rotor.")
