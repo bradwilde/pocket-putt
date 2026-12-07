@@ -24,6 +24,12 @@ SCREENS = (
     ('CONFIRM', 'A CONFIRM     B CANCEL', 'flag'),
 )
 
+MEDALS = ('FINISH A ROUND', 'BREAK PAR', 'HOLE IN ONE', 'MAGNOLIA 18 <PAR',
+          'PARK + MAGNOLIA', 'WIN MULTIPLAYER', 'ALL THREE 18S')
+TROPHY_PAGE = 3 + next(i for i, screen in enumerate(SCREENS) if screen[0]=='TROPHIES')
+COURSE_BANDS = (('POCKET PARK', '#a3e295'), ('MAGNOLIA NATIONAL', '#ffabc0'),
+                ('PELICAN BAY', '#72dbea'))
+
 def center(d, y, text, color, small=False, x=80, space=None):
     pitch = space or (5 if small else 6)
     label(d,(x-(len(text)*pitch-1)//2, y),text,color,small=small,space=pitch)
@@ -257,9 +263,27 @@ def page(index):
         label(d,(99,121),'CHANGE',C,True,6)
     if title=='PAUSED': d.line((8,83,151,83),T)
     if title=='CLUBHOUSE':
-        for y in (74,107): d.line((16,y,143,y),T)
+        for y in (71,107): d.line((16,y,143,y),T)
+    if title=='TROPHIES':
+        # Every other label straddles two tile rows. Each medal owns one
+        # palette, so the game can fill in a check when a medal is won.
+        for i,name in enumerate(MEDALS):
+            y=40+12*i
+            d.ellipse((9,y,15,y+6),G,T)
+            d.line((10,y+3,11,y+4,12,y+4,14,y+2),D)
+            label(d,(25,y),name,C,False,8)
+    if title=='CLASSIC BESTS':
+        for i,(name,color) in enumerate(COURSE_BANDS):
+            y=32+i*32
+            # Leave a dark scanline above the first score row.
+            d.rectangle((8,y,151,y+6),color)
+            center(d,y,name,D,True,80,7)
     d.line((4,129,155,129),T)
     center(d,134,helptext,C,True)
+    if title=='CLASSIC BESTS':
+        return im, BASE + [[D,T,C,color] for _,color in COURSE_BANDS] + [BALLS[0]]
+    if title=='TROPHIES':
+        return im, [BASE[0]] + [[D,T,D,C]]*len(MEDALS)
     return im, BASE + BALLS
 
 def encoded(tile):
@@ -283,6 +307,11 @@ def compile_page(n):
             colors=tile.getcolors()
             p=min(range(8),key=lambda i:sum(k*nearest(px,i)[0] for k,px in colors))
             indices=bytes(nearest(px,p)[1] for px in pixels)
+            if n==TROPHY_PAGE and 8<=x<152 and 40<=y<120:
+                # The source uses palette zero as an ink mask. Both halves
+                # of each 12px-spaced label must share its status palette.
+                assert p==0
+                p=1+(y-40+4)//12
             for j,c in enumerate(indices): out.putpixel((x+j%8,y+j//8),rgb[p][c])
             if indices not in orientations:
                 idx = patterns.setdefault(encoded(indices), len(patterns))

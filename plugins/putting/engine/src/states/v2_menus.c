@@ -314,10 +314,6 @@ static void settings(void) {
     }
 }
 
-static const char * const medals[] = {
-    "FINISH A ROUND", "BREAK PAR", "HOLE IN ONE", "MAGNOLIA 18 <PAR", "PARK + MAGNOLIA", "WIN MULTIPLAYER", "ALL THREE 18S"
-};
-
 static void stat(uint8_t y, const char *key, uint16_t value) {
     text(2, y, key, PAPER);
     number(17, y, value, GOLD);
@@ -326,23 +322,21 @@ static void stat(uint8_t y, const char *key, uint16_t value) {
 static void clubhouse_page(uint8_t screen) {
     page(screen);
     if (screen == STATS) {
-        stat(4, "ROUNDS", career.rounds);
+        stat(5, "ROUNDS", career.rounds);
         stat(6, "HOLES", career.holes);
-        stat(8, "STROKES", career.strokes);
+        stat(7, "STROKES", career.strokes);
         stat(10, "BIRDIES", career.birdies);
         stat(11, "EAGLES", career.eagles);
         stat(12, "ACES", career.aces);
         stat(14, "GAME WINS", career.wins);
     } else if (screen == TROPHIES) {
-        for (uint8_t i = 0; i < 7; ++i) {
-            uint8_t won = career.trophies & (1u << i);
-            text(1, 3 + i * 2, won ? "*" : "-", won ? BALL + 2 : MINT);
-            text(3, 3 + i * 2, medals[i], won ? GOLD : PAPER);
-        }
+        // The background reserves palette zero for the frame and one
+        // palette per medal. Recolor only the badges the player earned.
+        const uint16_t *ink = menu_colors[pages[TROPHIES].palette];
+        uint16_t earned[] = {ink[0], ink[2], ink[2], ink[2]};
+        for (uint8_t i = 0; i < 7; ++i)
+            if (career.trophies & (1u << i)) set_bkg_palette(i+1, 1, earned);
     } else {
-        text(2, 4, "POCKET PARK", MINT);
-        text(2, 8, "MAGNOLIA NATIONAL", MINT);
-        text(2, 12, "PELICAN BAY", MINT);
         for (uint8_t i = 0; i < 9; ++i) {
             uint8_t y = 5 + i + i / 3;
             text(2, y, i % 3 == 0 ? "FRONT" : i % 3 == 1 ? "BACK" : "ALL 18", PAPER);

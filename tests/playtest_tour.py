@@ -108,7 +108,7 @@ def playtest(cart):
         assert data[bank+0x600:bank+0x900] == ram[bank+0x600:bank+0x900]
         game = boot(data)
         setup("start start")
-        for y,n in [(4,4),(6,36),(8,sum(expected)),(14,1)]:
+        for y,n in [(5,4),(6,36),(7,sum(expected)),(14,1)]:
             digits = [110+int(c) for c in str(n)]
             end = 0x9800+32*y+18
             assert game.memory[0,end-len(digits):end] == digits, (y,n)

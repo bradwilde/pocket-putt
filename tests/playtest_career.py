@@ -5,7 +5,11 @@ from pathlib import Path
 from struct import pack
 import sys
 
+from PIL import Image, ImageDraw
 from pyboy import PyBoy
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design"))
+from build_clubhouse import label
 
 from pelican_routes import QUICK_ROUTES
 from round_start import choose_round
@@ -84,14 +88,39 @@ def inspect(rom, ram, expected, *, edit=False, play=False):
     try:
         game.tick(180)
         press("start start")
-        for y, n in zip((4, 6, 8, 10, 11, 12, 14), expected.counters, strict=True):
+        names = ("ROUNDS", "HOLES", "STROKES", "BIRDIES", "EAGLES", "ACES", "GAME WINS")
+        for y, key, n in zip((5, 6, 7, 10, 11, 12, 14), names, expected.counters, strict=True):
+            check(2, y, key)
             number(y, n)
+        stats = game.screen.image.convert("RGB")
+        dark = stats.getpixel((8, 32))
+        gold = stats.getpixel((8, 26))
         press("right")
-        for i in range(7):
-            check(1, 3 + 2 * i, "*" if expected.trophies & (1 << i) else "-")
+        trophies = game.screen.image.convert("RGB")
+        assert stats.crop((0, 24, 160, 32)) == trophies.crop((0, 24, 160, 32)), "Border overwritten"
+        medals = ("FINISH A ROUND", "BREAK PAR", "HOLE IN ONE", "MAGNOLIA 18 <PAR",
+                  "PARK + MAGNOLIA", "WIN MULTIPLAYER", "ALL THREE 18S")
+        for i, name in enumerate(medals):
+            y = 40 + 12 * i
+            won = bool(expected.trophies & (1 << i))
+            assert (trophies.getpixel((12, y)) == gold) == won, (name, won)
+            # Include both halves of the rows that straddle tile boundaries.
+            row = Image.new("RGB", (128, 12), dark)
+            label(ImageDraw.Draw(row), (1, 0), name, gold if won else (248, 232, 192), False, 8)
+            assert trophies.crop((24, y, 152, y+12)) == row, (name, won)
         press("right")
+        bests = game.screen.image.convert("RGB")
+        bands = set()
         for i, name in enumerate(("POCKET PARK", "MAGNOLIA NATIONAL", "PELICAN BAY")):
-            check(2, 4 + 4 * i, name)
+            y = 32 + 32 * i
+            color = bests.getpixel((8, y))
+            bands.add(color)
+            band = Image.new("RGB", (144, 8), dark)
+            draw = ImageDraw.Draw(band)
+            draw.rectangle((0, 0, 143, 6), color)
+            label(draw, (72 - (len(name)*7-1)//2, 0), name, dark, True, 7)
+            assert bests.crop((8, y, 152, y+8)) == band, name
+        assert len(bands) == 3 and dark not in bands, "Missing course color"
         for i, value in enumerate(expected.best):
             number(5 + i + i // 3, value or "--")
         press("a")
