@@ -6,7 +6,7 @@ Pocket Putt opens beneath a wooden Pocket Putt sign, with the original ball anim
 
 ## Play in your browser
 
-Press **Enter** at the title, switch between **Pocket Park** and **Magnolia National** with the arrow keys, then press **Z** for **Next**. Pick **Front Nine**, **Back Nine**, or **All 18** to see that round’s five best scores. Press **Z** or **Enter** on the leaderboard to tee off, or **X** to pick another round.
+Press **Enter** at the title, switch between **Pocket Park** and **Magnolia National** with the arrow keys, then press **Z** for **Next**. The selected course name and picture stay above the round choices. Pick **Front Nine**, **Back Nine**, or **All 18** to see that round’s five best scores. Press **Z** or **Enter** on the leaderboard to tee off, or **X** to pick another round.
 
 Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. The in-app player uses **P** for Select. The standalone export uses **Shift**.
 
@@ -125,6 +125,7 @@ python tests/playtest_book.py
 python tests/playtest_audio.py
 python tests/playtest_podium.py
 python tests/playtest_tour.py
+python tests/playtest_quit.py
 python tests/playtest_challenge.py
 ```
 

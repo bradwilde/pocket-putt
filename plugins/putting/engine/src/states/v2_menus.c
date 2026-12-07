@@ -116,6 +116,10 @@ void v2_audio(void) BANKED {
     } else if (!(NR52_REG & 0x80)) sfx_sound_init();
 }
 
+void v2_course_background(void) BANKED {
+    page(course_id);
+}
+
 void v2_course_card(void) BANKED {
     // Center the active setup in the mint ink shared with the water palette.
     uint8_t solo = player_count == 1;

@@ -511,12 +511,22 @@ void putting_init(void) BANKED {
     draw_hud();
 }
 
+// The two-row window persists across scenes. Full-screen menus reuse its
+// tile slots for art, so retire it on both the scorecard and pause-quit paths.
+static void hide_hud(void) {
+    ui_set_pos(0, MENU_CLOSED_Y);
+    overlay_cut_scanline = 150;
+}
+
 // Every round-ending scene already owns GB Studio scripts for both replay
 // points and the menu. Reuse those scripts when pausing on an earlier green.
 static void round_action(uint8_t action) {
     if (action==RESULTS_WAIT) return;
     uint8_t target = action==RESULTS_MENU ? 2 : (round_mode==ROUND_BACK ? 1 : 0);
-    if (action==RESULTS_MENU) return_to_round_menu=TRUE;
+    if (action==RESULTS_MENU) {
+        hide_hud();
+        return_to_round_menu=TRUE;
+    }
     if (hole_index!=ROUND_LAST_HOLE) {
         far_ptr_t dest=hole_scenes[course_id][ROUND_LAST_HOLE], ptr;
         const scene_t *scene=dest.ptr;
@@ -573,8 +583,7 @@ void putting_update(void) BANKED {
                     state = SCORECARD;
                     // Results screens own the background map, starting at row
                     // zero. Resolve the last terrain scroll before replacing it.
-                    ui_set_pos(0, MENU_CLOSED_Y);
-                    overlay_cut_scanline = 150;
+                    hide_hud();
                     camera_y = PX_TO_SUBPX(SCREEN_HEIGHT_HALF);
                     scroll_update();
                     pending_w_i = pending_h_i = 0;

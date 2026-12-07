@@ -28,9 +28,9 @@ static uint8_t previous_cue, elapsed, leaving, choosing;
 uint8_t course_id, round_mode, return_to_round_menu;
 enum { ATTRACT, COURSES, ROUNDS, STANDINGS };
 
-enum { MENU_Y = 11, MENU_ROWS = 7, MENU_FIRST_RUN = 47 };
+enum { MENU_Y = 10, MENU_ROWS = 8, MENU_FIRST = 40, MENU_NORMAL = 8, MENU_SELECTED = 9 };
 static const palette_color_t selected_palette[4] = {
-    RGB(3, 7, 5), RGB(10, 11, 5), RGB(22, 16, 7), RGB(29, 25, 15)
+    RGB(31, 25, 9), RGB(4, 16, 13), RGB(2, 10, 9), RGB(1, 7, 7)
 };
 
 // Stage each new pose a row at a time in unshown tiles. Both pages use
@@ -100,32 +100,34 @@ static void swing_sign(void) {
 }
 
 static void paint_selection(void) {
-    const uint8_t *attrs = round_menu_attributes;
-    uint8_t selected = round_mode;
-    uint8_t row[40];
-    for (uint8_t i = 0; i < sizeof(row); ++i)
-        row[i] = (attrs[selected * 40 + i] & 8) | 7;
     VBK_REG = 1;
-    set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, attrs);
-    set_bkg_tiles(0, MENU_Y + selected * 2, 20, 2, row);
+    fill_bkg_rect(0, MENU_Y, 20, 6, MENU_NORMAL);
+    fill_bkg_rect(0, MENU_Y + round_mode * 2, 20, 2, MENU_SELECTED);
     VBK_REG = 0;
 }
 
 static void open_rounds(void) {
-    uint8_t count = sizeof(round_menu_tiles) / 16u;
+    // Keep the selected course in place. A return from standings or a
+    // finished/abandoned round first needs the postcard loaded again.
+    if (choosing == COURSES) display_off();
+    else v2_course_background();
     choosing = ROUNDS;
-    display_off();
-    VBK_REG = 1;
-    // The menu covers the lower half of the flag and borrows its tiles.
-    flag_tick = 0;
-    set_bkg_data(FLAG_TOP, 1, flag_tiles[0]);
-    set_bkg_data(81, MENU_FIRST_RUN, round_menu_tiles);
-    set_bkg_data(157, count - MENU_FIRST_RUN, round_menu_tiles + MENU_FIRST_RUN * 16u);
-    VBK_REG = 0;
-    set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, round_menu_map);
-    set_bkg_palette(7, 1, selected_palette);
-    paint_selection();
     PLAYER.flags |= ACTOR_FLAG_HIDDEN;
+    HIDE_SPRITES;
+    VBK_REG = 1;
+    // The postcard illustration uses slots 0..39 here. Split at the
+    // signed tile boundary and skip the title ball at 156.
+    set_bkg_data(MENU_FIRST, 128 - MENU_FIRST, round_menu_tiles);
+    set_bkg_data(128, 28, round_menu_tiles + (128 - MENU_FIRST) * 16u);
+    set_bkg_data(157, sizeof(round_menu_tiles) / 16u - (156 - MENU_FIRST),
+                 round_menu_tiles + (156 - MENU_FIRST) * 16u);
+    fill_bkg_rect(0, 0, 20, 2, MENU_NORMAL);
+    fill_bkg_rect(0, 16, 20, 2, MENU_NORMAL);
+    VBK_REG = 0;
+    set_bkg_tiles(0, 0, 20, 2, round_menu_map + course_id * 40);
+    set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, round_menu_map + 80);
+    set_bkg_palette(1, 1, selected_palette);
+    paint_selection();
     DISPLAY_ON;
 }
 
@@ -177,7 +179,6 @@ void title_update(void) BANKED {
             input_update();
         }
         if (INPUT_B_PRESSED) {
-            restore_title();
             open_rounds();
             return;
         } else if (INPUT_PRESSED(J_A | J_START)) {
@@ -195,7 +196,6 @@ void title_update(void) BANKED {
             restore_title();
             DISPLAY_ON;
         } else if (INPUT_A_PRESSED) {
-            restore_title();
             open_rounds();
             return;
         } else if (INPUT_SELECT_PRESSED) {
@@ -237,8 +237,8 @@ void title_update(void) BANKED {
         open_courses();
         return;
     }
-    if (choosing == ATTRACT || choosing == ROUNDS) {
-        if (choosing == ATTRACT) ripple_flag();
+    if (choosing == ATTRACT) {
+        ripple_flag();
         swing_sign();
         // Keep map swaps on separate frames, after the LCD has passed them.
         if (staged_rows) drift_clouds();
