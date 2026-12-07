@@ -1,8 +1,14 @@
 # Pocket Putt 2.1
 
-<img src="design/previews/Pocket-Putt-Start-Screen.png" alt="Pocket Putt title screen with a golf ball on the green and the Press Start prompt" width="480">
+**[Download PocketPutt.gbc](https://github.com/bradwilde/pocket-putt/releases/latest/download/PocketPutt.gbc)** · **[30-second gameplay demo with sound](https://github.com/bradwilde/pocket-putt/releases/download/v2.1.0/Pocket-Putt-Demo.mp4)**
 
-Pocket Putt opens beneath a wooden Pocket Putt sign, with the original ball animation and title music. Each hole has a hand-shaped putting green, an illustrated map, and a landmark that helps you read the shot. The Chromatic renders the game at its native 160 × 144 resolution.
+[![Animated Pocket Putt start screen with drifting clouds, a swinging sign and a bank shot into the cup](design/previews/Pocket-Putt-Title.gif)](https://github.com/bradwilde/pocket-putt/releases/download/v2.1.0/Pocket-Putt-Demo.mp4)
+
+Play 54 holes on ModRetro Chromatic or Game Boy Color. Take on Classic or Challenge solo, or pass the handheld between two to four golfers for stroke or match play.
+
+See all 18 holes on each course from tee to cup. Select a gallery to zoom in.
+
+[**Pocket Park**](#pocket-park) · [**Magnolia National**](#magnolia-national) · [**Pelican Bay**](#pelican-bay)
 
 ## Play in your browser
 
@@ -47,6 +53,8 @@ Career totals count every golfer’s completed card on this device. An outright 
 
 Both nines play to **par 36**, for **par 72** across all 18. Back Nine starts at Hole 10. All 18 carries the same score across the turn. Millpond opens with a chance at an ace, and the scrolling greens give you room to play for a landing spot.
 
+[![Pocket Park holes 1–18, with full layouts, names and pars](design/previews/Pocket-Park-18.png)](design/previews/Pocket-Park-18.png)
+
 | Hole | Par | What to look for |
 | --- | --- | --- |
 | 01 · Millpond | 3 | Bank off the far timber beside the windmill for a chance at an ace. |
@@ -68,23 +76,21 @@ Both nines play to **par 36**, for **par 72** across all 18. Back Nine starts at
 | 17 · Lantern | 4 | The pointed stone lanterns can turn the ball toward the last dogleg. |
 | 18 · Clubhouse | 5 | Cross the terraces and line up the trophy arch in front of the home green. |
 
-![All nine tees, captured from the front-nine ROM](design/previews/Front-nine.png)
-
 Every putt counts as one stroke. The scorecard shows each hole against par. **Park Records** keeps five scores for each round type. Front Nine continues using the par-36 records from the previous edition. Earlier rounds keep their place on a tie. When you enter initials, first place shows **New Record** and positions two through five show your rank.
-
-![Back nine tees captured from the 18-hole ROM](design/previews/Back-nine.png)
 
 ## Magnolia National
 
 This second par-72 course follows Augusta National’s botanical hole names, order, and par values. The miniature greens translate its doglegs, creek crossings, and bunker placements into putts. Raised bunker lips can bank the ball back into play. The in-game course book shows each hole’s layout and a suggested line. [Official Masters course map](https://www.masters.com/pdf/2026%20Masters%20Course%20Map.pdf)
 
-At **Golden Bell (12)**, line up the bridge over Rae’s Creek to reach a shallow green. **Azalea (13)** bends around the creek and rewards a well-placed second shot. At **Redbud (16)**, a bank on the high side gives you a route back toward the pond-side flag. **Holly (18)** finishes through a pine chute and around the left-side bunkers.
+[![Magnolia National holes 1–18, with full layouts, names and pars](design/previews/Magnolia-National-18.png)](design/previews/Magnolia-National-18.png)
 
-![Magnolia National tees and approaches captured from the ROM](design/previews/Magnolia-National.png)
+At **Golden Bell (12)**, line up the bridge over Rae’s Creek to reach a shallow green. **Azalea (13)** bends around the creek and rewards a well-placed second shot. At **Redbud (16)**, a bank on the high side gives you a route back toward the pond-side flag. **Holly (18)** finishes through a pine chute and around the left-side bunkers.
 
 ## Pelican Bay
 
 The third course takes you from the lighthouse at **First Light** to the harbor clubhouse at **Bay Club**. Each nine plays to par 36. The front nine weaves between staggered piers, a palm island, paired hulls and a mangrove channel. On the back nine, plan a two-stage approach through the fort, choose a side of the wreck and thread the gap between the sea stacks.
+
+[![Pelican Bay holes 1–18, with full layouts, names and pars](design/previews/Pelican-Bay-18.png)](design/previews/Pelican-Bay-18.png)
 
 | Front nine | Par | Back nine | Par |
 | --- | --- | --- | --- |
@@ -97,8 +103,6 @@ The third course takes you from the lighthouse at **First Light** to the harbor 
 | 7 · Crab Walk | 4 | 16 · Salt Marsh | 5 |
 | 8 · Mangroves | 5 | 17 · Gull Point | 4 |
 | 9 · Marina | 4 | 18 · Bay Club | 4 |
-
-![Pelican Bay, all eighteen holes](design/previews/Pelican-Bay.png)
 
 ## Living courses
 
