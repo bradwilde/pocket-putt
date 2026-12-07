@@ -13,7 +13,7 @@ BANKREF_EXTERN(song_first_light_Data)
 extern const TRACK_T song_first_light_Data;
 extern uint8_t return_to_round_menu;
 
-enum { ENAMEL = 2, BRASS = 3, PAPER = 4, SECOND_BANK = 8 };
+enum { ENAMEL = 2, BRASS = 3, PAPER = 4, SCORING_GOLD = 6, SECOND_BANK = 8 };
 enum { FONT_BALL = 39, SIDE_KEYS = 41, TAG_TILES = 47, PAGE_SIZE = 360 };
 static uint8_t standings[4], showing_card, card_index, first_hole;
 
@@ -118,6 +118,11 @@ static void draw_podium(void) {
     uint8_t rank = 1;
     display_off();
     page(FALSE);
+    // The yellow ball palette shares the table's enamel background.
+    // Its first ink highlights WINS or STROKES without touching the artwork.
+    VBK_REG = 1;
+    fill_bkg_rect(match_play ? 10 : 14, 7, match_play ? 3 : 5, 1, SCORING_GOLD);
+    VBK_REG = 0;
     if (result(first) == result(standings[1])) print(5, 6, "SHARED WIN", BRASS);
     else {
         print(6, 6, player_names[first], BRASS);
@@ -143,8 +148,8 @@ static void draw_podium(void) {
         number(1, y, rank, ENAMEL);
         ball(3, y, p);
         print(5, y, player_names[p], ENAMEL);
-        number(11, y, holes_won[p], ENAMEL);
-        number(18, y, totals[p], ENAMEL);
+        number(11, y, holes_won[p], match_play ? SCORING_GOLD : ENAMEL);
+        number(18, y, totals[p], match_play ? ENAMEL : SCORING_GOLD);
     }
     for (uint8_t i = 0; i < 14; ++i) {
         uint8_t y = 15 + i / 7;

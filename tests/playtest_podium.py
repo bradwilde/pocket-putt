@@ -3,6 +3,7 @@ from io import BytesIO
 from pathlib import Path
 import sys
 
+from PIL import Image, ImageDraw
 from pyboy import PyBoy
 
 from back_nine_routes import QUICK_ROUTES as BACK_ROUTES
@@ -13,9 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "design"))
 from championship import HOLES
 from back_nine import HOLES as BACK_HOLES
+from build_hud import word
 
 
-def playtest(cart, eighteen=False):
+def playtest(cart, eighteen=False, match=False):
     routes = tuple(QUICK_ROUTES) + (tuple(BACK_ROUTES) if eighteen else ())
     holes = tuple(HOLES) + (tuple(BACK_HOLES) if eighteen else ())
     game = PyBoy(str(cart), window="null", sound_emulated=True, ram_file=BytesIO(bytes(32768)))
@@ -43,6 +45,30 @@ def playtest(cart, eighteen=False):
     def badge():
         return game.screen.image.crop((96, 0, 131, 8)).tobytes()
 
+    def check_standings_ink():
+        # Read rendered pixels. A correct tile ID alone won't catch a partial
+        # header, a missing tens digit highlight, or stale card palettes.
+        enamel = (16, 56, 56)
+        cream = (248, 232, 192)
+        gold = (240, 192, 64)
+        image = game.screen.image.convert("RGB")
+
+        def ink(x, row, width, expected):
+            region = image.crop((8*x, 8*row, 8*(x+width), 8*(row+1)))
+            colors = {rgb for _, rgb in region.getcolors()}
+            assert colors == {enamel, expected}, (match, x, row, colors)
+
+        wins, strokes = (gold, cream) if match else (cream, gold)
+        header = Image.new("RGB", (80, 8), enamel)
+        draw = ImageDraw.Draw(header)
+        word(draw, 2, 1, "WINS", wins)
+        word(draw, 37, 1, "STROKES", strokes)
+        assert image.crop((80, 56, 160, 64)).tobytes() == header.tobytes(), (
+            match, "wrong scoring labels or highlight")
+        for row in (9, 13):
+            ink(11, row, 1, wins)
+            ink(17, row, 2, strokes)
+
     def putt(turn, power, sink, confetti=True):
         for _ in range(abs(turn)):
             tap("right" if turn > 0 else "left", 2, 4)
@@ -68,8 +94,12 @@ def playtest(cart, eighteen=False):
 
     try:
         game.tick(180)
-        for key in ("start", "select", "right", "start"):
+        for key in ("start", "select", "right"):
             tap(key)
+        if match:
+            tap("down")
+            tap("right")
+        tap("start")
         choose_round(game, round_index=2 if eighteen else 0)
         game.tick(150)
         first_badge = badge()
@@ -102,6 +132,7 @@ def playtest(cart, eighteen=False):
             scores["ACE"][0] = len(PAR_ROUTES[0])
         first, second = ("BEE", "ACE") if eighteen else ("ACE", "BEE")
         def check_winner():
+            check_standings_ink()
             if eighteen:
                 lettering(6, 6, "BEE")
                 lettering(10, 6, "WINS")
@@ -151,4 +182,5 @@ if __name__ == "__main__":
     cart = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build" / "PocketPutt.gbc"
     playtest(cart)
     playtest(cart, eighteen=True)
-    print("Passed two-player turns, ribbons, tied and outright wins, both nines, cards and replay.")
+    playtest(cart, match=True)
+    print("Passed both scoring highlights, two-player turns, ribbons, tied and outright wins, both nines, cards and replay.")

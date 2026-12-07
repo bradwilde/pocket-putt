@@ -87,13 +87,20 @@ def play(cart, course, count, match, mode=2):
         before = ball()
         tap("start")
         order = sorted(range(count), key=lambda p: -wins[p] if match else totals[p])
-        number(6, 4, hole+1, True)
+        label(1, 4, "HOLE", True)
+        assert len(game.screen.image.crop((40, 32, 48, 40)).getcolors()) == 1
+        number(6 if hole < 9 else 7, 4, hole+1, True)
+        if match:
+            label(9, 4, "SHOTS", True)
+            label(15, 4, "WINS", True)
+        else:
+            label(12, 4, "STROKES", True)
         for rank, p in enumerate(order):
-            y = 6 + rank
+            y = 6 + (2 if count == 2 else 1) * rank
             label(5, y, names[p], True)
-            number(13 if match else 17, y, totals[p], True)
+            number(13 if match else 18, y, totals[p], True)
             if match:
-                number(17, y, wins[p], True)
+                number(18, y, wins[p], True)
             if p == current:
                 label(1, y, ">", True)
         tap("b", settle=70)

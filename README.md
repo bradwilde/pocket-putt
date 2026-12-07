@@ -70,7 +70,7 @@ Both nines play to **par 36**, for **par 72** across all 18. Back Nine starts at
 
 ![All nine tees, captured from the front-nine ROM](design/previews/Front-nine.png)
 
-Every putt counts as one stroke. The scorecard shows each hole against par. **Park Records** keeps five scores for each round type. Front Nine continues using the par-36 records from the previous edition. Earlier rounds keep their place on a tie.
+Every putt counts as one stroke. The scorecard shows each hole against par. **Park Records** keeps five scores for each round type. Front Nine continues using the par-36 records from the previous edition. Earlier rounds keep their place on a tie. When you enter initials, first place shows **New Record** and positions two through five show your rank.
 
 ![Back nine tees captured from the 18-hole ROM](design/previews/Back-nine.png)
 
@@ -153,6 +153,7 @@ python tests/playtest_power.py
 python tests/playtest_book.py
 python tests/playtest_audio.py
 python tests/playtest_podium.py
+python tests/playtest_solo_results.py
 python tests/playtest_tour.py
 python tests/playtest_quit.py
 python tests/playtest_challenge.py

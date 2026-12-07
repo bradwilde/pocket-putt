@@ -13,7 +13,7 @@
 #include "park_art.inc"
 
 BANKREF_EXTERN(score_labels)
-extern const uint8_t scorecard_names[], board_headers[], board_start_keys[];
+extern const uint8_t scorecard_names[], board_headers[], board_start_keys[], result_badges[], entry_keys[];
 
 // The title scene references this same tracker asset.
 BANKREF_EXTERN(song_first_light_Data)
@@ -82,12 +82,6 @@ static void text_at(uint8_t x, uint8_t y, const char *text, uint8_t palette) {
     while (*text) glyph_at(x++, y, *text++, palette, FALSE);
 }
 
-static const char *mode_label(void) {
-    if (round_mode == ROUND_FRONT) return "FRONT";
-    if (round_mode == ROUND_BACK) return "BACK";
-    return "ALL 18";
-}
-
 static uint8_t number_at(uint8_t x, uint8_t y, uint16_t number, uint8_t palette, uint8_t plank) {
     do {
         glyph_at(x--, y, '0' + number % 10, palette, plank);
@@ -147,15 +141,29 @@ static void draw_board_strip(uint8_t y, uint8_t base, const uint8_t *label) {
     set_bkg_tiles(0, y, 20, 1, ids);
 }
 
+// The badges use the same enamel and gold as the surrounding sign.
+static void draw_badge(uint8_t y, uint8_t index) {
+    uint8_t ids[16];
+    for (uint8_t i=0; i<16; ++i) ids[i]=232+i;
+    VBK_REG = 1;
+    SetBankedBkgData(232, 16, result_badges + (uint16_t)index * 256u, BANK(score_labels));
+    fill_bkg_rect(11, y, 8, 2, BANK_ONE | ENAMEL);
+    VBK_REG = 0;
+    set_bkg_tiles(11, y, 8, 2, ids);
+}
+
+static void entry_controls(void) {
+    draw_board_strip(17, (uint8_t)(LARGE + 12u), entry_keys + (uint16_t)cursor * 320u);
+}
+
 static void show_records(uint8_t preview) {
     display_off();
+    // The summary borrows the top half of the rank letters for its header.
+    if (!preview) { VBK_REG = 1; load_letters(); }
     draw_page(RECORDS);
     uint8_t board = course_id * 3 + round_mode;
     draw_board_strip(5, LARGE, board_headers + (uint16_t)board * 20u * 16u);
-    if (challenge) {
-        text_at(0, 3, "    LEADERBOARD     ", ENAMEL);
-        text_at(0, 4, "     CHALLENGE      ", GOLD);
-    }
+    if (challenge) draw_badge(3, RANK_COUNT);
     if (preview) draw_board_strip(17, (uint8_t)(LARGE + 20u), board_start_keys);
     if (!records[0].total) {
         VBK_REG = 1;
@@ -197,7 +205,9 @@ static void draw_summary(uint8_t first) {
     display_off();
     card_first = first;
     draw_page(SUMMARY);
-    text_at(9, 2, mode_label(), ENAMEL);
+    uint8_t side = round_mode == ROUND_ALL ? 9u + course_id * 2u + (first == SIDE_HOLES)
+                                         : course_id * 3u + round_mode;
+    draw_board_strip(2, ROW_TOP, board_headers + (uint16_t)side * 320u);
     if (course_id != COURSE_PARK || first == SIDE_HOLES) {
         uint8_t group = course_id == COURSE_PARK ? 0 : course_id * 2 - 1 + (first == SIDE_HOLES);
         uint8_t ids[7], attrs[7];
@@ -297,6 +307,8 @@ uint8_t park_results_update(void) BANKED {
             cursor = repeat_delay = 0;
             display_off();
             draw_page(ENTRY);
+            draw_badge(4, rank);
+            entry_controls();
             draw_initials();
             DISPLAY_ON;
         }
@@ -308,10 +320,12 @@ uint8_t park_results_update(void) BANKED {
             show_records(FALSE);
         } else {
             ++cursor;
+            entry_controls();
             draw_initials();
         }
     } else if (INPUT_B_PRESSED && cursor) {
         --cursor;
+        entry_controls();
         draw_initials();
     } else {
         uint8_t direction = joy & (J_UP | J_DOWN);

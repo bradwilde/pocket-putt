@@ -27,6 +27,8 @@ SCREENS = (
 MEDALS = ('FINISH A ROUND', 'BREAK PAR', 'HOLE IN ONE', 'MAGNOLIA 18 <PAR',
           'PARK + MAGNOLIA', 'WIN MULTIPLAYER', 'ALL THREE 18S')
 TROPHY_PAGE = 3 + next(i for i, screen in enumerate(SCREENS) if screen[0]=='TROPHIES')
+PAUSE_PAGE = 3 + next(i for i, screen in enumerate(SCREENS) if screen[0]=='PAUSED')
+PAUSE_ACTIONS = ('RESUME', 'RESTART ROUND', 'SETTINGS', 'QUIT ROUND')
 COURSE_BANDS = (('POCKET PARK', '#a3e295'), ('MAGNOLIA NATIONAL', '#ffabc0'),
                 ('PELICAN BAY', '#72dbea'))
 
@@ -261,7 +263,18 @@ def page(index):
         label(d,(34,121),'MOVE',C,True,6)
         label(d,(77,121),'< >',G)
         label(d,(99,121),'CHANGE',C,True,6)
-    if title=='PAUSED': d.line((8,83,151,83),T)
+    if title=='PAUSED':
+        # With a 12px pitch no tile row contains two actions. The menu
+        # swaps just the ink of the old and new rows when the cursor moves.
+        d.line((8,81,151,81),T)
+        d.line((16,81,143,81),G)
+        for i,action in enumerate(PAUSE_ACTIONS):
+            y=84+12*i
+            d.rectangle((16,y,143,y+7),T)
+            center(d,y,action,C,False,80,8)
+    if title=='SETTINGS':
+        d.line((8,99,151,99),T)
+        center(d,109,'SAVES ON EXIT',G,True,80,6)
     if title=='CLUBHOUSE':
         for y in (71,107): d.line((16,y,143,y),T)
     if title=='TROPHIES':
@@ -284,6 +297,8 @@ def page(index):
         return im, BASE + [[D,T,C,color] for _,color in COURSE_BANDS] + [BALLS[0]]
     if title=='TROPHIES':
         return im, [BASE[0]] + [[D,T,D,C]]*len(MEDALS)
+    if title=='PAUSED':
+        return im, [BASE[0], [D,G,T,D], BASE[2], [D,D,T,C]] + BALLS
     return im, BASE + BALLS
 
 def encoded(tile):
@@ -312,6 +327,10 @@ def compile_page(n):
                 # of each 12px-spaced label must share its status palette.
                 assert p==0
                 p=1+(y-40+4)//12
+            action = n==PAUSE_PAGE and 16<=x<144 and 80<=y<128
+            if action:
+                assert p==0
+                p=3
             for j,c in enumerate(indices): out.putpixel((x+j%8,y+j//8),rgb[p][c])
             if indices not in orientations:
                 idx = patterns.setdefault(encoded(indices), len(patterns))
@@ -321,6 +340,11 @@ def compile_page(n):
                     flip=(32 if mask & 7 else 0) | (64 if mask & 56 else 0)
                     orientations.setdefault(mirror,(idx,flip))
             idx,flip=orientations[indices]
+            if action:
+                # Runtime changes only the palette bits with fill_bkg_rect.
+                # Keep these tiles unflipped and in background bank zero.
+                idx,flip=patterns.setdefault(encoded(indices),len(patterns)),0
+                assert idx<128
             # Course cards also borrow the same 28 sign and 35 scenery slots
             # as the animated title and its round menu. Never touch tile 156.
             if idx < 128+FONT_START: layout.append(idx & 127)
@@ -328,6 +352,37 @@ def compile_page(n):
             attrs.append(p+flip+(8 if idx>=128 else 0))
     return out,b''.join(patterns)+bytes(layout)+bytes(attrs),len(patterns),[
         sum(round(v*31/255)<<(5*k) for k,v in enumerate(color)) for group in rgb for color in group]
+
+def choice_art():
+    # Pack the choices independently of the general 8px grid so even
+    # LIGHTING and CHALLENGE leave clear space around the arrows.
+    patterns, rows, offsets = {}, [], []
+    for key,values in (('PLAYERS','1 2 3 4'), ('FORMAT','SOLO MATCH STROKE'),
+                       ('RULES','CLASSIC CHALLENGE'), ('SOUND','OFF ON'),
+                       ('INTROS','OFF ON'), ('LIGHTING','DAY SUNSET NIGHT')):
+        offsets.append(f'ROW_{key} = {len(rows)}')
+        for value in values.split():
+            strip=Image.new('L',(144,8),0)
+            d=ImageDraw.Draw(strip)
+            label(d,(3,0),key,3,False,7 if len(key)>7 else 8)
+            center(d,0,value,3,False,103,6 if len(value)>8 else 7)
+            if value!='SOLO':
+                label(d,(66,0),'<',3,False)
+                label(d,(136,0),'>',3,False)
+            row=[]
+            for x in range(0,144,8):
+                tile=encoded(strip.crop((x,0,x+8,8)).tobytes())
+                row.append(patterns.setdefault(tile,len(patterns)))
+            rows.append(row)
+    assert len(patterns)<=FONT_START
+    result='enum { ' + ', '.join(offsets) + ' };\n'
+    result+='static const uint8_t choice_tiles[] = {\n'
+    for tile in patterns:
+        result+='    '+', '.join(map(str,tile))+',\n'
+    result+='};\nstatic const uint8_t choice_rows[][18] = {\n'
+    for row in rows:
+        result+='    {'+', '.join(map(str,row))+'},\n'
+    return result+'};\n'
 
 def generate():
     banks=[bytearray()]
@@ -342,6 +397,8 @@ def generate():
     print('Unique tile counts', [row[2] for row in records])
     assert max(row[2] for row in records[:3])<=128+FONT_START+63
     assert max(row[2] for row in records[3:])<=128+FONT_START
+    # Setup and Settings use bank one's free slots below the shared font.
+    assert all(records[i][2]<=128 for i in (3,7))
     header='// Generated by design/build_v2_menus.py.\n'
     inc=header
     for i,data in enumerate(banks):
@@ -366,6 +423,6 @@ def generate():
             d.line((1,2,2,1),2)
         else: label(d,(1,0),ch,3,False)
         inc+='    '+', '.join(map(str,encoded(tile.tobytes())))+',\n'
-    (STATES/'v2_menu_art.inc').write_text(inc+'};\n')
+    (STATES/'v2_menu_art.inc').write_text(inc+'};\n'+choice_art())
 
 if __name__=='__main__': generate()

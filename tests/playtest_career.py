@@ -65,6 +65,21 @@ def tap(game, key, held=3, settle=24):
     game.tick(held + settle)
 
 
+def check_choice(game, y, key, value, active=False, disabled=False):
+    # Compare the complete visible strip, including the spaces and arrows.
+    dark, gold, paper, mint = (8, 56, 56), (248, 200, 72), (248, 232, 192), (160, 216, 144)
+    ink = dark if active else mint if disabled else paper
+    row = Image.new("RGB", (144, 8), gold if active else dark)
+    draw = ImageDraw.Draw(row)
+    label(draw, (3, 0), key, ink, False, 7 if key == "LIGHTING" else 8)
+    pitch = 6 if value == "CHALLENGE" else 7
+    label(draw, (103 - (len(value)*pitch-1)//2, 0), value, ink, False, pitch)
+    if not disabled:
+        label(draw, (66, 0), "<", ink, False)
+        label(draw, (136, 0), ">", ink, False)
+    assert game.screen.image.convert("RGB").crop((8, y*8, 152, y*8+8)) == row, (y, key, value)
+
+
 def inspect(rom, ram, expected, *, edit=False, play=False):
     """Read visible clubhouse tiles through the controls, with no RAM pokes."""
     game = PyBoy(str(rom), window="null", ram_file=BytesIO(ram))
@@ -124,9 +139,9 @@ def inspect(rom, ram, expected, *, edit=False, play=False):
         for i, value in enumerate(expected.best):
             number(5 + i + i // 3, value or "--")
         press("a")
-        check(12, 5, "ON " if expected.sound else "OFF")
-        check(12, 8, "ON " if expected.intros else "OFF")
-        check(12, 11, ("DAY   ", "SUNSET", "NIGHT ")[expected.lighting])
+        check_choice(game, 6, "SOUND", "ON" if expected.sound else "OFF", active=True)
+        check_choice(game, 8, "INTROS", "ON" if expected.intros else "OFF")
+        check_choice(game, 10, "LIGHTING", ("DAY", "SUNSET", "NIGHT")[expected.lighting])
         if edit:
             press("right")
         press("b b")

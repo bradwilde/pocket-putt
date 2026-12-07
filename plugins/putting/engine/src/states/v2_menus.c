@@ -48,6 +48,8 @@ static void page(uint8_t index) {
             if (count > 28) SetBankedBkgData(157, (uint8_t)(count - 28), data + 448u, bank);
         }
     }
+    if (index==PLAYERS || index==SETTINGS)
+        set_bkg_data(0, sizeof(choice_tiles) / 16, choice_tiles);
     set_bkg_data(FONT_START, FONT_COUNT, glyphs);
     SetBankedBkgTiles(0, 0, 20, 18, map + MAP_CELLS, bank);
     VBK_REG = 0;
@@ -170,19 +172,23 @@ static void golfer_row(uint8_t i, uint8_t focus) {
     }
 }
 
+// The full-width selection includes both arrows and the spaces around
+// the value. These strips share the font's background tile bank.
+static void choice(uint8_t y, uint8_t index, uint8_t pal) {
+    set_bkg_tiles(1, y, 18, 1, choice_rows[index]);
+    VBK_REG = 1;
+    fill_bkg_rect(1, y, 18, 1, pal | 8);
+    VBK_REG = 0;
+}
+
 static void setup_field(uint8_t field, uint8_t focus) {
     uint8_t p = field == focus ? ACTIVE : PAPER;
     if (field == SET_COUNT) {
-        text(1, 4, "PLAYERS", p);
-        text(10, 4, "<       >", p);
-        number(14, 4, count, p);
+        choice(4, ROW_PLAYERS + count - 1, p);
     } else if (field == SET_FORMAT) {
-        text(1, 6, "FORMAT", count == 1 ? MINT : p);
-        text(10, 6, count == 1 ? "  SOLO   " : match ? "< MATCH >" : "<STROKE >",
-             count == 1 ? MINT : p);
+        choice(6, ROW_FORMAT + (count == 1 ? 0 : match ? 1 : 2), count == 1 ? MINT : p);
     } else if (field == SET_RULES) {
-        text(1, 8, "RULES", p);
-        text(10, 8, hard ? "CHALLENGE" : " CLASSIC ", p);
+        choice(8, ROW_RULES + hard, p);
     } else {
         golfer_row(field < FIRST_LETTER ? field - FIRST_BALL : (field - FIRST_LETTER) / 3, focus);
     }
@@ -278,22 +284,16 @@ void v2_players(void) BANKED {
     }
 }
 
-static const char * const light_names[] = {"DAY   ", "SUNSET", "NIGHT "};
 static void option(uint8_t i, uint8_t active) {
-    uint8_t p = active ? ACTIVE : PAPER;
-    uint8_t y = 5 + i * 3;
-    text(1, y, !i ? "SOUND" : i == 1 ? "INTROS" : "LIGHTING", p);
-    text(10, y, "<", p);
-    text(18, y, ">", p);
-    if (i == 2) text(12, y, light_names[career.lighting], p);
-    else text(12, y, (!i ? career.sound : career.intros) ? "ON " : "OFF", p);
+    uint8_t index = i == 2 ? ROW_LIGHTING + career.lighting :
+                    i == 1 ? ROW_INTROS + career.intros : ROW_SOUND + career.sound;
+    choice(6 + i * 2, index, active ? ACTIVE : PAPER);
 }
 
 static void settings(void) {
     uint8_t row = 0, changed = FALSE;
     page(SETTINGS);
     for (uint8_t i = 0; i < 3; ++i) option(i, !i);
-    text(3, 14, "AUTO SAVE ON B", MINT);
     DISPLAY_ON;
     while (TRUE) {
         poll();
@@ -361,18 +361,18 @@ void v2_clubhouse(void) BANKED {
     }
 }
 
-static const char * const actions[] = {
-    "    RESUME    ", " RESTART ROUND", "   SETTINGS   ", "  QUIT ROUND  "
-};
-
 static void pause_row(uint8_t row, uint8_t active) {
-    text(3, 11 + row, actions[row], active ? ACTIVE : PAPER);
+    // Alternate 2-tile and 1-tile strips for the 12px-spaced actions.
+    VBK_REG = 1;
+    fill_bkg_rect(2, 10 + ((row * 3 + 1) >> 1), 16, 2 - (row & 1), active ? ACTIVE : MINT);
+    VBK_REG = 0;
 }
 
 static uint8_t confirm(uint8_t row) {
     uint8_t yes = FALSE;
     page(CONFIRM);
-    text(3, 5, actions[row], GOLD);
+    if (row == 1) text(4, 5, "RESTART ROUND", GOLD);
+    else text(5, 5, "QUIT ROUND", GOLD);
     text(2, 8, "CURRENT PROGRESS", PAPER);
     text(3, 9, "WILL BE LOST", PAPER);
     while (TRUE) {
@@ -403,18 +403,21 @@ static uint8_t paused(uint8_t hole) {
     while (TRUE) {
         page(PAUSED);
         text(1, 4, "HOLE", GOLD);
-        number(6, 4, hole + 1, GOLD);
-        text(9, 4, match_play ? "SHOTS WON" : "  STROKES", GOLD);
+        number(hole < 9 ? 6 : 7, 4, hole + 1, GOLD);
+        if (match_play) {
+            text(9, 4, "SHOTS", PAPER);
+            text(15, 4, "WINS", GOLD);
+        } else text(12, 4, "STROKES", GOLD);
         for (uint8_t rank = 0; rank < player_count; ++rank) {
             uint8_t i = order[rank];
-            uint8_t y = 6 + rank;
+            uint8_t y = player_count == 1 ? 7 : 6 + (player_count == 2 ? rank * 2 : rank);
             if (i == current_player) text(1, y, ">", GOLD);
             text(3, y, "*", BALL + ball_colors[i]);
             text(5, y, player_names[i], PAPER);
-            number(match_play ? 13 : 17, y, totals[i], match_play ? PAPER : GOLD);
-            if (match_play) number(17, y, holes_won[i], GOLD);
+            number(match_play ? 13 : 18, y, totals[i], match_play ? PAPER : GOLD);
+            if (match_play) number(18, y, holes_won[i], GOLD);
         }
-        for (uint8_t i = 0; i < 4; ++i) pause_row(i, i == row);
+        pause_row(row, TRUE);
         DISPLAY_ON;
         while (TRUE) {
             poll();

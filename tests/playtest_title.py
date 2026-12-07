@@ -6,6 +6,8 @@ import sys
 from PIL import Image
 from pyboy import PyBoy
 
+from playtest_career import check_choice
+
 from round_start import (
     BALL_BOX, FLAG_BOX, SIGN_BOX, SKY_BOXES, choose_round, mask_sky, static_title,
 )
@@ -231,7 +233,11 @@ def check_clubhouse(rom):
         # Holding a direction across the change of axes must not edit a value.
         press("select")
         top = screen()
-        press("down down")
+        check_choice(game, 4, "PLAYERS", "1", active=True)
+        check_choice(game, 6, "FORMAT", "SOLO", disabled=True)
+        press("down")
+        check_choice(game, 8, "RULES", "CLASSIC", active=True)
+        press("down")
         color = screen()
         hold("down")
         first = screen()
@@ -252,7 +258,13 @@ def check_clubhouse(rom):
         assert screen() == last, "Up changed the last letter on entry"
         press("b")
         # Wrap to four players, pick match + challenge, swap colors and edit initials.
-        press("select left down right down right down right")
+        press("select left down")
+        check_choice(game, 4, "PLAYERS", "4")
+        check_choice(game, 6, "FORMAT", "STROKE", active=True)
+        press("right down right")
+        check_choice(game, 6, "FORMAT", "MATCH")
+        check_choice(game, 8, "RULES", "CHALLENGE", active=True)
+        press("down right")
         press("down down down down up right down right up")
         press("right up")
         field(15, 12, "CEE")

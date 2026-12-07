@@ -10,7 +10,7 @@ RAMPS = [
     ("DFB55D", "103C39", "FFDA79", "B4763F"),  # engraved brass
     ("F7EDCD", "164740", "DDD3B4", "ADAA90"),  # cream card
     ("103C39", "FF7565", "AB4350", "FFF4C5"),  # red ball
-    ("103C39", "F7C644", "B77F36", "FFF7C7"),  # yellow ball
+    ("103C39", "F7C644", "B77F36", "FFF7C7"),  # yellow ball and scoring gold
     ("103C39", "65B8FF", "386CA3", "EEFFFF"),  # blue ball
 ]
 PALETTE = [v for ramp in RAMPS for color in ramp for v in bytes.fromhex(color)]
@@ -112,8 +112,10 @@ def podium():
     d.rectangle((0,48,159,55),fill=GOLD)
     for x in (6,146):
         d.polygon([(x,51),(x+3,49),(x+6,51),(x+3,54)],fill=GOLD+1)
-    for x,label in ((5,"RANK"),(35,"PLAYER"),(85,"WON"),(117,"STROKES")):
-        word(d,x,57,label,GREEN+2)
+    # Use the numeral font's ink index. The ROM can then highlight either
+    # heading and its scores together without loading a second set of tiles.
+    for x,label in ((5,"RANK"),(35,"PLAYER"),(82,"WINS"),(117,"STROKES")):
+        word(d,x,57,label,GREEN+1)
     for y in (75,91,107):
         d.line((6,y,153,y),fill=GREEN+3)
         d.line((71,y,88,y),fill=GREEN)
