@@ -1,4 +1,4 @@
-# Pocket Putt 2.0
+# Pocket Putt 2.1
 
 <img src="design/previews/Pocket-Putt-Start-Screen.png" alt="Pocket Putt title screen with a golf ball on the green and the Press Start prompt" width="480">
 
@@ -6,7 +6,7 @@ Pocket Putt opens beneath a wooden Pocket Putt sign, with the original ball anim
 
 ## Play in your browser
 
-Press **Enter** at the title, switch between **Pocket Park** and **Magnolia National** with the arrow keys, then press **Z** for **Next**. The selected course name and picture stay above the round choices. Pick **Front Nine**, **Back Nine**, or **All 18** to see that round’s five best scores. Press **Z** or **Enter** on the leaderboard to tee off, or **X** to pick another round.
+Press **Enter** at the title, choose **Pocket Park**, **Magnolia National** or **Pelican Bay** with the arrow keys, then press **Z** for **Next**. The selected course name and picture stay above the round choices. Pick **Front Nine**, **Back Nine**, or **All 18** to see that round’s five best scores. Press **Z** or **Enter** on the leaderboard to tee off, or **X** to pick another round.
 
 Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. The in-app player uses **P** for Select. The standalone export uses **Shift**.
 
@@ -24,7 +24,7 @@ Share one handheld. After a putt, the header, ball and aim dots identify the nex
 
 ## Classic and Challenge
 
-Change **Rules** in the player setup. Classic keeps the original greens and six solo leaderboards. Challenge adds one feature to every hole and keeps its six solo boards separate. Both rules work in group play. Multiplayer scores are kept on the round podium and in the shared career.
+Change **Rules** in the player setup. Classic has nine solo leaderboards, one per course and round length. Challenge adds one feature to each of the 54 holes and keeps nine separate boards. Both rules work in group play. Multiplayer scores are kept on the round podium and in the shared career.
 
 | Feature | How to play it |
 | --- | --- |
@@ -37,9 +37,9 @@ Change **Rules** in the player setup. Classic keeps the original greens and six 
 | Rough | Long grass costs distance, with less resistance than sand. |
 | Rotating bumper | Bank off the rotating face. Its angle changes during the shot. |
 
-Press **Start** on a postcard to visit the clubhouse. Left and Right cycle between statistics, six trophies and Classic personal bests. A opens settings for sound, flyovers and day, sunset or night lighting. Any gameplay input skips the flyover. Background motion and game sounds return after closing the book or pause screen.
+Press **Start** on a postcard to visit the clubhouse. Left and Right cycle between statistics, seven trophies and Classic personal bests. A opens settings for sound, flyovers and day, sunset or night lighting. Any gameplay input skips the flyover. Background motion and game sounds return after closing the book or pause screen.
 
-Career totals count every golfer’s completed card on this device. An outright multiplayer win counts once per game. Aces have their own category. The career begins with 2.0 and does not infer lifetime statistics from older leaderboards. Settings and career data alternate between two checksummed copies in save bank 3. The original leaderboards and legacy initials remain in place.
+Career totals count every golfer’s completed card on this device. An outright multiplayer win counts once per game. Aces have their own category. Version 2.1 imports your 2.0 career, including settings and the original six personal bests. Pelican Bay has three additional Classic bests. Settings and career data alternate between two checksummed copies in save bank 3. The original leaderboards and legacy initials remain in place.
 
 ## Pocket Park
 
@@ -80,6 +80,30 @@ At **Golden Bell (12)**, line up the bridge over Rae’s Creek to reach a shallo
 
 ![Magnolia National tees and approaches captured from the ROM](design/previews/Magnolia-National.png)
 
+## Pelican Bay
+
+The third course takes you from the lighthouse at **First Light** to the harbor clubhouse at **Bay Club**. Each nine plays to par 36. The front nine weaves between staggered piers, a palm island, paired hulls and a mangrove channel. On the back nine, plan a two-stage approach through the fort, choose a side of the wreck and thread the gap between the sea stacks.
+
+| Front nine | Par | Back nine | Par |
+| --- | --- | --- | --- |
+| 1 · First Light | 3 | 10 · Surf Break | 4 |
+| 2 · Twin Buoys | 4 | 11 · Coral Cut | 3 |
+| 3 · Palm Key | 4 | 12 · Fort Pelican | 5 |
+| 4 · Fishermans Pier | 5 | 13 · Sand Dollar | 4 |
+| 5 · Conch Cove | 3 | 14 · The Wreck | 4 |
+| 6 · Catamaran | 4 | 15 · Sea Arch | 3 |
+| 7 · Crab Walk | 4 | 16 · Salt Marsh | 5 |
+| 8 · Mangroves | 5 | 17 · Gull Point | 4 |
+| 9 · Marina | 4 | 18 · Bay Club | 4 |
+
+![Pelican Bay, all eighteen holes](design/previews/Pelican-Bay.png)
+
+## Living courses
+
+Use **Start → Clubhouse → A** on a course postcard to change the lighting or turn off sound. Day, sunset and night share the same physics. Look for cloud shadows in the trees, gulls, rabbits, butterflies, turtles and flying fish. At night, fireflies and lit windows replace the daytime visitors. Flags, water, the mill and the water wheel keep moving while you aim and putt.
+
+Each course has its own four-section score and cup fanfare. Listen for the rushing water by Lockgate and Cascade, the fountain at Golden Bell and the surf on Pelican Bay. Shot and cup sounds take priority over wildlife calls.
+
 ## Controls
 
 | Action | Chromatic | GB Studio web preview |
@@ -119,6 +143,9 @@ python tests/playtest.py
 python tests/playtest_modes.py
 python tests/playtest_leaderboards.py
 python tests/playtest_magnolia.py
+python tests/playtest_pelican.py
+python tests/playtest_living.py
+python tests/playtest_career.py
 python tests/playtest_course_controls.py
 python tests/playtest_power.py
 python tests/playtest_book.py
@@ -129,7 +156,7 @@ python tests/playtest_quit.py
 python tests/playtest_challenge.py
 ```
 
-The playthroughs use joypad input. The Challenge physics test also moves each obstacle into the path of a controlled putt in isolated emulator memory. The multiplayer tests cover early finishers, ties, an outright match win despite a higher stroke total, restart, quit, separate boards and a cold save reload. They exercise the six course and round combinations, the boards shown at the tee and after play, the individual course-book maps, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
+The playthroughs use joypad input. The Challenge physics test also moves each obstacle into the path of a controlled putt in isolated emulator memory. The multiplayer tests cover early finishers, ties, an outright match win despite a higher stroke total, restart, quit, separate boards and a cold save reload. They exercise the nine course and round combinations, the boards shown at the tee and after play, the individual course-book maps, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
 
 ## Licence
 

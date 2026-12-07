@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "337512a2-4c43-5341-9649-d66d426ca3f0",
+  "_index": 54,
+  "type": "PUTTING",
+  "name": "Pelican Bay 18 / Bay Club",
+  "symbol": "scene_pelican18",
+  "x": 2048,
+  "y": 1800,
+  "width": 20,
+  "height": 30,
+  "backgroundId": "033a63f6-0820-5644-8135-e3b4ad3ae80b",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "98ccf563-b1da-5eee-aaf3-ff4151022718",
+    "3a0298f4-f501-5bda-a546-535defa04e0c",
+    "e449f859-2dae-59be-81ca-146e1eb7f4eb",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "1949a85e-d4c0-5038-979a-dde1df175ad3",
+    "3b1c54ee-2b29-5d2b-b324-e383948b00a9"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00258+"
+}

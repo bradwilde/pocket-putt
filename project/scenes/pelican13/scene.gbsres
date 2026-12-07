@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "4ec8a614-462b-51db-b536-9e1fd9887c45",
+  "_index": 49,
+  "type": "PUTTING",
+  "name": "Pelican Bay 13 / Sand Dollar",
+  "symbol": "scene_pelican13",
+  "x": 768,
+  "y": 1800,
+  "width": 20,
+  "height": 29,
+  "backgroundId": "8523e461-4ee3-5184-9aa9-bdaad3d6ce55",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "98ccf563-b1da-5eee-aaf3-ff4151022718",
+    "3a0298f4-f501-5bda-a546-535defa04e0c",
+    "4891de62-69d0-5003-9806-3a7516d478bc",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "1b6dc6f9-5d40-5edb-8a83-2053cd869644",
+    "3b1c54ee-2b29-5d2b-b324-e383948b00a9"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00244+"
+}

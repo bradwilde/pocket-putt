@@ -1,0 +1,31 @@
+{
+  "_resourceType": "actor",
+  "id": "62bf3196-f044-543c-8d2b-97e880f1ba2f",
+  "_index": 4,
+  "symbol": "actor_pelican04_sight_5",
+  "prefabId": "",
+  "name": "Sight 5",
+  "coordinateType": "tiles",
+  "x": 6,
+  "y": 10,
+  "frame": 0,
+  "animate": false,
+  "spriteSheetId": "e45222aa-1f26-4727-a649-4663916c37b8",
+  "paletteId": "",
+  "direction": "down",
+  "moveSpeed": 1,
+  "animSpeed": 15,
+  "isPinned": true,
+  "persistent": false,
+  "collisionGroup": "",
+  "collisionExtraFlags": [
+    "solid"
+  ],
+  "prefabScriptOverrides": {},
+  "script": [],
+  "startScript": [],
+  "updateScript": [],
+  "hit1Script": [],
+  "hit2Script": [],
+  "hit3Script": []
+}

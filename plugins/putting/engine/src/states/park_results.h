@@ -4,7 +4,7 @@
 #include <gb/gb.h>
 
 enum { SIDE_HOLES = 9, COURSE_HOLES = 18 };
-enum { COURSE_PARK, COURSE_MAGNOLIA };
+enum { COURSE_PARK, COURSE_MAGNOLIA, COURSE_PELICAN, COURSE_COUNT };
 enum { ROUND_FRONT, ROUND_BACK, ROUND_ALL };
 enum { RESULTS_WAIT, RESULTS_REPLAY, RESULTS_MENU };
 extern uint8_t course_id, round_mode;

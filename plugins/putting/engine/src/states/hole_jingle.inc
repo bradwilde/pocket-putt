@@ -58,3 +58,27 @@ static const uint8_t magnolia_jingle[] = {
     EIGHTH(1, HARMONY(D5)),
     SFX_FRAME(1, 3), 0x20, 0, 0x21, 0, 0x82, 0, SFX_END
 };
+
+// Pelican Bay: the island tune's syncopated sixth, with a short pickup
+// before the final F. Keep the same two-bar window for buffered advance.
+static const uint8_t pelican_jingle[] = {
+    SFX_FRAME(14, 1), 0x05,
+    0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef,
+    0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10,
+    EIGHTH(4, LEAD(A5, 31), HARMONY(C5), BASS(BASS_F3, 59), BRUSH),
+    SIXTEENTH(1, HARMONY(F4)),
+    SIXTEENTH(2, LEAD(C6, 17), BASS(BASS_C3, 31)),
+    EIGHTH(2, LEAD(D6, 33), HARMONY(A5)),
+    EIGHTH(3, RING(C6), HARMONY(F4), BASS(BASS_F3, 69)),
+    SIXTEENTH(1, BRUSH),
+    SIXTEENTH(2, LEAD(A5, 18), HARMONY(C5)),
+    EIGHTH(2, LEAD(G5, 29), BASS(BASS_G3, 32)),
+    EIGHTH(4, LEAD(E5, 29), HARMONY(G4), BASS(BASS_C3, 68), BRUSH),
+    SIXTEENTH(1, HARMONY(C5)),
+    SIXTEENTH(2, LEAD(G5, 17), BASS(BASS_G2, 31)),
+    EIGHTH(2, LEAD(C6, 30), HARMONY(E5)),
+    EIGHTH(4, RING(A5), HARMONY(C5), BASS(BASS_F3, 112), BRUSH),
+    EIGHTH(1, HARMONY(D5)),
+    EIGHTH(1, HARMONY(F4)),
+    SFX_FRAME(1, 3), 0x20, 0, 0x21, 0, 0x82, 0, SFX_END
+};

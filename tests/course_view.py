@@ -16,8 +16,8 @@ CUPS = {slug: (x, y) for slug, x, y in holes()}
 GREYS = ((224,248,207), (134,192,108), (48,104,80), (7,24,33))
 
 
-@lru_cache(maxsize=36)
-def course_art(slug):
+@lru_cache(maxsize=54)
+def course_art(slug, night=False):
     path = ROOT / 'assets/backgrounds' / (slug + '.png')
     with Image.open(path) as image:
         rgb = np.asarray(image.convert('RGB'))
@@ -30,7 +30,7 @@ def course_art(slug):
     # Keep the source PNG as the pre-animation reference. Derive the allowed
     # animation poses independently of the generated C banks being tested.
     source = matches.argmax(axis=0).astype(np.uint8)
-    frames, _, _, _ = animate(slug, *CUPS[slug])
+    frames, _, _, _ = animate(slug, *CUPS[slug], night=night)
     poses = np.stack([source, *[np.asarray(frame) for frame in frames]])
     varying = (poses != source).any(axis=0)
     x, y = CUPS[slug]
@@ -55,8 +55,8 @@ def static_view(game, slug):
     return offset, ball.on_screen, ball.x, ball.y, image.tobytes()
 
 
-def check_view(game, slug):
-    poses, attrs, _ = course_art(slug)
+def check_view(game, slug, night=False):
+    poses, attrs, _ = course_art(slug, night)
     offset = game.memory[0xff42]
     # Skip the two fixed HUD rows. Partial terrain rows at each viewport edge
     # can be mid-transfer, so test the complete rows currently on screen.

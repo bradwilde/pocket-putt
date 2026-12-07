@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "38d9a9c1-7125-5cb1-b1c4-c9221350b08c",
+  "_index": 52,
+  "type": "PUTTING",
+  "name": "Pelican Bay 16 / Salt Marsh",
+  "symbol": "scene_pelican16",
+  "x": 1536,
+  "y": 1800,
+  "width": 20,
+  "height": 31,
+  "backgroundId": "ecdd3eff-966a-551a-b452-b266698be864",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "55eac3a2-b005-519b-8075-7da59bdb4b8a",
+    "01cdf08e-0a06-5af0-be93-9cb0b52712a7",
+    "e449f859-2dae-59be-81ca-146e1eb7f4eb",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "ecb477b5-db81-5211-b370-ad941c4ca9ad",
+    "b1732712-1bec-5363-8672-e8bbccf48242"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "0026c+"
+}

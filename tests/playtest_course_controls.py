@@ -1,4 +1,4 @@
-"""Exercise canceled charges, bank guides and buffered hole advances on all 36 holes."""
+"""Exercise canceled charges, bank guides and buffered hole advances on all 54 holes."""
 from io import BytesIO
 from math import dist
 from pathlib import Path
@@ -9,6 +9,7 @@ from pyboy import PyBoy
 from back_nine_routes import QUICK_ROUTES as BACK_ROUTES
 from front_nine_routes import QUICK_ROUTES as FRONT_ROUTES
 from magnolia_routes import QUICK_ROUTES as MAGNOLIA_ROUTES
+from pelican_routes import QUICK_ROUTES as BAY_ROUTES
 from round_start import choose_round
 from course_view import static_view
 
@@ -17,6 +18,7 @@ sys.path.insert(0, str(ROOT / "design"))
 from back_nine import HOLES as BACK
 from championship import HOLES as FRONT
 from magnolia import HOLES as MAGNOLIA
+from pelican import HOLES as BAY
 
 
 def tap(game, key, held=3, settle=6):
@@ -78,19 +80,21 @@ def check_controls(game, hole, scrolling):
     game.load_state(checkpoint)
 
 
-def play_course(rom, holes, routes, magnolia):
+def play_course(rom, holes, routes, course):
     game = PyBoy(str(rom), window="null", ram_file=BytesIO(bytes(32768)),
                  sound_emulated=True, sound_volume=100)
     game.set_emulation_speed(0)
     try:
         game.tick(180)
         tap(game, "start", settle=20)
-        choose_round(game, magnolia=magnolia, round_index=2)
+        if course == 2:
+            tap(game, "left", settle=25)
+        choose_round(game, magnolia=course == 1, round_index=2)
         game.tick(145)
         for i, (hole, route) in enumerate(zip(holes, routes, strict=True)):
             game.tick(90)  # Let the incoming scene finish its palette fade.
             assert point(game, 0) == hole.tee, (hole.name, "wrong tee after buffered A")
-            check_controls(game, hole, scrolling=magnolia or i != 0)
+            check_controls(game, hole, scrolling=course != 0 or i != 0)
             for j, (turn, power) in enumerate(route):
                 for _ in range(abs(turn)):
                     tap(game, "right" if turn > 0 else "left")
@@ -116,7 +120,7 @@ def play_course(rom, holes, routes, magnolia):
                         elif frame == sunk + 4:
                             game.button_release("a")
                     pcm = game.sound.ndarray[:game.sound.raw_buffer_head // 2]
-                    if (game.memory[0xff26] & 7) == 7 and int(pcm.max()) - int(pcm.min()) > 1:
+                    if (game.memory[0xff26] & 7) == 7 and game.memory[0xff17] == 0xa3 and int(pcm.max()) - int(pcm.min()) > 1:
                         chord_frames += 1
                         assert point(game, 0) is None, (hole.name, "fanfare crossed into next tee")
                 assert sunk is not None and chord_frames >= 30, (hole.name, "cup audio", chord_frames)
@@ -133,6 +137,7 @@ def play_course(rom, holes, routes, magnolia):
 
 if __name__ == "__main__":
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/PocketPutt.gbc"
-    play_course(path, FRONT + BACK, FRONT_ROUTES + BACK_ROUTES, False)
-    play_course(path, MAGNOLIA, MAGNOLIA_ROUTES, True)
-    print("Verified canceled charges, bank sight, audible cup celebrations and advance timing on all 36 holes.")
+    play_course(path, FRONT + BACK, FRONT_ROUTES + BACK_ROUTES, 0)
+    play_course(path, MAGNOLIA, MAGNOLIA_ROUTES, 1)
+    play_course(path, BAY, BAY_ROUTES, 2)
+    print("Verified canceled charges, bank sight, audible cup celebrations and advance timing on all 54 holes.")

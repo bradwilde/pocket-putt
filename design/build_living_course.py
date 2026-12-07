@@ -18,10 +18,11 @@ PALETTES = {p["id"]: p["colors"] for p in (
     json.loads(f.read_text()) for f in (ROOT / "project/palettes").glob("*.gbsres")
 )}
 PHASES = 8
+BAY = json.loads((ROOT / "design/pelican_landmarks.json").read_text())
 
 
 def holes():
-    for part in ("championship", "back_nine", "magnolia_front", "magnolia_back"):
+    for part in ("championship", "back_nine", "magnolia_front", "magnolia_back", "pelican_front", "pelican_back"):
         for line in (DEST / (part + "_info.inc")).read_text().splitlines():
             data = re.search(r"{(.*), (\w+)_rows}", line)
             if data:
@@ -86,7 +87,7 @@ def breeze(frame, a, attrs, cx, cy, first, p):
 def ripple(frame, a, attrs, patterns, slug, p):
     ink = 6 if slug in ("sideboard", "switchback") else 7
     if slug not in ("sideboard", "switchback", "tidepool", "lockgate", "eclipse",
-                    "viaduct", "cascade", "sawmill", "lantern") and not slug.startswith("magnolia"):
+                    "viaduct", "cascade", "sawmill", "lantern") and not slug.startswith(("magnolia", "pelican")):
         return
     if slug == "sideboard":
         d = ImageDraw.Draw(frame)
@@ -187,8 +188,53 @@ def windmill(frame,p):
     d.point((23,38), fill=0)
 
 
+def harbor(frame, slug, p):
+    # All details travel with the landmark if a new routing shifts the shore.
+    stamp = BAY[slug]["primary"]
+    key,x,y = stamp["key"],stamp["x"],stamp["y"]
+    d = ImageDraw.Draw(frame)
+    if key == "crab":
+        for dx in (17,25):
+            # The crab looks both ways before blinking.
+            d.ellipse((x+dx-2,y+5,x+dx+2,y+11),0)
+            if p == 6:
+                d.line((x+dx-2,y+8,x+dx+2,y+8),3)
+            else:
+                u=x+dx+(-1,-1,-1,0,1,1,0,0)[p]
+                d.ellipse((u-1,y+6,u+1,y+10),3)
+                d.point((u,y+7),0)
+    elif key == "surf":
+        # Foam pulls away from the lip, then collapses into the barrel.
+        for dx,dy in ((23,5),(30,3),(39,4),(43,8)):
+            phase=(p+dx)%8
+            d.point((x+dx+phase//2,y+dy-3+phase*phase//8),0)
+        for j in range(3):
+            u=(p+j*3)%8
+            d.line((x+35+u,y+9+u+j,x+37+u,y+10+u+j),1)
+    elif key in ("fort","pier","club","wreck"):
+        # Red pennants attached to the flagpole, above the roof line.
+        left,top,width,height={"fort":(36,0,9,6),"pier":(41,0,10,5),
+                              "club":(19,0,7,3),"wreck":(37,2,12,6)}[key]
+        for dx in range(1,width):
+            xx=x+left+dx
+            ys=[yy for yy in range(y+top,y+top+height) if frame.getpixel((xx,yy))==1]
+            lift=round(sin(p*pi/4-dx*.54)*dx/width)
+            for yy in ys: d.point((xx,yy),2)
+            for yy in ys: d.point((xx,max(y,yy+lift)),1)
+    elif key in ("reef","arch","mangrove"):
+        # Pearl bubbles rise clear of the reef in staggered pairs.
+        for j in range(3):
+            u=(p+3*j)%8
+            xx=x+4+j*6+(u//2)%2
+            yy=y+10-u
+            if frame.getpixel((xx,yy))==2:
+                d.point((xx,yy),0 if u<6 else 1)
+                if u==4: d.point((xx+1,yy),1)
+
+
 def landmark(frame,slug,p):
     d = ImageDraw.Draw(frame)
+    if slug in BAY: harbor(frame,slug,p)
     if slug == "sideboard":
         windmill(frame,p)
     if slug == "sawmill":
@@ -253,13 +299,16 @@ def canonical(data):
 def flutter_site(a,attrs,patterns,slug,x,y):
     # A pair of adjacent, unshared foliage tiles at the tee end. Favor dark
     # leaves with open space so the wings will still read on a small display.
-    if slug in ("sideboard","foundry","quarry"):
-        return None
+    if slug in BAY:
+        patch = BAY[slug]["gleam"]
+        return patch["y"]//8*20 + patch["x"]//8
     candidates = []
     for k in range(2*20,len(attrs)-1):
         if k%20 >=19 or k//20<3 or k//20>=a.height//8-1: continue
         if abs(k%20*8-x)<24 and abs(k//20*8-y)<32: continue
-        if attrs[k]!=4 or attrs[k+1]!=4: continue
+        if slug == "sideboard" and k//20 < 9: continue
+        inks = (5,7) if slug in ("foundry","quarry") else (4,)
+        if attrs[k] not in inks or attrs[k+1]!=attrs[k]: continue
         tiles = cell(a,k), cell(a,k+1)
         if any(len(patterns[canonical(t)])!=1 for t in tiles): continue
         light = sum(t.count(1)+t.count(0)*3 for t in tiles)
@@ -268,43 +317,164 @@ def flutter_site(a,attrs,patterns,slug,x,y):
     return min(candidates)[1] if candidates else None
 
 
-def flutter(frame,k,p,slug):
+def flutter(frame,k,p,slug,night):
     if k is None: return
-    x = k%20*8+(3,4,6,8,10,11,9,6)[p]
-    y = k//20*8+(4,3,2,3,4,5,5,4)[p]
+    x0,y0 = k%20*8,k//20*8
     d = ImageDraw.Draw(frame)
-    if slug in ("tidepool","viaduct","cascade","magnolia04","magnolia13","magnolia16"):
-        # A small white bird banking over the treetops.
-        x=k%20*8+(3,4,6,8,10,12,10,6)[p]
-        y=k//20*8+(4,3,3,3,4,4,5,5)[p]
-        wing=(-2,-1,0,1)[p%4]
-        d.line((x-3,y+wing,x-1,y,x,y+1,x+1,y,x+3,y+wing),fill=0)
-        d.point((x,y+2),fill=3)
+    if night:
+        # Asynchronous points of light with a one-pixel bloom at peak.
+        for i in range(3):
+            q = (p+3*i)%8
+            if q>=6: continue
+            x=x0+2+i*5+(0,1,1,1,0,-1)[q]
+            y=y0+2+(i%2)*3+(1,0,-1,0,1,1)[q]
+            if q==2:
+                d.line((x-1,y,x+1,y),1)
+                d.line((x,y-1,x,y+1),1)
+            d.point((x,y),0 if q in (1,2,3,4) else 1)
         return
-    d.point((x,y),fill=3)
-    d.point((x,y+1),fill=3)
+    x = x0+(3,4,6,8,10,11,9,6)[p]
+    y = y0+(4,3,2,3,4,5,5,4)[p]
+    if slug in BAY and int(slug[-2:])%3 == 0:
+        # A turtle paddles past, leaving a two-point wake.
+        x=x0+4+p
+        y=y0+4-int(p in (1,2,5,6))
+        d.ellipse((x-2,y-1,x+1,y+1),3)
+        d.line((x-1,y-1,x,y-1),1)
+        for side in (-1,1):
+            d.point((x+(0,1,0,-1)[p%4],y+side*2),3)
+            d.point((x-4,y+side),1)
+        d.point((x+2,y),3)
+        return
+    if slug in BAY and int(slug[-2:])%3 == 2:
+        # Flying fish breaks the surface and splashes back in.
+        x=x0+2+round(p*11/7)
+        y=y0+(5,4,3,2,2,3,4,5)[p]
+        d.line((x-2,y0+6,x+2,y0+6),1)
+        if 0<p<7:
+            d.line((x-1,y,x+1,y),0)
+            d.line((x-1,y+1,x+1,y+1),3)
+            d.point((x-2,y-1),0)
+            d.point((x-2,y+1),0)
+        else:
+            d.line((x-2,y-2,x,y,x+2,y-2),0)
+        return
+    if slug in BAY or slug in ("tidepool","viaduct","cascade","magnolia04","magnolia13","magnolia16"):
+        # A gull banks just above its reflection, then glides off.
+        x=x0+3+round(p*9/7)
+        y=y0+(3,3,3,3,4,4,3,3)[p]
+        wing=(-2,-1,0,1,0,-1,-2,-2)[p]
+        d.line((x-2,y0+6,x+1,y0+6),3)
+        d.line((x-3,y+wing,x-2,y+wing,x,y+1,x+2,y+wing,x+3,y+wing),0)
+        d.line((x-1,y+1,x+1,y+1),0)
+        d.point((x+1,y+2),3)
+        return
+    if slug in ("orchard","apiary","magnolia02","magnolia07","magnolia14","magnolia17"):
+        # A cottontail pauses, flicks an ear and hops through the grass.
+        x=x0+3+(0,0,0,1,3,6,8,8)[p]
+        y=y0+(6,6,6,5,4,5,6,6)[p]
+        d.line((x-2,y0+7,x+2,y0+7),3)
+        d.ellipse((x-2,y-2,x+1,y),0)
+        d.rectangle((x,y-3,x+2,y-1),0)
+        d.point((x+2,y-2),3)
+        d.line((x,y-3,x-int(p in (1,2,3)),max(y0,y-5)),0)
+        d.point((x-3,y-1),0)
+        return
     for side in (-1,1):
-        d.point((x+side,y),fill=0)
-        if p%2:
-            d.point((x+side,y-1),fill=0)
-            d.point((x+2*side,y-1),fill=0)
-            d.point((x+side,y+1),fill=1)
+        w=1 if p%2 else 3
+        d.line((x+side,y,x+w*side,y-2),0,1)
+        d.line((x+side,y,x+w*side,y-1),0)
+        d.line((x+side,y+1,x+min(2,w)*side,y+2),1)
+    d.line((x,y-1,x,y+1),3)
 
 
-def animate(slug,x,y):
+def dusk(frame,slug,p):
+    d=ImageDraw.Draw(frame)
+    # Architecture coordinates in the original paintings, in world pixels.
+    windows={
+        "station":[(14,107),(18,107),(22,107)],
+        "clubhouse":[(10,231),(14,231),(25,231),(31,231)],
+        "magnolia01":[(108,167),(118,167),(121,167),(130,167)],
+        "magnolia18":[(x,y) for y in (45,55) for x in (12,15,22,25,49,52,59,62)],
+        "pelican04":[(115,213),(122,213)],
+        "pelican18":[(17,193),(22,193),(26,193),(24,202),(28,202),(37,202)]
+    }
+    for i,(x,y) in enumerate(windows.get(slug,())):
+        if slug in BAY:
+            stamp=BAY[slug]["primary"]
+            x+=stamp["x"]-(104 if slug=="pelican04" else 4)
+            y+=stamp["y"]-(191 if slug=="pelican04" else 178)
+        d.rectangle((x,y,x+1,y+2),0)
+        d.point((x,y+2), 1 if (p+i*3)%8 in (0,1) else 0)
+    lamps={"lantern":[(30,92),(68,100),(140,147),(20,195)],
+           "tidepool":[(15,63)],"pelican02":[(19,24),(43,45)]}
+    for i,(x,y) in enumerate(lamps.get(slug,())):
+        if slug=="pelican02":
+            x+=BAY[slug]["primary"]["x"]-8
+            y+=BAY[slug]["primary"]["y"]-21
+        r=1+int((p+i*2)%8 in (2,3,4))
+        d.ellipse((x-r,y-r,x+r,y+r),1)
+        d.line((x,y-1,x,y+1),0)
+        d.line((x-1,y,x+1,y),0)
+    if slug=="pelican01":
+        # The Fresnel lens rotates past three separated panes.
+        x0,y=BAY[slug]["primary"]["x"],BAY[slug]["primary"]["y"]+10
+        for i,x in enumerate((x0+13,x0+18,x0+23)):
+            d.rectangle((x,y,x+2,y+4), 0 if abs(i*2+1-p)<2 else 1)
+        x=x0+12+p*2
+        d.line((x,y+1,x,y+3),0)
+        d.line((x-1,y+2,x+1,y+2),0)
+
+
+def shade_strip(a,attrs,shared,site,slug,cx,cy):
+    # Keep moving shade off the putting line and away from the cup.
+    if slug == "sideboard": return []
+    choices=[]
+    for k in range(60,len(attrs)-3):
+        if k%20>17 or (site is not None and abs(k-site)<4): continue
+        if abs(k%20*8-cx)<32 and abs(k//20*8-cy)<25: continue
+        if attrs[k] not in ((7,) if slug in BAY else (4,)): continue
+        cells = [k,k+1,k+2]
+        if any(attrs[i]!=attrs[k] or len(shared[canonical(cell(a,i))])!=1 for i in cells): continue
+        # Prefer leaf banks. At the coast avoid shading white-painted ships.
+        glint=sum(cell(a,i).count(0) for i in cells)
+        choices.append((glint + abs(k//20*8-a.height//2)//4,k))
+    if not choices: return []
+    first=min(choices)[1]
+    return list(range(first,first+3))
+
+
+def shadow(frame,cells,p):
+    if not cells: return
+    left,top=cells[0]%20*8,cells[0]//20*8
+    # Scalloped cloud shadow crossing the trees. The first and last
+    # silhouettes sit just beyond the patch for a seamless return.
+    for y in range(1,7):
+        for x in range(24):
+            dx=x+7-p*5
+            if dx*dx+(y-4)**2*3>32 and (dx-4)**2+(y-3)**2*3>10: continue
+            pt=left+x,top+y
+            v=frame.getpixel(pt)
+            if v in (1,2) and ((x+y)%3 or abs(dx)<3): frame.putpixel(pt,v+1)
+
+
+def animate(slug,x,y,night=False):
     a,attrs,colors = read_hole(slug)
     patterns = defaultdict(list)
     for i in range(len(attrs)): patterns[cell(a,i)].append(i)
     shared = defaultdict(list)
     for dat,indices in patterns.items(): shared[canonical(dat)].extend(indices)
     site = flutter_site(a,attrs,shared,slug,x,y)
+    shade = shade_strip(a,attrs,shared,site,slug,x,y)
     frames = []
     for p in range(PHASES):
         frame = a.copy()
         breeze(frame,a,attrs,x,y,slug=="sideboard",p)
         ripple(frame,a,attrs,patterns,slug,p)
         landmark(frame,slug,p)
-        flutter(frame,site,p,slug)
+        if night: dusk(frame,slug,p)
+        else: shadow(frame,shade,p)
+        flutter(frame,site,p,slug,night)
         frames.append(frame)
     # GB Studio can reuse one tile in many locations. A reused tile is only
     # safe when every occurrence has exactly the same motion (e.g. water).
@@ -335,6 +505,13 @@ def generate():
     limit = 0
     for slug,x,y in holes():
         frames,attrs,colors,changes = animate(slug,x,y)
+        evening,_,_,after_dark = animate(slug,x,y,True)
+        a,_,_=read_hole(slug)
+        shared=defaultdict(list)
+        for i in range(len(attrs)): shared[canonical(cell(a,i))].append(i)
+        site=flutter_site(a,attrs,shared,slug,x,y)
+        visitors=[] if site is None else [site,site+1]
+        if site is None: print(slug,"no visitor")
         if slug == "sideboard":
             # The non-scrolling opener can page-flip its whole 6x6 mill,
             # keeping all blades in sync even if a putt interrupts staging.
@@ -343,15 +520,23 @@ def generate():
             mill_pixels = b"".join(pack(cell(f,k)) for f in frames for k in mill)
             changes = {k:seq for k,seq in changes.items() if k not in mill}
             banks[0].extend(mill_pixels)
-        pixels = b"".join(pack(seq[p]) for p in range(PHASES) for seq in changes.values())
+        # Both lighting states use the same cell order. Wildlife comes last
+        # so its two tiles can be restored between occasional visits.
+        keys=list(dict.fromkeys([*changes,*after_dark]))
+        if slug=="sideboard": keys=[k for k in keys if k not in mill]
+        keys=[k for k in keys if k not in visitors]+visitors
+        assert all(len(shared[canonical(cell(a,k))])==1 for k in visitors)
+        pixels=b"".join(pack(cell(f,k)) for f in frames+evening for k in keys)
+        pixels+=b"".join(pack(cell(a,k)) for k in visitors)
+        assert len(pixels)<=15700
         if len(banks[-1])+len(pixels)>15700: banks.append(bytearray())
         name = f"living_frames_{len(banks)-1}"
         entries.append(f"    {{ {name} + {len(banks[-1])}, living_cells + {len(coords)}, "
-                       f"BANK({name}), {len(changes)} }}, // {slug}")
-        coords.extend(changes)
+                       f"BANK({name}), {len(keys)}, {len(visitors)} }}, // {slug}")
+        coords.extend(keys)
         banks[-1].extend(pixels)
-        limit = max(limit,len(changes))
-        print(f"{slug:14} {len(changes):2} tiles  {len(pixels):5} bytes")
+        limit = max(limit,len(keys))
+        print(f"{slug:14} {len(keys):2} tiles  {len(pixels):5} bytes")
     header = "// Generated by design/build_living_course.py.\n"
     inc = header + f"enum {{ LIVING_CAPACITY = {limit}, LIVING_PHASES = {PHASES} }};\n"
     for n,bank in enumerate(banks):

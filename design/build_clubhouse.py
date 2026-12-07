@@ -58,11 +58,11 @@ BOOK_COLORS=[INK,TEAL,MINT,CREAM]
 PAGE_COUNT = len(HOLES) + 1
 
 
-def book_page(page, magnolia=False):
+def book_page(page, course=0):
     im=Image.new('L',(160,144),3)
     d=ImageDraw.Draw(im)
     d.rectangle((0,0,159,17),fill=0)
-    label(d,(7,5),'MAGNOLIA NATIONAL' if magnolia and page else 'COURSE BOOK',3,small=False)
+    label(d,(7,5),('COURSE BOOK','MAGNOLIA NATIONAL','PELICAN BAY')[course if page else 0],3,small=False)
     counter = f'{page+1}/{PAGE_COUNT}'
     label(d,(155 - len(counter)*5,6),counter,2)
     d.rectangle((0,128,159,143),fill=0)
@@ -79,9 +79,10 @@ def book_page(page, magnolia=False):
             label(d,(40,y),instruction,0)
         label(d,(8,118),'SELECT OPENS THIS BOOK',1)
         return im
-    if magnolia:
+    if course:
         from magnolia import HOLES as magnolia_holes
-        hole = magnolia_holes[page-1]
+        from pelican import HOLES as bay_holes
+        hole = (magnolia_holes if course == 1 else bay_holes)[page-1]
         label(d,(6,23),f'{page:02}',0,small=False)
         d.line((20,21,20,31),fill=1)
         label(d,(24,23),hole.name,0,small=len(hole.name) > 16)
@@ -139,9 +140,9 @@ def book_page(page, magnolia=False):
     return im
 
 
-def encode_page(index, magnolia=False):
+def encode_page(index, course=0):
     """Keep each page in the 128 background-only slots of each VRAM bank."""
-    artwork = book_page(index, magnolia)
+    artwork = book_page(index, course)
     tile_ids = {}
     tilemap = []
     for y in range(0, 144, 8):
@@ -164,11 +165,11 @@ def encode_book():
     # directly from ROM to VRAM and leave the ball, HUD and sprite memory alone.
     banks = [bytearray()]
     pages = []
-    # The two guides share the controls page. Store both sets of hole maps in order.
-    for index in range(2 * PAGE_COUNT - 1):
-        magnolia = index >= PAGE_COUNT
-        page = index - len(HOLES) if magnolia else index
-        data, count = encode_page(page, magnolia)
+    # All courses share one controls page.
+    for index in range(1 + 3 * len(HOLES)):
+        course = (index-1)//len(HOLES) if index else 0
+        page = index - course * len(HOLES)
+        data, count = encode_page(page, course)
         if len(banks[-1]) + len(data) > 16 * 1024:
             banks.append(bytearray())
         pages.append((len(banks) - 1, len(banks[-1]), count))

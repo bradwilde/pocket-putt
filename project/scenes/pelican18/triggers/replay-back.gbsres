@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 2,
+  "id": "aee43919-e071-5cce-b9f3-3fb45a76e50f",
+  "symbol": "trigger_pelican18_replay_back",
+  "prefabId": "",
+  "name": "Replay from hole 10",
+  "x": 1,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "674ced16-cb8e-55d3-be91-9d216c4e028e",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "e4f18612-d197-5ed6-9d19-80d821997ddb",
+        "x": {
+          "type": "number",
+          "value": 14
+        },
+        "y": {
+          "type": "number",
+          "value": 25
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

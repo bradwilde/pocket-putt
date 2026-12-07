@@ -1,4 +1,4 @@
-"""Browse the six pre-round leaderboards and verify that previewing never writes a score."""
+"""Browse the nine Classic pre-round leaderboards and verify that previewing never writes a score."""
 from io import BytesIO
 from pathlib import Path
 import struct
@@ -11,8 +11,8 @@ from round_start import static_title
 
 ROOT = Path(__file__).resolve().parents[1]
 SCORE_BANK = 3 * 8192
-OFFSETS = (0x200, 0x280, 0x300, 0x380, 0x400, 0x480)
-NAMES = ("OUT", "INN", "ALL", "TEE", "PIN", "CUP")
+OFFSETS = (0x200, 0x280, 0x300, 0x380, 0x400, 0x480, 0x900, 0x980, 0xa00)
+NAMES = ("OUT", "INN", "ALL", "TEE", "PIN", "CUP", "BAY", "SEA", "SUN")
 
 
 def check_back_timing(rom, held):
@@ -44,7 +44,7 @@ def playtest(rom, populated):
         for board, offset in enumerate(OFFSETS):
             entries = b"".join(struct.pack("<H3s", 25 + board + rank * 3, NAMES[board].encode())
                                for rank in range(5))
-            slot = bytes((0xc5, 5 + board, 0)) + entries + NAMES[board].encode()
+            slot = bytes((0xc5, 5 + board + (6 if board >= 6 else 0), 0)) + entries + NAMES[board].encode()
             start = SCORE_BANK + offset
             ram[start:start + len(slot)] = slot
     backing = BytesIO(ram)
@@ -77,7 +77,7 @@ def playtest(rom, populated):
         title = static_title(game)
         tap("start")
         images = set()
-        for course in range(2):
+        for course in range(3):
             if course:
                 tap("down")
             tap("a")
@@ -97,7 +97,7 @@ def playtest(rom, populated):
                     course, mode, "round selector changed when closing the board")
             tap("down")  # Return to Front Nine before choosing the other course.
             tap("b")
-        assert len(images) == 6, "Course and round headers must identify every board"
+        assert len(images) == 9, "Course and round headers must identify every board"
         tap("b")
         assert not ImageChops.difference(title, static_title(game)).getbbox(), "Title background/palettes changed"
         peaks = []
@@ -105,7 +105,7 @@ def playtest(rom, populated):
             game.tick(1, True, True)
             pcm = game.sound.ndarray[:game.sound.raw_buffer_head // 2]
             peaks.append(int(pcm.max()) - int(pcm.min()))
-        assert max(peaks) > 1, "The title music did not survive browsing the six boards"
+        assert max(peaks) > 1, "The title music did not survive browsing the nine boards"
     finally:
         backing.seek(0)
         game.stop(save=True, ram_file=backing)
@@ -118,4 +118,4 @@ if __name__ == "__main__":
         playtest(path, populated)
     for held in (1, 65):
         check_back_timing(path, held)
-    print("Verified six empty boards, thirty saved rankings, quick and held inputs, menu return, title music and read-only SRAM.")
+    print("Verified nine empty boards, forty-five saved rankings, quick and held inputs, menu return, title music and read-only SRAM.")

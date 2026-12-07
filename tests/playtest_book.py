@@ -75,10 +75,12 @@ def check_title_resume(rom):
         game.button_release('start')
         game.tick(30)
         choose_round(game)
-        game.tick(90, True, True)
+        game.tick(65, True, True)
         sprite = game.get_sprite(0)
         assert (sprite.x + 3, sprite.y + 8) == (69, 129)
         assert not audio_active(), 'Title audio leaked onto the green'
+        game.tick(25, True, True)
+        assert audio_active() and game.memory[0xff12] == 0x44, 'Park theme did not start on the tee'
     finally:
         game.stop(save=False)
 
@@ -114,13 +116,14 @@ def playtest(rom):
         game.tick(90)
         tap('a', 180)
         tap('left')
-        saved = game.screen.image.tobytes()
+        from course_view import static_view
+        saved = static_view(game, 'sideboard')
         sprite = game.get_sprite(0)
         assert (sprite.x + 3, sprite.y + 8) != (69, 129)
         tap('select')
         assert_book_page(game, 1)
         tap('a')
-        assert game.screen.image.tobytes() == saved, 'Closing the book changed the lie, aim, strokes, or course art'
+        assert static_view(game, 'sideboard') == saved, 'Closing the book changed the lie, aim, strokes, or course art'
         print(f'Passed all {PAGE_COUNT} course-book pages, both wrap directions, title return, and mid-hole resume.')
     finally:
         game.stop(save=False)

@@ -112,44 +112,75 @@ def check_sign_swing(rom):
         game.tick(160)
         check_loop("title")
         tap("start")
-        park = game.screen.image.convert("RGB")
+        park = static_title(game, menu=True)
         assert park.crop(header) != original.crop(header)
         tap("right")
-        magnolia = game.screen.image.convert("RGB")
-        assert park.crop((0, 16, 160, 96)) != magnolia.crop((0, 16, 160, 96))
-        tap("left")
-        assert game.screen.image.convert("RGB") == park, "Course card did not restore"
+        magnolia = static_title(game, menu=True)
+        tap("right")
+        bay = static_title(game, menu=True)
+        cards = (park, magnolia, bay)
+        panorama = (0, 16, 160, 80)
+        assert len({card.crop(panorama).tobytes() for card in cards}) == 3
+        tap("right")
+        assert static_title(game, menu=True) == park, "Course card did not wrap"
         tap("select")
-        assert game.screen.image.convert("RGB") != park, "Players setup did not open"
+        assert static_title(game, menu=True) != park, "Players setup did not open"
         tap("b")
-        assert game.screen.image.convert("RGB") == park, "Setup changed without saving"
+        assert static_title(game, menu=True) == park, "Setup changed without saving"
         tap("start")
-        assert game.screen.image.convert("RGB") != park, "Clubhouse did not open"
+        assert static_title(game, menu=True) != park, "Clubhouse did not open"
         tap("b")
-        assert game.screen.image.convert("RGB") == park, "Clubhouse did not close"
-        # Keep each illustrated course stationary through round selection.
-        # Compare the whole selector on return, including the top 16 pixels.
+        assert static_title(game, menu=True) == park, "Clubhouse did not close"
+        # Check all 48 native sky frames against the authored cloud positions.
+        # Every other pixel of the sky and postcard must remain unchanged.
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design"))
+        from build_postcard_sky import frames, PERIOD
         headings = set()
-        for card in (park, magnolia):
-            if card == magnolia:
+        for course, card in enumerate(cards):
+            if course:
                 tap("right")
+            expected = {pose: n for n, pose in enumerate(frames(course))}
+
+            def sky_pose():
+                assert list(game.memory[0, 0x9844:0x984a]) == list(range(192,198))
+                assert list(game.memory[1, 0x9844:0x984a]) == [2] * 6
+                return expected[bytes(game.memory[0, 0x8c00:0x8c60])]
+
+            current = sky_pose()
+            moves = []
+            for tick in range(940):
+                game.tick()
+                assert static_title(game, menu=True) == card, (course, tick, "scenery shifted")
+                pose = sky_pose()
+                if pose != current:
+                    assert pose == (current + 1) % PERIOD, (course, tick, "cloud skipped or reversed")
+                    if moves:
+                        assert 17 <= tick - moves[-1] <= 20, (course, tick, "cloud speed")
+                    moves.append(tick)
+                    current = pose
+                if len(moves) >= PERIOD:
+                    break
+            assert len(moves) == PERIOD, (course, "cloud pass")
             tap("a")
-            rounds = game.screen.image.convert("RGB")
-            panorama = (0, 16, 160, 80)
+            assert 1 <= (sky_pose() - current) % PERIOD <= 3, (course, "sky reset on A")
+            rounds = static_title(game, menu=True)
             assert rounds.crop(panorama) == card.crop(panorama)
             headings.add(rounds.crop((0, 0, 160, 16)).tobytes())
             for _ in range(3):
-                before = game.screen.image.convert("RGB")
+                before = static_title(game, menu=True)
                 assert before.crop(header) == rounds.crop(header)
+                phase = sky_pose()
                 game.tick(320)
-                assert game.screen.image.convert("RGB") == before, "Title animation leaked into round selection"
+                assert 16 <= (sky_pose() - phase) % PERIOD <= 18, (course, "rounds sky stopped")
+                assert static_title(game, menu=True) == before, "Round selection moved"
                 tap("a")
                 tap("b")
-                assert game.screen.image.convert("RGB") == before, "Leaderboard changed round selection"
+                assert static_title(game, menu=True) == before, "Leaderboard changed round selection"
+                sky_pose()
                 tap("down")
             tap("b")
-            assert game.screen.image.convert("RGB") == card, "Back changed the course card"
-        assert len(headings) == 2
+            assert static_title(game, menu=True) == card, "Back changed the course card"
+        assert len(headings) == 3
         tap("b")
         tap("select")
         tap("b")
@@ -226,7 +257,7 @@ def check_clubhouse(rom):
         press("right up")
         field(15, 12, "CEE")
         press("down left a")
-        match = screen()
+        match = static_title(game, menu=True)
         status = (0, 104, 160, 112)
         footer = (0, 114, 160, 144)
         assert match.crop(status) != solo.crop(status), "Saved multiplayer setup was not shown"
@@ -253,15 +284,15 @@ def check_clubhouse(rom):
                     game.tick(6)
                 game.button(key, delay=24)
                 game.tick(35)
-                assert screen() == match, (key, n, "Confirm did not stop on Choose Course")
+                assert static_title(game, menu=True) == match, (key, n, "Confirm did not stop on Choose Course")
         press("select down right a")
         stroke = screen()
         assert stroke.crop(status) != match.crop(status)
         assert stroke.crop(footer) == solo.crop(footer)
         press("select down right start")
-        assert screen() == match, "Switching back to match play left stale text"
+        assert static_title(game, menu=True) == match, "Switching back to match play left stale text"
         press("select right b")
-        assert screen() == match, "B committed an unwanted setup change"
+        assert static_title(game, menu=True) == match, "B committed an unwanted setup change"
         press("start")
         stats = screen()
         press("right")
@@ -337,4 +368,4 @@ if __name__ == "__main__":
     check_clouds(rom)
     check_sign_swing(rom)
     check_clubhouse(rom)
-    print("Passed cloud wrap, flag and sign motion, menu restores, clubhouse, saved audio, two bank-and-drop loops and five Start timings.")
+    print("Passed title and three postcard cloud loops, flag and sign motion, menu restores, clubhouse, saved audio, two bank-and-drop loops and five Start timings.")

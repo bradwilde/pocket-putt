@@ -36,6 +36,24 @@ static const feature_t layout[] = {
     {ROTOR, 114, 113, 0, 0}, // REDBUD
     {MILL_GATE, 44, 136, 0, 0}, // NANDINA
     {SAND, 120, 152, 0, 0}, // HOLLY
+    {SAND, 48, 113, 0, 0}, // FIRST LIGHT
+    {BRIDGE, 97, 94, 0, 0}, // TWIN BUOYS
+    {ROUGH, 52, 120, 0, 0}, // PALM KEY
+    {MILL_GATE, 76, 173, 0, 0}, // FISHERMANS PIER
+    {WATER, 71, 77, 0, 0}, // CONCH COVE
+    {SLOPE, 83, 119, 0, 0}, // CATAMARAN
+    {ROTOR, 74, 149, 0, 0}, // CRAB WALK
+    {TUNNEL, 91, 87, 71, 171}, // MANGROVES
+    {BRIDGE, 73, 118, 0, 0}, // MARINA
+    {SLOPE, 63, 130, 0, 0}, // SURF BREAK
+    {WATER, 62, 83, 0, 0}, // CORAL CUT
+    {MILL_GATE, 64, 172, 0, 0}, // FORT PELICAN
+    {SAND, 83, 127, 0, 0}, // SAND DOLLAR
+    {TUNNEL, 53, 168, 89, 92}, // THE WRECK
+    {ROTOR, 82, 119, 0, 0}, // SEA ARCH
+    {ROUGH, 112, 148, 0, 0}, // SALT MARSH
+    {BRIDGE, 49, 146, 0, 0}, // GULL POINT
+    {ROTOR, 109, 138, 0, 0}, // BAY CLUB
 };
 static const uint8_t patterns[][96] = {
     {0,0,0,0,0,0,0,0,0,0,0,0,15,15,28,3,28,3,28,3,15,15,1,1,1,1,1,1,3,2,3,3,0,0,56,0,124,68,124,68,68,124,60,60,255,255,126,231,126,231,62,255,251,255,227,62,227,62,255,34,255,34,255,227,0,0,0,0,0,0,0,0,0,0,0,0,248,248,28,224,28,224,28,224,248,248,128,128,128,128,128,128,192,64,192,192},

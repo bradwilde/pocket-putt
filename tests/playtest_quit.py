@@ -38,12 +38,12 @@ def playtest(rom, course, mode, multiplayer):
         title = static_title(game)
         press("start")
         if course:
-            press("right")
+            press("right" if course == 1 else "left")
         if multiplayer:
             press("select right down down right a")  # Two golfers, Challenge.
-        card = game.screen.image.tobytes()
+        card = static_title(game, menu=True).tobytes()
         press("a " + "down " * mode)
-        rounds = game.screen.image.tobytes()
+        rounds = static_title(game, menu=True).tobytes()
         press("a a", 170)
         tee = hud()
         press("a", 160)
@@ -55,10 +55,10 @@ def playtest(rom, course, mode, multiplayer):
         assert hud() == tee, (case, "restart")
         press("start up a right a", 170)
         check_menu("rounds")
-        assert game.screen.image.tobytes() == rounds, (case, "round choice changed after quitting")
+        assert static_title(game, menu=True).tobytes() == rounds, (case, "round choice changed after quitting")
         press("b")
         check_menu("courses")
-        assert game.screen.image.tobytes() == card, (case, "course card changed")
+        assert static_title(game, menu=True).tobytes() == card, (case, "course card changed")
         press("b")
         check_menu("title")
         assert static_title(game) == title, (case, "title changed")
@@ -70,8 +70,8 @@ def playtest(rom, course, mode, multiplayer):
 
 if __name__ == "__main__":
     cart = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/PocketPutt.gbc"
-    for course in range(2):
+    for course in range(3):
         for mode in range(3):
             for multiplayer in (False, True):
                 playtest(cart, course, mode, multiplayer)
-    print("Passed cancel, resume, restart, quit and re-entry in 12 round configurations.")
+    print("Passed cancel, resume, restart, quit and re-entry in 18 round configurations.")

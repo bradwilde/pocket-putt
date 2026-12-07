@@ -20,7 +20,11 @@ static volatile record_save_t * const course_boards[] = {
     (volatile record_save_t *)0xa400, (volatile record_save_t *)0xa480,
     (volatile record_save_t *)0xa600, (volatile record_save_t *)0xa680,
     (volatile record_save_t *)0xa700, (volatile record_save_t *)0xa780,
-    (volatile record_save_t *)0xa800, (volatile record_save_t *)0xa880
+    (volatile record_save_t *)0xa800, (volatile record_save_t *)0xa880,
+    // Pelican follows the original twelve boards to preserve their save versions.
+    (volatile record_save_t *)0xa900, (volatile record_save_t *)0xa980,
+    (volatile record_save_t *)0xaa00, (volatile record_save_t *)0xaa80,
+    (volatile record_save_t *)0xab00, (volatile record_save_t *)0xab80
 };
 static volatile record_save_t *saves;
 static uint8_t save_version;
@@ -65,7 +69,8 @@ static uint8_t course_slot(const volatile record_save_t *slots, uint8_t version)
 }
 
 static void load_records(void) {
-    uint8_t board = course_id * 3u + round_mode + (challenge ? 6 : 0);
+    uint8_t board = round_mode + (course_id == COURSE_PELICAN ? (challenge ? 15 : 12) :
+                                  course_id * 3u + (challenge ? 6 : 0));
     uint8_t previous_bank = _current_ram_bank;
     SWITCH_RAM_BANK(SCORE_BANK, RAM_BANKS_ONLY);
     saves = course_boards[board];

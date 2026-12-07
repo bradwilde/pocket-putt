@@ -49,6 +49,24 @@
 #include "data/scene_magnolia16.h"
 #include "data/scene_magnolia17.h"
 #include "data/scene_magnolia18.h"
+#include "data/scene_pelican01.h"
+#include "data/scene_pelican02.h"
+#include "data/scene_pelican03.h"
+#include "data/scene_pelican04.h"
+#include "data/scene_pelican05.h"
+#include "data/scene_pelican06.h"
+#include "data/scene_pelican07.h"
+#include "data/scene_pelican08.h"
+#include "data/scene_pelican09.h"
+#include "data/scene_pelican10.h"
+#include "data/scene_pelican11.h"
+#include "data/scene_pelican12.h"
+#include "data/scene_pelican13.h"
+#include "data/scene_pelican14.h"
+#include "data/scene_pelican15.h"
+#include "data/scene_pelican16.h"
+#include "data/scene_pelican17.h"
+#include "data/scene_pelican18.h"
 #include "math.h"
 #include "angles.inc"
 #include "tour.h"
@@ -56,6 +74,7 @@
 #include "celebrations.h"
 #include "v2_menus.h"
 #include "living_course.h"
+#include "course_audio.h"
 #include "challenge.h"
 #include "shot_sounds.inc"
 #include "hole_jingle.inc"
@@ -69,6 +88,7 @@ static const uint8_t putt_lengths[POWER_LEVELS] = {30, 46, 64, 84, 104, 124, 144
 #include "championship_rails.h"
 #include "back_nine_rails.h"
 #include "magnolia_rails.h"
+#include "pelican_rails.h"
 
 typedef struct {
     uint8_t tee_x, tee_y, cup_x, cup_y, initial_angle, par;
@@ -83,6 +103,8 @@ static const hole_t courses[][COURSE_HOLES] = {{
 #include "back_nine_info.inc"
 }, {
 #include "magnolia_info.inc"
+}, {
+#include "pelican_info.inc"
 }};
 static const hole_t *hole;
 static uint8_t hole_index, rail_bank;
@@ -100,6 +122,13 @@ static const far_ptr_t hole_scenes[][COURSE_HOLES] = {{
     HOLE_SCENE(magnolia10), HOLE_SCENE(magnolia11), HOLE_SCENE(magnolia12),
     HOLE_SCENE(magnolia13), HOLE_SCENE(magnolia14), HOLE_SCENE(magnolia15),
     HOLE_SCENE(magnolia16), HOLE_SCENE(magnolia17), HOLE_SCENE(magnolia18)
+}, {
+    HOLE_SCENE(pelican01), HOLE_SCENE(pelican02), HOLE_SCENE(pelican03),
+    HOLE_SCENE(pelican04), HOLE_SCENE(pelican05), HOLE_SCENE(pelican06),
+    HOLE_SCENE(pelican07), HOLE_SCENE(pelican08), HOLE_SCENE(pelican09),
+    HOLE_SCENE(pelican10), HOLE_SCENE(pelican11), HOLE_SCENE(pelican12),
+    HOLE_SCENE(pelican13), HOLE_SCENE(pelican14), HOLE_SCENE(pelican15),
+    HOLE_SCENE(pelican16), HOLE_SCENE(pelican17), HOLE_SCENE(pelican18)
 }};
 extern uint8_t overlay_cut_scanline, return_to_round_menu;
 static uint8_t finished, intro, penalty, sight_count;
@@ -174,6 +203,7 @@ static void position(actor_t *actor, int16_t x, int16_t y) {
 
 #include "championship_obstacles.inc"
 #include "magnolia_obstacles.inc"
+#include "pelican_obstacles.inc"
 
 // An eight-row slice keeps the active contact data in WRAM. Ball and guide
 // share the cache, fetching a new slice only when they cross its boundary.
@@ -195,6 +225,7 @@ static uint8_t rail_at(int16_t x, int16_t y) {
     uint8_t eighth = (y & 127) >> 4;
     if (x < row->left + row->left_slope * (int16_t)eighth) return row->left_tangent;
     if (x > row->right + row->right_slope * (int16_t)eighth) return row->right_tangent;
+    if (course_id == COURSE_PELICAN) return pelican_face(hole_index, x, y);
     return course_id == COURSE_MAGNOLIA ? magnolia_face(hole_index, x, y) : championship_face(hole_index, x, y);
 }
 
@@ -286,7 +317,7 @@ static void charge_power_at(uint8_t tick) {
 
 enum { BANK_SPACING = 16, NEAR_SPACING = 5, SIGHT_STEPS_PER_FRAME = 6 };
 static trajectory_t sight_path;
-static uint8_t sight_dot, sight_gap, sight_spacing, sight_banks;
+static uint8_t sight_dot, sight_gap, sight_spacing, sight_banks, sight_dynamic;
 
 static void hide_sight(uint8_t first) {
     for (uint8_t i = first; i <= sight_count; i++) actors[i].flags |= ACTOR_FLAG_HIDDEN;
@@ -296,6 +327,9 @@ static void trace_sight(uint8_t steps) {
     while (sight_dot <= sight_count && steps--) {
         uint8_t bounced = advance_ball(&sight_path);
         if (challenge) {
+            // A changing hazard only invalidates a guide that reaches it.
+            if ((uint16_t)((sight_path.y >> 7) - feature.y + 8) < 16u &&
+                (uint16_t)((sight_path.x >> 7) - feature.x + 12) < 24u) sight_dynamic = TRUE;
             uint8_t effect=contact(&sight_path);
             if (effect==SPLASH) { hide_sight(sight_dot); sight_dot=sight_count+1; return; }
             if (effect==REBOUND) bounced=TRUE;
@@ -321,14 +355,15 @@ static void sight(void) {
         sight_dot = sight_count + 1;
         return;
     }
+    sight_dynamic = FALSE;
     sight_path = ball;
     sight_banks = bank_read;
     sight_spacing = bank_read ? BANK_SPACING : NEAR_SPACING;
     sight_gap = sight_spacing;
     sight_dot = 1;
-    // Poll the buttons between batches of the 96-pixel bank preview. Show
-    // the first marker immediately on a turn, and the full short sight.
-    uint8_t short_batch = state == CHARGE || hud_dirty;
+    // Limit the time between input polls on detailed shores and Challenge
+    // greens, where every preview pixel must also sample the obstacles.
+    uint8_t short_batch = state == CHARGE || hud_dirty || challenge || course_id == COURSE_PELICAN;
     if (short_batch || bank_read) {
         hide_sight(1);
         trace_sight(short_batch ? SIGHT_STEPS_PER_FRAME : BANK_SPACING);
@@ -451,6 +486,7 @@ static void roll_pixel(void) {
         if (effect==DEEP_SAND) remaining=remaining>3 ? remaining-3 : 1;
     }
     if (at_cup(&ball)) {
+        course_audio_stop();
         play_contact(cup_drop);
         fanfare_pending = career.sound;
         advance_requested = FALSE;
@@ -475,7 +511,9 @@ void putting_init(void) BANKED {
         if (current_scene.bank == scenes[hole_index].bank &&
             current_scene.ptr == scenes[hole_index].ptr) break;
     }
-    if (course_id == COURSE_MAGNOLIA)
+    if (course_id == COURSE_PELICAN)
+        rail_bank = hole_index < SIDE_HOLES ? BANK(pelican_front_rails) : BANK(pelican_back_rails);
+    else if (course_id == COURSE_MAGNOLIA)
         rail_bank = hole_index < SIDE_HOLES ? BANK(magnolia_front_rails) : BANK(magnolia_back_rails);
     else
         rail_bank = hole_index < SIDE_HOLES ? BANK(championship_rails) : BANK(back_nine_rails);
@@ -503,6 +541,7 @@ void putting_init(void) BANKED {
         sight_count=feature.kind==TUNNEL ? 4 : 5;
     }
     course_ambience_init(hole_index,career.lighting);
+    course_audio_init(hole_index);
     tee_angle = hole->initial_angle;
     strokes = 0;
     invalidate_hud();
@@ -542,6 +581,8 @@ void putting_update(void) BANKED {
         round_action(player_count>1 ? podium_update() : park_results_update());
         return;
     }
+    course_ambience_tick();
+    if (state != WIN) course_audio_tick();
     if (intro) {
         if (joy) { intro=0; update_view(TRUE); }
         else if (intro>1) --intro;
@@ -558,7 +599,14 @@ void putting_update(void) BANKED {
         uint8_t prior=phase;
         obstacle_tick();
         // Recalculate the dotted line when a moving face changes direction.
-        if (prior!=phase && state==AIM && sight_dot>sight_count && !joy) sight();
+        if (prior!=phase && sight_dynamic && state==AIM && sight_dot>sight_count && !joy) {
+            // Keep the previous dots visible while refreshing the path.
+            sight_path = ball;
+            sight_dot = 1;
+            sight_gap = sight_spacing;
+            sight_banks = bank_read;
+            sight_dynamic = FALSE;
+        }
     }
     if (state == WIN) {
         celebrate_tick();
@@ -567,7 +615,7 @@ void putting_update(void) BANKED {
         if (sfx_play_bank == SFX_STOP_BANK) {
             if (fanfare_pending) {
                 fanfare_pending = FALSE;
-                music_play_sfx(CURRENT_BANK, course_id==COURSE_PARK ? hole_jingle : magnolia_jingle, MUSIC_CH_1 | MUSIC_CH_2 | MUSIC_CH_3 | MUSIC_CH_4,
+                music_play_sfx(CURRENT_BANK, course_id==COURSE_PARK ? hole_jingle : course_id==COURSE_MAGNOLIA ? magnolia_jingle : pelican_jingle, MUSIC_CH_1 | MUSIC_CH_2 | MUSIC_CH_3 | MUSIC_CH_4,
                                MUSIC_SFX_PRIORITY_NORMAL);
             } else if (advance_requested) {
                 advance_requested = FALSE;
@@ -609,6 +657,7 @@ void putting_update(void) BANKED {
             if (INPUT_START_PRESSED) {
                 uint8_t action=v2_pause(hole_index);
                 if (action!=PAUSE_RESUME) {
+                    course_audio_stop();
                     round_action(action==PAUSE_RESTART ? RESULTS_REPLAY : RESULTS_MENU);
                     return;
                 }
@@ -655,8 +704,6 @@ void putting_update(void) BANKED {
         for (uint8_t i = travel>>6; i && state == ROLL; i--) roll_pixel();
         position(&PLAYER, ball.x >> 7, ball.y >> 7);
     }
-    if (state==AIM && !hud_dirty && !joy && !scouting && sight_dot>sight_count)
-        course_ambience_tick(career.sound);
     update_view(FALSE);
     if (hud_dirty) draw_hud();
 }

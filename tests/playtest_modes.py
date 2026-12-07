@@ -87,7 +87,7 @@ def playtest(rom):
         game.tick(180)
         title = static_title(game)
         tap("start", held=36)
-        card = game.screen.image.convert("RGB")
+        card = static_title(game, menu=True)
         tap("a")
         header = (0, 16, 160, 80)
         chooser = static_title(game, menu=True)

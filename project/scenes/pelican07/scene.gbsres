@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "98d4e992-9166-5759-b35f-3d4f1efa78be",
+  "_index": 43,
+  "type": "PUTTING",
+  "name": "Pelican Bay 07 / Crab Walk",
+  "symbol": "scene_pelican07",
+  "x": 1536,
+  "y": 1440,
+  "width": 20,
+  "height": 29,
+  "backgroundId": "9e9c29c9-28b4-53f4-b51e-af8026c1d49c",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "a08f0b02-cf80-5822-ac02-43d6d5b8ae33",
+    "71100ed6-ad73-50ad-acf1-f96ed755bd39",
+    "4891de62-69d0-5003-9806-3a7516d478bc",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "1949a85e-d4c0-5038-979a-dde1df175ad3",
+    "b1732712-1bec-5363-8672-e8bbccf48242"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00244+"
+}

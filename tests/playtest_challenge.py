@@ -70,13 +70,13 @@ def playtest(cart):
 # Clockwise aim clicks, charge frames and wait frames before aiming.
 CHALLENGE_ROUTES = (
     (  # Park front
-        ((-9, 90, 0),),
+        ((-10, 90, 0),),
         ((3, 90, 0), (-15, 90, 0), (51, 90, 0)),
         ((4, 90, 0), (1, 90, 0)),
         ((3, 42, 0), (-3, 54, 0)),
         ((3, 42, 0), (0, 78, 0), (-3, 78, 0), (3, 54, 0), (0, 2, 0)),
         ((15, 90, 0),),
-        ((16, 90, 0), (-20, 90, 0), (0, 90, 0)),
+        ((11, 18, 0), (0, 90, 0), (0, 30, 0)),
         ((0, 78, 0), (-15, 90, 0), (0, 54, 0)),
         ((-2, 90, 0), (0, 18, 0)),
     ),
@@ -86,7 +86,7 @@ CHALLENGE_ROUTES = (
         ((66, 78, 0), (0, 54, 0)),
         ((0, 90, 0), (5, 90, 0), (20, 90, 0), (0, 90, 0)),
         ((-9, 90, 0), (12, 66, 0), (0, 90, 0)),
-        ((4, 54, 0), (0, 90, 0)),
+        ((-30, 90, 0),),
         ((-1, 90, 0), (19, 90, 0), (0, 30, 0)),
         ((-4, 66, 0), (2, 90, 0), (-2, 90, 0), (0, 90, 0)),
         ((-6, 90, 0), (6, 90, 0), (2, 66, 0), (-4, 54, 0)),
@@ -97,19 +97,19 @@ CHALLENGE_ROUTES = (
         ((0, 2, 0), (0, 18, 0), (-1, 90, 0)),
         ((0, 90, 0), (0, 2, 0)),
         ((0, 18, 27), (0, 66, 0), (0, 42, 0), (1, 30, 0)),
-        ((2, 78, 36),),
-        ((1, 18, 27), (0, 30, 0), (-2, 42, 0), (0, 18, 0)),
+        ((-28, 90, 0),),
+        ((26, 42, 0), (6, 78, 0)),
         ((0, 78, 0), (20, 90, 0), (-12, 66, 0), (0, 90, 0)),
         ((-1, 90, 0), (0, 54, 0)),
     ),
     (  # Magnolia back
         ((5, 90, 0), (0, 54, 0)),
         ((-16, 90, 0), (0, 90, 0), (0, 90, 0)),
-        ((0, 66, 27), (0, 30, 0)),
+        ((4, 30, 0), (14, 90, 0)),
         ((-4, 90, 0), (5, 90, 0), (-20, 90, 0)),
         ((0, 18, 0), (4, 90, 0), (0, 90, 0)),
         ((14, 78, 0), (11, 90, 0), (-10, 78, 0)),
-        ((0, 66, 0), (0, 18, 0), (-1, 30, 0)),
+        ((1, 90, 0), (0, 2, 0)),
         ((0, 30, 0), (-2, 42, 0), (0, 42, 0), (0, 18, 0)),
         ((-2, 42, 0), (7, 66, 0), (-3, 66, 0), (-1, 78, 0)),
     ),
@@ -122,13 +122,16 @@ def play_round(cart, course, mode):
     from championship import HOLES as front
     from back_nine import HOLES as back
     from magnolia import HOLES as magnolia
-    holes = magnolia if course else front + back
-    routes = CHALLENGE_ROUTES[2*course] + CHALLENGE_ROUTES[2*course+1]
+    from pelican import HOLES as pelican
+    from pelican_routes import CHALLENGE_ROUTES as bay_routes
+    holes = (front + back, magnolia, pelican)[course]
+    routes = bay_routes if course == 2 else CHALLENGE_ROUTES[2*course] + CHALLENGE_ROUTES[2*course+1]
+    assert len(holes) == len(routes) == 18
     if mode != 2:
         holes = holes[mode*9:mode*9+9]
         routes = routes[mode*9:mode*9+9]
     total = sum(map(len, routes))
-    board = course*3+mode
+    board = (9 if course == 2 else course*3) + mode
     ram = BytesIO(bytes(32768))
     game = PyBoy(str(cart), window="null", ram_file=ram)
     game.set_emulation_speed(0)
@@ -140,8 +143,7 @@ def play_round(cart, course, mode):
     try:
         game.tick(180)
         keys = "start select down right start".split()
-        if course:
-            keys.append("down")
+        keys += ["down"] * course
         for key in keys + ["a"] + ["down"]*mode + ["a", "a"]:
             tap(key)
         game.tick(130)
@@ -169,14 +171,15 @@ def play_round(cart, course, mode):
     data = ram.getvalue()[3*8192:]
     slot = 0x600 + board*128
     assert data[slot:slot+8] == bytes((0xc5,11+board,0,total,0)) + b"AAA"
-    print("Magnolia" if course else "Park", ("Front", "Back", "All 18")[mode], total, "strokes")
+    assert data[0x900:0xa80] == bytes(0x180), "Challenge changed Pelican Classic scores"
+    print(("Park", "Magnolia", "Pelican Bay")[course], "Challenge", ("Front", "Back", "All 18")[mode], total, "strokes")
     assert data[0x200:0x500] == bytes(0x300), "Challenge changed Classic scores"
 
 
 if __name__ == "__main__":
     cart = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/PocketPutt.gbc"
     playtest(cart)
-    for course in range(2):
+    for course in range(3):
         for mode in range(3):
             play_round(cart, course, mode)
     print("Passed moving mill, slope, sand, water, sliding bridge, tunnel, rough and rotor.")

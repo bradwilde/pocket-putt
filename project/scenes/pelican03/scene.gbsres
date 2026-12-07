@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "28002455-c5ba-572f-951a-43fbd4787c20",
+  "_index": 39,
+  "type": "PUTTING",
+  "name": "Pelican Bay 03 / Palm Key",
+  "symbol": "scene_pelican03",
+  "x": 512,
+  "y": 1440,
+  "width": 20,
+  "height": 29,
+  "backgroundId": "f4cff0a4-d3bc-5111-8360-8f2fc4c5cbc3",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "98ccf563-b1da-5eee-aaf3-ff4151022718",
+    "3a0298f4-f501-5bda-a546-535defa04e0c",
+    "4891de62-69d0-5003-9806-3a7516d478bc",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "ecb477b5-db81-5211-b370-ad941c4ca9ad",
+    "b1732712-1bec-5363-8672-e8bbccf48242"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00244+"
+}

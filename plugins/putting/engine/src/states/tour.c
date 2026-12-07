@@ -12,24 +12,41 @@ uint16_t totals[4], cards[4][18];
 tour_stats_t career;
 static uint8_t ready, active, serial;
 
-// The two slots lie between Classic's high scores and the Challenge boards.
+// Bank 3, after all eighteen scoreboards. The old career stays at 0xa500.
 // Commit the tag last. An interrupted write leaves the older copy intact.
 typedef struct {
     uint8_t tag, version, serial;
     tour_stats_t data;
     uint8_t check;
 } career_save_t;
-static volatile career_save_t *const slots = (volatile career_save_t *)0xa500;
-static uint8_t checksum(const volatile career_save_t *save) {
+static volatile career_save_t *const slots = (volatile career_save_t *)0xac00;
+static uint8_t checksum(const volatile career_save_t *save, uint8_t length) {
     const volatile uint8_t *p = (const volatile uint8_t *)&save->data;
     uint8_t c = save->serial ^ 0x63;
-    for (uint8_t i=0; i<sizeof(tour_stats_t); ++i)
+    for (uint8_t i=0; i<length; ++i)
         c = ((c<<1) | (c>>7)) ^ p[i];
     return c;
 }
 static uint8_t valid(const volatile career_save_t *save) {
-    return save->tag == 0x9a && save->version == 1 && save->data.sound <= 1 &&
-           save->data.intros <= 1 && save->data.lighting < 3 && checksum(save) == save->check;
+    return save->tag == 0x9a && save->version == 2 && save->data.sound <= 1 &&
+           save->data.intros <= 1 && save->data.lighting < 3 && checksum(save, sizeof(tour_stats_t)) == save->check;
+}
+// 2.0 used six personal bests. Validate both 35-byte copies before
+// importing the counters, scores and five trailing settings/trophy bytes.
+static void import_v1(void) {
+    enum { PREFIX = 26, LENGTH = PREFIX + 5, STRIDE = LENGTH + 4 };
+    const volatile uint8_t *raw = (const volatile uint8_t *)0xa500;
+    uint8_t found = 0;
+    for (uint8_t slot=0; slot<2; ++slot, raw+=STRIDE) {
+        if (raw[0]!=0x9a || raw[1]!=1 || raw[3+PREFIX+1]>1 || raw[3+PREFIX+2]>1 ||
+            raw[3+PREFIX+3]>2 || checksum((const volatile career_save_t *)raw,LENGTH)!=raw[3+LENGTH])
+            continue;
+        if (found && (uint8_t)(raw[2]-serial)!=1) continue;
+        found=1;
+        serial=raw[2];
+        memcpy(&career, (const void *)(raw+3), PREFIX);
+        memcpy(&career.trophies, (const void *)(raw+3+PREFIX), LENGTH-PREFIX);
+    }
 }
 void tour_init(void) BANKED {
     if (ready) return;
@@ -44,7 +61,7 @@ void tour_init(void) BANKED {
         active = b && (!a || (uint8_t)(slots[1].serial - slots[0].serial)==1);
         serial = slots[active].serial;
         career = slots[active].data;
-    }
+    } else import_v1();
     SWITCH_RAM_BANK(old, RAM_BANKS_AND_FLAGS);
 }
 void tour_save(void) BANKED {
@@ -53,10 +70,10 @@ void tour_save(void) BANKED {
     active ^= 1;
     volatile career_save_t *save = slots + active;
     save->tag = 0;
-    save->version = 1;
+    save->version = 2;
     save->serial = ++serial;
     save->data = career;
-    save->check = checksum(save);
+    save->check = checksum(save, sizeof(tour_stats_t));
     save->tag = 0x9a;
     SWITCH_RAM_BANK(old, RAM_BANKS_AND_FLAGS);
 }
@@ -85,7 +102,8 @@ void tour_finish(void) BANKED {
     for (uint8_t h=ROUND_FIRST_HOLE; h<=ROUND_LAST_HOLE; ++h) par+=course_pars[h];
     career.trophies |= 1;
     if (round_mode == ROUND_ALL) career.courses |= 1u<<course_id;
-    if (career.courses == 3) career.trophies |= 16;
+    if ((career.courses & 3) == 3) career.trophies |= 16;
+    if (career.courses == 7) career.trophies |= 64;
     for (uint8_t p=0; p<player_count; ++p) {
         career.rounds=add(career.rounds,1);
         career.strokes=add(career.strokes,totals[p]);

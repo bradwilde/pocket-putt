@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 1,
+  "id": "9f7a3f8c-84b1-5735-b5c1-f3fa4f8634eb",
+  "symbol": "trigger_pelican18_replay_front",
+  "prefabId": "",
+  "name": "Replay from hole 01",
+  "x": 0,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "70bf3689-6976-5fb5-8e8a-4710e2373bda",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "13cefa96-250d-585f-b2c9-7f94eac02888",
+        "x": {
+          "type": "number",
+          "value": 5
+        },
+        "y": {
+          "type": "number",
+          "value": 20
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

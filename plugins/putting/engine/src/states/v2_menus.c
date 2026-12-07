@@ -19,7 +19,7 @@ typedef struct {
 } menu_page_t;
 #include "v2_menu_art.inc"
 
-enum { PARK_CARD, MAGNOLIA_CARD, PLAYERS, STATS, TROPHIES, BESTS, SETTINGS, PAUSED, CONFIRM };
+enum { PARK_CARD, MAGNOLIA_CARD, PELICAN_CARD, PLAYERS, STATS, TROPHIES, BESTS, SETTINGS, PAUSED, CONFIRM };
 enum { PAPER, ACTIVE, GOLD, MINT, BALL };
 enum { MAP_CELLS = 20 * 18, FONT_COUNT = 128 - FONT_START };
 
@@ -315,7 +315,7 @@ static void settings(void) {
 }
 
 static const char * const medals[] = {
-    "FINISH A ROUND", "BREAK PAR", "HOLE IN ONE", "MAGNOLIA 18 <PAR", "PLAY BOTH 18S", "WIN MULTIPLAYER"
+    "FINISH A ROUND", "BREAK PAR", "HOLE IN ONE", "MAGNOLIA 18 <PAR", "PARK + MAGNOLIA", "WIN MULTIPLAYER", "ALL THREE 18S"
 };
 
 static void stat(uint8_t y, const char *key, uint16_t value) {
@@ -334,17 +334,17 @@ static void clubhouse_page(uint8_t screen) {
         stat(12, "ACES", career.aces);
         stat(14, "GAME WINS", career.wins);
     } else if (screen == TROPHIES) {
-        for (uint8_t i = 0; i < 6; ++i) {
+        for (uint8_t i = 0; i < 7; ++i) {
             uint8_t won = career.trophies & (1u << i);
-            text(1, 4 + i * 2, won ? "*" : "-", won ? BALL + 2 : MINT);
-            text(3, 4 + i * 2, medals[i], won ? GOLD : PAPER);
+            text(1, 3 + i * 2, won ? "*" : "-", won ? BALL + 2 : MINT);
+            text(3, 3 + i * 2, medals[i], won ? GOLD : PAPER);
         }
     } else {
-        text(3, 4, "CLASSIC SCORES", GOLD);
-        text(2, 6, "POCKET PARK", MINT);
-        text(2, 11, "MAGNOLIA NATIONAL", MINT);
-        for (uint8_t i = 0; i < 6; ++i) {
-            uint8_t y = i < 3 ? 7 + i : 9 + i;
+        text(2, 4, "POCKET PARK", MINT);
+        text(2, 8, "MAGNOLIA NATIONAL", MINT);
+        text(2, 12, "PELICAN BAY", MINT);
+        for (uint8_t i = 0; i < 9; ++i) {
+            uint8_t y = 5 + i + i / 3;
             text(2, y, i % 3 == 0 ? "FRONT" : i % 3 == 1 ? "BACK" : "ALL 18", PAPER);
             if (career.best[i] && career.best[i] != 65535u) number(17, y, career.best[i], GOLD);
             else text(16, y, "--", PAPER);

@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "dd9d8579-fe41-5448-883b-5bd68cc598d1",
+  "_index": 48,
+  "type": "PUTTING",
+  "name": "Pelican Bay 12 / Fort Pelican",
+  "symbol": "scene_pelican12",
+  "x": 512,
+  "y": 1800,
+  "width": 20,
+  "height": 31,
+  "backgroundId": "2d5aab80-9bf2-5fd5-bc87-a8ec40cca26a",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "a08f0b02-cf80-5822-ac02-43d6d5b8ae33",
+    "71100ed6-ad73-50ad-acf1-f96ed755bd39",
+    "e449f859-2dae-59be-81ca-146e1eb7f4eb",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "1949a85e-d4c0-5038-979a-dde1df175ad3",
+    "b1732712-1bec-5363-8672-e8bbccf48242"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "0026c+"
+}

@@ -6,13 +6,12 @@
 #include "data_manager.h"
 #include "palette.h"
 #include "fade_manager.h"
-#include "music_manager.h"
 #include "park_results.h"
 
 typedef struct {
     const uint8_t *frames;
     const uint16_t *cells;
-    uint8_t bank, count;
+    uint8_t bank, count, visitors;
 } living_scene_t;
 #include "living_frames.inc"
 
@@ -20,8 +19,9 @@ typedef struct {
 // Resolve once per load, from the entire scene rather than the visible map.
 static uint8_t tile_ids[LIVING_CAPACITY], tile_banks[LIVING_CAPACITY];
 static const living_scene_t *scene_art;
-static const uint8_t *pixels;
-static uint8_t staged, pose, hold, chirp_delay, night, mill_row, mill_first;
+static const uint8_t *pixels, *first_frame, *resting;
+static uint8_t visit_phase, night;
+static uint8_t staged, pose, hold, mill_row, mill_first;
 static const uint8_t *sails;
 
 // Read fresh native colors on every restore instead of repeatedly tinting
@@ -55,26 +55,16 @@ static void light_course(uint8_t light) {
                     b += 2;
                 }
             }
+            // Window glass, blossoms and fireflies share the brightest ink.
+            // Keep the rail, HUD and flag ramps independent of this glow.
+            if (light == 2 && (i == 16 || i == 24 || (i == 20 && course_id != COURSE_PELICAN))) {
+                r = 31; g = i == 16 ? 29 : 25; b = i == 16 ? 14 : 11;
+            }
             colors[i] = CGB_COLOR(r,g,b);
         }
     }
     if (!fade_timer) set_bkg_palette(1, 7, (const palette_color_t *)(BkgPalette + 1));
 }
-
-// Quiet channel-two calls, preemptible by a putt, a bounce or the cup.
-#define NOTE(t, pitch, vol) ((uint8_t)(((t)-1u)*16u+1u)), 0x79, ((uint8_t)(128u-(t))), (vol), \
-                            ((uint8_t)((pitch)&255u)), ((uint8_t)(0xc0u|((pitch)>>8)))
-static const uint8_t warbler[] = {
-    NOTE(6,1964,0x21), NOTE(6,1976,0x31), NOTE(9,1983,0x21), 0xf0,
-    NOTE(7,1973,0x21), NOTE(8,1967,0x21), 0x01,0x07
-};
-static const uint8_t robin[] = {
-    NOTE(8,1952,0x31), NOTE(10,1962,0x21), 0xf0, 0xf0,
-    NOTE(6,1970,0x21), NOTE(6,1979,0x21), NOTE(10,1973,0x21), 0x01,0x07
-};
-static const uint8_t cricket[] = {
-    NOTE(4,2001,0x21), 0x40, NOTE(4,2000,0x21), 0x40, NOTE(4,2001,0x21), 0x01,0x07
-};
 
 void course_ambience_init(uint8_t hole_index, uint8_t light) BANKED {
     scene_art = &living_scenes[course_id * COURSE_HOLES + hole_index];
@@ -84,16 +74,19 @@ void course_ambience_init(uint8_t hole_index, uint8_t light) BANKED {
         tile_ids[i] = ReadBankedUBYTE(image_ptr + k, image_bank);
         tile_banks[i] = (ReadBankedUBYTE(image_attr_ptr + k, image_attr_bank) >> 3) & 1;
     }
-    pixels = scene_art->frames;
-    pose = staged = hold = 0;
     night = light == 2;
-    chirp_delay = 30 + hole_index;
+    uint16_t stride = (uint16_t)scene_art->count << 7;
+    first_frame = scene_art->frames + (night ? stride : 0);
+    resting = scene_art->frames + stride * 2;
+    pixels = first_frame;
+    visit_phase = 0;
+    pose = staged = hold = 0;
     mill_row = 0;
     mill_first = TRUE;
     sails = living_frames_0;
 }
 
-void course_ambience_tick(uint8_t sound) BANKED {
+void course_ambience_tick(void) BANKED {
     if (hold) { --hold; return; }
     // The mill fills six rows on the fixed first hole. Upload a single
     // hidden row per tick, so even a long shot midway through cannot leave
@@ -119,12 +112,19 @@ void course_ambience_tick(uint8_t sound) BANKED {
         return;
     }
     // Bounded transfers. The flag is always in the first batch and appears
-    // as a unit. A larger landmark streams over several idle frames.
+    // as a unit. A larger landmark streams over several frames.
     uint8_t count = scene_art->count;
-    uint8_t budget = 6;
+    uint8_t budget = 5;
+    uint8_t end = count - scene_art->visitors;
     do {
+        // Defer at the end of VBlank so a partially uploaded animal or
+        // flag cannot be scanned out on the next frame.
+        while (LY_REG >= 145) {}
+        const uint8_t *src = pixels;
+        if (!night && visit_phase && staged >= end)
+            src = resting + ((staged - end) << 4);
         VBK_REG = tile_banks[staged];
-        SetBankedBkgData(tile_ids[staged++], 1, pixels, scene_art->bank);
+        SetBankedBkgData(tile_ids[staged++], 1, src, scene_art->bank);
         pixels += 16;
     } while (staged < count && --budget);
     VBK_REG = 0;
@@ -134,14 +134,8 @@ void course_ambience_tick(uint8_t sound) BANKED {
     mill_row = 0;
     if (++pose == LIVING_PHASES) {
         pose = 0;
-        pixels = scene_art->frames;
+        pixels = first_frame;
+        visit_phase = (visit_phase + 1) & 3;
         sails = living_frames_0;
-    }
-    if (!--chirp_delay) {
-        chirp_delay = 60 + ((uint8_t)sys_time & 31);
-        if (sound && sfx_play_bank == SFX_STOP_BANK) {
-            const uint8_t *call = night ? cricket : course_id == COURSE_MAGNOLIA ? robin : warbler;
-            music_play_sfx(CURRENT_BANK, call, MUSIC_CH_2, MUSIC_SFX_PRIORITY_MINIMAL);
-        }
     }
 }

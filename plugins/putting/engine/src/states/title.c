@@ -17,6 +17,7 @@
 #include "round_menu.inc"
 #include "title_swing.inc"
 #include "title_sky.h"
+#include "postcard_sky.h"
 
 enum { AT_TEE, ROLL_TO_RAIL, ROLL_TO_CUP, SINK };
 enum { TEE_X = 57, TEE_Y = 115, RAIL_X = 78, RAIL_Y = 119,
@@ -28,7 +29,7 @@ static uint8_t previous_cue, elapsed, leaving, choosing;
 uint8_t course_id, round_mode, return_to_round_menu;
 enum { ATTRACT, COURSES, ROUNDS, STANDINGS };
 
-enum { MENU_Y = 10, MENU_ROWS = 8, MENU_FIRST = 40, MENU_NORMAL = 8, MENU_SELECTED = 9 };
+enum { MENU_Y = 10, MENU_ROWS = 8, MENU_FIRST = 48, MENU_NORMAL = 8, MENU_SELECTED = 9 };
 static const palette_color_t selected_palette[4] = {
     RGB(31, 25, 9), RGB(4, 16, 13), RGB(2, 10, 9), RGB(1, 7, 7)
 };
@@ -110,12 +111,15 @@ static void open_rounds(void) {
     // Keep the selected course in place. A return from standings or a
     // finished/abandoned round first needs the postcard loaded again.
     if (choosing == COURSES) display_off();
-    else v2_course_background();
+    else {
+        v2_course_background();
+        postcard_sky_mount();
+    }
     choosing = ROUNDS;
     PLAYER.flags |= ACTOR_FLAG_HIDDEN;
     HIDE_SPRITES;
     VBK_REG = 1;
-    // The postcard illustration uses slots 0..39 here. Split at the
+    // The postcard illustration uses slots 0..47 here. Split at the
     // signed tile boundary and skip the title ball at 156.
     set_bkg_data(MENU_FIRST, 128 - MENU_FIRST, round_menu_tiles);
     set_bkg_data(128, 28, round_menu_tiles + (128 - MENU_FIRST) * 16u);
@@ -125,7 +129,7 @@ static void open_rounds(void) {
     fill_bkg_rect(0, 16, 20, 2, MENU_NORMAL);
     VBK_REG = 0;
     set_bkg_tiles(0, 0, 20, 2, round_menu_map + course_id * 40);
-    set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, round_menu_map + 80);
+    set_bkg_tiles(0, MENU_Y, 20, MENU_ROWS, round_menu_map + COURSE_COUNT * 40);
     set_bkg_palette(1, 1, selected_palette);
     paint_selection();
     DISPLAY_ON;
@@ -135,6 +139,7 @@ static void open_courses(void) {
     choosing = COURSES;
     PLAYER.flags |= ACTOR_FLAG_HIDDEN;
     v2_course_card();
+    postcard_sky_mount();
 }
 
 static void restore_title(void) {
@@ -200,13 +205,15 @@ void title_update(void) BANKED {
             return;
         } else if (INPUT_SELECT_PRESSED) {
             v2_players();
-            v2_course_card();
+            open_courses();
         } else if (INPUT_START_PRESSED) {
             v2_clubhouse();
-            v2_course_card();
+            open_courses();
         } else if (INPUT_PRESSED(J_UP | J_DOWN | J_LEFT | J_RIGHT)) {
-            course_id ^= 1;
-            v2_course_card();
+            if (INPUT_PRESSED(J_LEFT | J_UP))
+                course_id = course_id ? course_id - 1 : COURSE_COUNT - 1;
+            else if (++course_id == COURSE_COUNT) course_id = 0;
+            open_courses();
         }
     } else if (choosing == ROUNDS) {
         if (INPUT_B_PRESSED) {
@@ -243,6 +250,7 @@ void title_update(void) BANKED {
         // Keep map swaps on separate frames, after the LCD has passed them.
         if (staged_rows) drift_clouds();
     }
+    if (choosing == COURSES || choosing == ROUNDS) postcard_sky_tick();
     uint8_t cue = title_music_cue;
     if (cue != previous_cue) {
         previous_cue = cue;

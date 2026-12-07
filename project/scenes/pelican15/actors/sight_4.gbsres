@@ -1,0 +1,31 @@
+{
+  "_resourceType": "actor",
+  "id": "8bf5c403-bf0a-5b84-b452-4e9de901b634",
+  "_index": 3,
+  "symbol": "actor_pelican15_sight_4",
+  "prefabId": "",
+  "name": "Sight 4",
+  "coordinateType": "tiles",
+  "x": 6,
+  "y": 10,
+  "frame": 0,
+  "animate": false,
+  "spriteSheetId": "e45222aa-1f26-4727-a649-4663916c37b8",
+  "paletteId": "",
+  "direction": "down",
+  "moveSpeed": 1,
+  "animSpeed": 15,
+  "isPinned": true,
+  "persistent": false,
+  "collisionGroup": "",
+  "collisionExtraFlags": [
+    "solid"
+  ],
+  "prefabScriptOverrides": {},
+  "script": [],
+  "startScript": [],
+  "updateScript": [],
+  "hit1Script": [],
+  "hit2Script": [],
+  "hit3Script": []
+}

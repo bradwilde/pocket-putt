@@ -198,8 +198,8 @@ static void draw_summary(uint8_t first) {
     card_first = first;
     draw_page(SUMMARY);
     text_at(9, 2, mode_label(), ENAMEL);
-    if (course_id == COURSE_MAGNOLIA || first == SIDE_HOLES) {
-        uint8_t group = course_id == COURSE_PARK ? 0 : 1 + (first == SIDE_HOLES);
+    if (course_id != COURSE_PARK || first == SIDE_HOLES) {
+        uint8_t group = course_id == COURSE_PARK ? 0 : course_id * 2 - 1 + (first == SIDE_HOLES);
         uint8_t ids[7], attrs[7];
         memset(attrs, BANK_ONE | PAPER, sizeof(attrs));
         VBK_REG = 1;

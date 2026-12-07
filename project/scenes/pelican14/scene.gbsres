@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "3cb92530-d4f4-5e80-a94f-399e727e0f4f",
+  "_index": 50,
+  "type": "PUTTING",
+  "name": "Pelican Bay 14 / The Wreck",
+  "symbol": "scene_pelican14",
+  "x": 1024,
+  "y": 1800,
+  "width": 20,
+  "height": 30,
+  "backgroundId": "80d3a543-0824-52d8-87fe-f8e6c9ebaed3",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "55eac3a2-b005-519b-8075-7da59bdb4b8a",
+    "01cdf08e-0a06-5af0-be93-9cb0b52712a7",
+    "e449f859-2dae-59be-81ca-146e1eb7f4eb",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "1949a85e-d4c0-5038-979a-dde1df175ad3",
+    "b1732712-1bec-5363-8672-e8bbccf48242"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00258+"
+}

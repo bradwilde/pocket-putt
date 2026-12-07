@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "9303f0ab-851c-5ef0-9708-628aae173e18",
+  "_index": 38,
+  "type": "PUTTING",
+  "name": "Pelican Bay 02 / Twin Buoys",
+  "symbol": "scene_pelican02",
+  "x": 256,
+  "y": 1440,
+  "width": 20,
+  "height": 28,
+  "backgroundId": "4cb6b214-8970-5f68-930e-33c47ac1ce15",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "a08f0b02-cf80-5822-ac02-43d6d5b8ae33",
+    "71100ed6-ad73-50ad-acf1-f96ed755bd39",
+    "e449f859-2dae-59be-81ca-146e1eb7f4eb",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "1949a85e-d4c0-5038-979a-dde1df175ad3",
+    "3b1c54ee-2b29-5d2b-b324-e383948b00a9"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00230+"
+}

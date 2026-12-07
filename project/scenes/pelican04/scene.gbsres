@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "7353032c-3c8c-559f-bc51-40ceebe80dfe",
+  "_index": 40,
+  "type": "PUTTING",
+  "name": "Pelican Bay 04 / Fishermans Pier",
+  "symbol": "scene_pelican04",
+  "x": 768,
+  "y": 1440,
+  "width": 20,
+  "height": 31,
+  "backgroundId": "59c10717-0777-591c-88d3-029392a3456f",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "55eac3a2-b005-519b-8075-7da59bdb4b8a",
+    "01cdf08e-0a06-5af0-be93-9cb0b52712a7",
+    "e449f859-2dae-59be-81ca-146e1eb7f4eb",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "1949a85e-d4c0-5038-979a-dde1df175ad3",
+    "3b1c54ee-2b29-5d2b-b324-e383948b00a9"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "0026c+"
+}

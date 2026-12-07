@@ -10,13 +10,14 @@ static const uint16_t menu_colors[][32] = {
 static const menu_page_t pages[] = {
     {tour_art_0 + 0, BANK(tour_art_0), 250, 0},
     {tour_art_0 + 4720, BANK(tour_art_0), 257, 0},
-    {tour_art_0 + 9552, BANK(tour_art_0), 103, 1},
-    {tour_art_0 + 11920, BANK(tour_art_0), 66, 1},
-    {tour_art_0 + 13696, BANK(tour_art_0), 60, 1},
-    {tour_art_1 + 0, BANK(tour_art_1), 69, 1},
-    {tour_art_1 + 1824, BANK(tour_art_1), 51, 1},
-    {tour_art_1 + 3360, BANK(tour_art_1), 50, 1},
-    {tour_art_1 + 4880, BANK(tour_art_1), 50, 1},
+    {tour_art_0 + 9552, BANK(tour_art_0), 258, 0},
+    {tour_art_1 + 0, BANK(tour_art_1), 103, 1},
+    {tour_art_1 + 2368, BANK(tour_art_1), 66, 1},
+    {tour_art_1 + 4144, BANK(tour_art_1), 60, 1},
+    {tour_art_1 + 5824, BANK(tour_art_1), 66, 1},
+    {tour_art_1 + 7600, BANK(tour_art_1), 51, 1},
+    {tour_art_1 + 9136, BANK(tour_art_1), 50, 1},
+    {tour_art_1 + 10656, BANK(tour_art_1), 50, 1},
 };
 #define FONT_START 83
 static const uint8_t glyphs[] = {

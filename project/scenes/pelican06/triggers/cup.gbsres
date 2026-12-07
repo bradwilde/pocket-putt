@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "5edef57f-ded7-5fcd-93f0-837e649ed21c",
+  "symbol": "trigger_pelican06_cup",
+  "prefabId": "",
+  "name": "Next hole",
+  "x": 13,
+  "y": 5,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "55651f25-98c3-52ec-a9a2-1f16a1b0b8d2",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "98d4e992-9166-5759-b35f-3d4f1efa78be",
+        "x": {
+          "type": "number",
+          "value": 14
+        },
+        "y": {
+          "type": "number",
+          "value": 26
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

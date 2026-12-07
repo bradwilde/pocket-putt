@@ -1,4 +1,4 @@
-"""Draw the Pocket Putt 2.0 postcards and clubhouse screens in native CGB tiles."""
+"""Draw the Pocket Putt 2.1 postcards and clubhouse screens in native CGB tiles."""
 from functools import lru_cache
 from random import Random
 from PIL import Image, ImageDraw, ImageColor
@@ -18,7 +18,7 @@ SCREENS = (
     ('GAME SETUP', 'A / START  CONFIRM     B  BACK', 'balls'),
     ('CLUBHOUSE', '< > PAGE   A SETTINGS   B BACK', 'cup'),
     ('TROPHIES', '< > PAGE   A SETTINGS   B BACK', 'cup'),
-    ('PERSONAL BESTS', '< > PAGE   A SETTINGS   B BACK', 'cup'),
+    ('CLASSIC BESTS', '< > PAGE   A SETTINGS   B BACK', 'cup'),
     ('SETTINGS', '< > CHANGE      B DONE', 'flag'),
     ('PAUSED', 'A CHOOSE     B RESUME', 'flag'),
     ('CONFIRM', 'A CONFIRM     B CANCEL', 'flag'),
@@ -120,17 +120,86 @@ def scenic(magnolia):
         for j in range(3): oval(x+rng.randint(-3,3),y+rng.randint(-3,1),1,1,rng.choice([H,C]) if magnolia else L)
     return im
 
+def bay_card():
+    # Trade winds, a striped harbor light and the last two boats coming in.
+    im=Image.new('RGB',(160,64),S)
+    d=ImageDraw.Draw(im)
+    rng=Random(42)
+    for x,y in [(7,9),(66,11),(135,5),(155,14)]:
+        for dx,r in [(-7,3),(-2,5),(4,4),(9,2)]:
+            d.ellipse((x+dx-r,y-r,x+dx+r,y+1),C)
+        d.line((x-14,y+1,x+14,y+1),C)
+    d.ellipse((82,4,95,17),C)
+    for x,y in [(46,7),(53,4),(74,18)]:
+        d.line((x-3,y-1,x-2,y-1,x,y+1,x+2,y-1,x+3,y-1),D)
+    d.polygon([(0,25),(23,21),(38,25),(57,23),(74,27),(101,20),
+               (121,23),(151,18),(159,22),(159,31),(0,31)],T)
+    d.rectangle((0,28,159,63),W)
+    for y in range(29,63,4):
+        for x in range(-6,161,16):
+            u=x+((y*3)%13)
+            d.line((u,y,u+8,y,u+9,y-1,u+13,y-1),S)
+    for j in range(11):
+        x=89+rng.randrange(-9,8)
+        d.line((x,29+j*2,x+rng.randrange(2,8),29+j*2),B)
+    # Headland has a deep undercut and a foamy shoreline.
+    d.polygon([(82,36),(99,29),(122,25),(145,23),(159,24),(160,40),(138,39),(112,36)],D)
+    d.line((81,36,117,37,132,40,159,41),B,2)
+    d.polygon([(87,32),(103,26),(120,25),(143,20),(159,19),(159,32)],M)
+    d.rectangle((120,22,139,29),C,D)
+    d.polygon([(117,23),(124,17),(136,17),(143,23)],R,D)
+    for x in (126,133): d.rectangle((x,25,x+2,29),D)
+    d.polygon([(103,31),(108,10),(116,10),(121,31)],C,D)
+    for y in (14,22):
+        w=(y-6)//4+2
+        d.polygon([(112-w,y),(112+w,y),(113+w,y+3),(111-w,y+3)],R)
+    d.rectangle((110,27,113,31),D)
+    d.rectangle((108,6,116,10),G,D)
+    d.line((112,6,112,10),D)
+    d.rectangle((106,10,118,11),D)
+    d.polygon([(106,5),(112,1),(118,5)],R,D)
+    for x,y,h in [(59,39,15),(81,32,8)]:
+        d.line((x,y,x,y-h),D)
+        d.polygon([(x-1,y-h+1),(x-h//2,y-3),(x-1,y-3)],C)
+        d.polygon([(x+2,y-h+4),(x+2,y-3),(x+h//3,y-3)],C)
+        d.polygon([(x-h//2-1,y-2),(x+h//2,y-2),(x+h//2-3,y),(x-h//2+2,y)],D)
+        d.line((x-h//2,y+1,x+h//2,y+1),B)
+    d.polygon([(0,38),(21,38),(40,45),(53,52),(81,55),(117,53),(159,45),(159,64),(0,64)],C)
+    d.polygon([(0,39),(24,41),(46,51),(61,55),(101,57),(138,52),(159,47),(159,64),(0,64)],G)
+    for x,y in [(35,51),(39,53),(71,59),(98,60),(119,56),(126,55)]:
+        d.line((x,y,x+3,y),C)
+    def palm(x,y,h,side):
+        a,b=x+side*h//4,y-h
+        d.line((x,y,x+side*2,y-h//2,a,b),D,4)
+        d.line((x+1,y,x+side*2+1,y-h//2,a+1,b),G)
+        for u,v in [(-19,4),(-13,-8),(-7,12),(6,-9),(17,-5),(21,7),(10,12)]:
+            s=h/33; ax,ay=a+round(u*s),b+round(v*s)
+            m=(ax+a)//2
+            d.polygon([(a,b),(m,min(b,ay)-4),(ax,ay),(m,min(ay,b)+1)],D)
+            d.line((a,b,m,min(ay,b)-3,ax,ay),M)
+        d.ellipse((a-3,b,a+2,b+4),D)
+    palm(12,48,33,1)
+    palm(28,47,22,-1)
+    palm(151,54,27,-1)
+    for x in list(range(-3,53,5))+list(range(116,168,5)):
+        y=62-min(x,160-x)*-1//5-rng.randint(0,5)-10
+        d.ellipse((x-7,y,x+7,y+12),M,D)
+        d.ellipse((x-5,y+3,x+6,y+14),D)
+        if x%3==0: d.ellipse((x,y+4,x+2,y+6),R)
+    return im
+
+
 def page(index):
     im=Image.new('RGB',(160,144),D)
     d=ImageDraw.Draw(im)
-    if index<2:
+    if index<3:
         center(d,4,'CHOOSE COURSE',C,False,80,7)
         for x in (8,132):
             d.line((x,7,x+19,7),T)
             d.line((x,8,x+19,8),T)
-        im.paste(scenic(index),(0,16))
+        im.paste(bay_card() if index==2 else scenic(index),(0,16))
         d.rectangle((0,80,159,97),fill=G)
-        center(d,84,'MAGNOLIA NATIONAL' if index else 'POCKET PARK',D,False,80,7)
+        center(d,84,('POCKET PARK','MAGNOLIA NATIONAL','PELICAN BAY')[index],D,False,80,7)
         for x,s in [(6,'<'),(149,'>')]: label(d,(x,84),s,D,False)
         # The active course is the only selection. Keep navigation at left
         # and put the optional destinations together on the right.
@@ -145,7 +214,7 @@ def page(index):
             center(d,y+2,key,C,True,86)
             label(d,(108,y+2),word,C)
         return im, ART
-    title,helptext,icon = SCREENS[index-2]
+    title,helptext,icon = SCREENS[index-3]
     for x in range(5,160,8):
         d.line((x,0,x-7,7),T)
         d.line((x,24,x-7,31),T)
@@ -235,15 +304,15 @@ def generate():
     banks=[bytearray()]
     records=[]
     colors=[]
-    for n in range(len(SCREENS)+2):
+    for n in range(len(SCREENS)+3):
         image,blob,count,pal=compile_page(n)
         if pal not in colors: colors.append(pal)
         if len(banks[-1])+len(blob)>16384: banks.append(bytearray())
         records.append((len(banks)-1,len(banks[-1]),count,colors.index(pal)))
         banks[-1].extend(blob)
     print('Unique tile counts', [row[2] for row in records])
-    assert max(row[2] for row in records[:2])<=128+FONT_START+63
-    assert max(row[2] for row in records[2:])<=128+FONT_START
+    assert max(row[2] for row in records[:3])<=128+FONT_START+63
+    assert max(row[2] for row in records[3:])<=128+FONT_START
     header='// Generated by design/build_v2_menus.py.\n'
     inc=header
     for i,data in enumerate(banks):

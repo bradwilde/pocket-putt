@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "995b0eca-957b-56c9-b35d-72a056860ecc",
+  "symbol": "trigger_pelican18_cup",
+  "prefabId": "",
+  "name": "Replay Pelican Bay",
+  "x": 10,
+  "y": 5,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "cab886d5-6faf-524c-84de-6e0f7af70a25",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "13cefa96-250d-585f-b2c9-7f94eac02888",
+        "x": {
+          "type": "number",
+          "value": 5
+        },
+        "y": {
+          "type": "number",
+          "value": 20
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

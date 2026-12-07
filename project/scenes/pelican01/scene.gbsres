@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "13cefa96-250d-585f-b2c9-7f94eac02888",
+  "_index": 37,
+  "type": "PUTTING",
+  "name": "Pelican Bay 01 / First Light",
+  "symbol": "scene_pelican01",
+  "x": 0,
+  "y": 1440,
+  "width": 20,
+  "height": 23,
+  "backgroundId": "e9b774f3-c8e9-5f06-acdd-86561176237d",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "55eac3a2-b005-519b-8075-7da59bdb4b8a",
+    "01cdf08e-0a06-5af0-be93-9cb0b52712a7",
+    "4891de62-69d0-5003-9806-3a7516d478bc",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "1949a85e-d4c0-5038-979a-dde1df175ad3",
+    "47c9e35e-aa52-5816-bf60-20b83a70483f"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "001cc+"
+}

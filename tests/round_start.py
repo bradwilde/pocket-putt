@@ -1,6 +1,7 @@
 """Use the visible start menus to enter a round in a running emulator."""
 
 
+POSTCARD_SKY = (32, 16, 80, 24)
 SIGN_BOX = (31, 26, 129, 74)
 FLAG_BOX = (112, 83, 120, 93)
 BALL_BOX = (49, 98, 122, 133)
@@ -16,7 +17,8 @@ def static_title(game, *, menu=False):
     """Compare fixed scenery and menu text across different animation frames."""
     image = game.screen.image.convert("RGB")
     if menu:
-        return image  # Round selection is static, including the course panorama.
+        image.paste(0, POSTCARD_SKY)  # Tested separately against every sky pose.
+        return image
     mask_sky(image)
     image.paste(0, SIGN_BOX)
     image.paste(0, FLAG_BOX)

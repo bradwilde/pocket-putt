@@ -1,0 +1,398 @@
+{
+  "pelican01": {
+    "primary": {
+      "key": "light",
+      "x": 105,
+      "y": 110,
+      "w": 45,
+      "h": 61
+    },
+    "secondary": {
+      "key": "palm",
+      "x": 3,
+      "y": 21,
+      "w": 32,
+      "h": 34
+    },
+    "gleam": {
+      "x": 80,
+      "y": 136,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican02": {
+    "primary": {
+      "key": "twins",
+      "x": 8,
+      "y": 21,
+      "w": 47,
+      "h": 49
+    },
+    "secondary": {
+      "key": "sail",
+      "x": 104,
+      "y": 159,
+      "w": 46,
+      "h": 43
+    },
+    "gleam": {
+      "x": 16,
+      "y": 80,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican03": {
+    "primary": {
+      "key": "key",
+      "x": 112,
+      "y": 190,
+      "w": 45,
+      "h": 33
+    },
+    "secondary": {
+      "key": "umbrella",
+      "x": 123,
+      "y": 37,
+      "w": 27,
+      "h": 26
+    },
+    "gleam": {
+      "x": 120,
+      "y": 176,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican04": {
+    "primary": {
+      "key": "pier",
+      "x": 104,
+      "y": 191,
+      "w": 51,
+      "h": 51
+    },
+    "secondary": {
+      "key": "palm",
+      "x": 10,
+      "y": 31,
+      "w": 35,
+      "h": 37
+    },
+    "gleam": {
+      "x": 80,
+      "y": 208,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican05": {
+    "primary": {
+      "key": "shell",
+      "x": 10,
+      "y": 24,
+      "w": 35,
+      "h": 32
+    },
+    "secondary": {
+      "key": "umbrella",
+      "x": 10,
+      "y": 141,
+      "w": 27,
+      "h": 26
+    },
+    "gleam": {
+      "x": 56,
+      "y": 24,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican06": {
+    "primary": {
+      "key": "sail",
+      "x": 8,
+      "y": 179,
+      "w": 42,
+      "h": 39
+    },
+    "secondary": {
+      "key": "palm",
+      "x": 10,
+      "y": 21,
+      "w": 35,
+      "h": 37
+    },
+    "gleam": {
+      "x": 144,
+      "y": 160,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican07": {
+    "primary": {
+      "key": "crab",
+      "x": 10,
+      "y": 176,
+      "w": 42,
+      "h": 26
+    },
+    "secondary": {
+      "key": "shell",
+      "x": 115,
+      "y": 32,
+      "w": 35,
+      "h": 32
+    },
+    "gleam": {
+      "x": 72,
+      "y": 216,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican08": {
+    "primary": {
+      "key": "mangrove",
+      "x": 103,
+      "y": 21,
+      "w": 51,
+      "h": 40
+    },
+    "secondary": {
+      "key": "marsh",
+      "x": 7,
+      "y": 199,
+      "w": 42,
+      "h": 43
+    },
+    "gleam": {
+      "x": 80,
+      "y": 32,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican09": {
+    "primary": {
+      "key": "marina",
+      "x": 108,
+      "y": 191,
+      "w": 42,
+      "h": 42
+    },
+    "secondary": {
+      "key": "palm",
+      "x": 10,
+      "y": 31,
+      "w": 35,
+      "h": 37
+    },
+    "gleam": {
+      "x": 8,
+      "y": 200,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican10": {
+    "primary": {
+      "key": "surf",
+      "x": 5,
+      "y": 177,
+      "w": 50,
+      "h": 41
+    },
+    "secondary": {
+      "key": "umbrella",
+      "x": 123,
+      "y": 37,
+      "w": 27,
+      "h": 26
+    },
+    "gleam": {
+      "x": 64,
+      "y": 200,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican11": {
+    "primary": {
+      "key": "reef",
+      "x": 113,
+      "y": 33,
+      "w": 37,
+      "h": 34
+    },
+    "secondary": {
+      "key": "sail",
+      "x": 10,
+      "y": 127,
+      "w": 46,
+      "h": 43
+    },
+    "gleam": {
+      "x": 88,
+      "y": 40,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican12": {
+    "primary": {
+      "key": "fort",
+      "x": 7,
+      "y": 199,
+      "w": 45,
+      "h": 43
+    },
+    "secondary": {
+      "key": "palm",
+      "x": 115,
+      "y": 24,
+      "w": 35,
+      "h": 37
+    },
+    "gleam": {
+      "x": 8,
+      "y": 184,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican13": {
+    "primary": {
+      "key": "dollar",
+      "x": 3,
+      "y": 23,
+      "w": 40,
+      "h": 36
+    },
+    "secondary": {
+      "key": "umbrella",
+      "x": 123,
+      "y": 176,
+      "w": 27,
+      "h": 26
+    },
+    "gleam": {
+      "x": 112,
+      "y": 24,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican14": {
+    "primary": {
+      "key": "wreck",
+      "x": 96,
+      "y": 182,
+      "w": 54,
+      "h": 50
+    },
+    "secondary": {
+      "key": "reef",
+      "x": 10,
+      "y": 33,
+      "w": 37,
+      "h": 34
+    },
+    "gleam": {
+      "x": 72,
+      "y": 216,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican15": {
+    "primary": {
+      "key": "arch",
+      "x": 10,
+      "y": 144,
+      "w": 44,
+      "h": 34
+    },
+    "secondary": {
+      "key": "palm",
+      "x": 119,
+      "y": 21,
+      "w": 35,
+      "h": 37
+    },
+    "gleam": {
+      "x": 136,
+      "y": 144,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican16": {
+    "primary": {
+      "key": "marsh",
+      "x": 10,
+      "y": 21,
+      "w": 38,
+      "h": 39
+    },
+    "secondary": {
+      "key": "mangrove",
+      "x": 101,
+      "y": 198,
+      "w": 56,
+      "h": 44
+    },
+    "gleam": {
+      "x": 56,
+      "y": 32,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican17": {
+    "primary": {
+      "key": "gull",
+      "x": 104,
+      "y": 180,
+      "w": 48,
+      "h": 46
+    },
+    "secondary": {
+      "key": "palm",
+      "x": 10,
+      "y": 28,
+      "w": 35,
+      "h": 37
+    },
+    "gleam": {
+      "x": 80,
+      "y": 216,
+      "w": 16,
+      "h": 8
+    }
+  },
+  "pelican18": {
+    "primary": {
+      "key": "club",
+      "x": 4,
+      "y": 178,
+      "w": 38,
+      "h": 37
+    },
+    "secondary": {
+      "key": "sail",
+      "x": 6,
+      "y": 38,
+      "w": 25,
+      "h": 24
+    },
+    "gleam": {
+      "x": 120,
+      "y": 200,
+      "w": 16,
+      "h": 8
+    }
+  }
+}

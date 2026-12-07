@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 5,
+  "id": "7a3c3c80-32b6-542f-b37e-0e0f4c43d7cf",
+  "symbol": "trigger_title_start_pelican_back",
+  "prefabId": "",
+  "name": "Start Pelican Bay back nine",
+  "x": 5,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "80c79f78-3f2a-5309-a6a4-6f49b0f03424",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "e4f18612-d197-5ed6-9d19-80d821997ddb",
+        "x": {
+          "type": "number",
+          "value": 14
+        },
+        "y": {
+          "type": "number",
+          "value": 25
+        },
+        "direction": "down",
+        "fadeSpeed": "0"
+      }
+    }
+  ],
+  "leaveScript": []
+}

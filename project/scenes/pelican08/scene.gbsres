@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "e06568b8-cc62-54ae-bd5f-3f7888f4a4f6",
+  "_index": 44,
+  "type": "PUTTING",
+  "name": "Pelican Bay 08 / Mangroves",
+  "symbol": "scene_pelican08",
+  "x": 1792,
+  "y": 1440,
+  "width": 20,
+  "height": 31,
+  "backgroundId": "664f059c-da5c-5f3d-9cc2-2e90fe2054d3",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "98ccf563-b1da-5eee-aaf3-ff4151022718",
+    "3a0298f4-f501-5bda-a546-535defa04e0c",
+    "e449f859-2dae-59be-81ca-146e1eb7f4eb",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "ecb477b5-db81-5211-b370-ad941c4ca9ad",
+    "47c9e35e-aa52-5816-bf60-20b83a70483f"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "0026c+"
+}

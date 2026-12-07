@@ -1,4 +1,4 @@
-"""Compile the two course headings and the shared round choices around the postcard."""
+"""Compile the course headings and the shared round choices around the postcard."""
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -10,14 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "plugins/putting/engine/src/states/round_menu.inc"
 # Bank one holds the postcard's lower controls and the title's spare sign and sky tiles.
 # Leave the player tile at 156 intact.
-SLOTS = [*range(40, 156), *range(157, 232)]
+SLOTS = [*range(48, 156), *range(157, 232)]
 
 
 def render_menu():
     green, seam, gold, cream = range(4)
-    image = Image.new("L", (160, 96), green)
+    image = Image.new("L", (160, 112), green)
     draw = ImageDraw.Draw(image)
-    for course, name in enumerate(("POCKET PARK", "MAGNOLIA NATIONAL")):
+    for course, name in enumerate(("POCKET PARK", "MAGNOLIA NATIONAL", "PELICAN BAY")):
         y = course * 16
         center(draw, y + 4, name, gold, False, 80, 7)
         gap = (160 - 7 * len(name)) // 2
@@ -26,14 +26,14 @@ def render_menu():
 
     for i, (name, span) in enumerate((("FRONT NINE", "01-09"), ("BACK NINE", "10-18"),
                                      ("ALL 18 HOLES", "01-18"))):
-        y = 32 + i * 16
+        y = 48 + i * 16
         draw.line((8, y + 15, 151, y + 15), seam)
         label(draw, (12, y + 4), name, cream, False, 7)
         label(draw, (115, y + 4), span, gold, False, 7)
     for x, key, action, color in [(9, "A", "LEADERBOARD", gold), (106, "B", "BACK", cream)]:
-        draw.rounded_rectangle((x, 83, x + 11, 92), 3, color)
-        center(draw, 85, key, green, True, x + 6)
-        label(draw, (x + 17, 85), action, color, True, 6)
+        draw.rounded_rectangle((x, 99, x + 11, 108), 3, color)
+        center(draw, 101, key, green, True, x + 6)
+        label(draw, (x + 17, 101), action, color, True, 6)
     return image
 
 
@@ -43,7 +43,7 @@ def array(name, nums):
 
 
 def main():
-    for course in range(2):
+    for course in range(3):
         _, blob, _, _ = compile_page(course)
         # The illustration stays at rows 2..9. Palette 1 selects a round.
         for slot, attr in zip(blob[-720:-360][40:200], blob[-360:][40:200]):

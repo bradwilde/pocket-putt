@@ -21,7 +21,7 @@ typedef struct {
 enum { PAGE_COUNT = COURSE_HOLES + 1, MAP_SIZE = 20 * 18 };
 
 static void draw_book_page(uint8_t index) {
-    uint8_t offset = (course_id == COURSE_MAGNOLIA && index) ? COURSE_HOLES : 0;
+    uint8_t offset = index ? course_id * COURSE_HOLES : 0;
     const book_page_t *page = &book_pages[offset + index];
     const uint8_t *map = page->data + page->tile_count * 16u;
     uint8_t first_count = page->tile_count > 128u ? 128u : (uint8_t)page->tile_count;

@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "e4f18612-d197-5ed6-9d19-80d821997ddb",
+  "_index": 46,
+  "type": "PUTTING",
+  "name": "Pelican Bay 10 / Surf Break",
+  "symbol": "scene_pelican10",
+  "x": 0,
+  "y": 1800,
+  "width": 20,
+  "height": 28,
+  "backgroundId": "66ffcced-d552-5ca3-81c6-76fdc2784b1c",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "07e8e4a1-3186-5cbe-b5cb-22f824001c08",
+    "a08f0b02-cf80-5822-ac02-43d6d5b8ae33",
+    "71100ed6-ad73-50ad-acf1-f96ed755bd39",
+    "e449f859-2dae-59be-81ca-146e1eb7f4eb",
+    "80b36aae-4fb6-57be-90ca-273c4bef35be",
+    "ecb477b5-db81-5211-b370-ad941c4ca9ad",
+    "47c9e35e-aa52-5816-bf60-20b83a70483f"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00230+"
+}

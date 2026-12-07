@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 4,
+  "id": "baf71409-fe50-5c4a-9adf-64853c0f51a2",
+  "symbol": "trigger_title_start_pelican_front",
+  "prefabId": "",
+  "name": "Start Pelican Bay front nine",
+  "x": 4,
+  "y": 0,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "6dcaf250-59b3-5686-991c-3721bc2a6549",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "13cefa96-250d-585f-b2c9-7f94eac02888",
+        "x": {
+          "type": "number",
+          "value": 5
+        },
+        "y": {
+          "type": "number",
+          "value": 20
+        },
+        "direction": "down",
+        "fadeSpeed": "0"
+      }
+    }
+  ],
+  "leaveScript": []
+}

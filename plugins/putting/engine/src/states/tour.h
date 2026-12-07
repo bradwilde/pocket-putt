@@ -7,7 +7,7 @@ extern char player_names[4][4];
 extern uint8_t ball_colors[4], holes_won[4], course_pars[18];
 extern uint16_t totals[4], cards[4][18];
 typedef struct {
-    uint16_t rounds, holes, strokes, birdies, eagles, aces, wins, best[6];
+    uint16_t rounds, holes, strokes, birdies, eagles, aces, wins, best[COURSE_COUNT * 3];
     uint8_t trophies, sound, intros, lighting, courses;
 } tour_stats_t;
 extern tour_stats_t career;

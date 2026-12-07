@@ -25,6 +25,18 @@ BANKREF_EXTERN(book_bank_11)
 extern const uint8_t book_bank_11[];
 BANKREF_EXTERN(book_bank_12)
 extern const uint8_t book_bank_12[];
+BANKREF_EXTERN(book_bank_13)
+extern const uint8_t book_bank_13[];
+BANKREF_EXTERN(book_bank_14)
+extern const uint8_t book_bank_14[];
+BANKREF_EXTERN(book_bank_15)
+extern const uint8_t book_bank_15[];
+BANKREF_EXTERN(book_bank_16)
+extern const uint8_t book_bank_16[];
+BANKREF_EXTERN(book_bank_17)
+extern const uint8_t book_bank_17[];
+BANKREF_EXTERN(book_bank_18)
+extern const uint8_t book_bank_18[];
 static const book_page_t book_pages[] = {
     {book_bank_0 + 0, BANK(book_bank_0), 219},
     {book_bank_0 + 4224, BANK(book_bank_0), 206},
@@ -63,5 +75,23 @@ static const book_page_t book_pages[] = {
     {book_bank_11 + 4560, BANK(book_bank_11), 233},
     {book_bank_11 + 9008, BANK(book_bank_11), 234},
     {book_bank_12 + 0, BANK(book_bank_12), 240},
+    {book_bank_12 + 4560, BANK(book_bank_12), 217},
+    {book_bank_12 + 8752, BANK(book_bank_12), 222},
+    {book_bank_13 + 0, BANK(book_bank_13), 207},
+    {book_bank_13 + 4032, BANK(book_bank_13), 238},
+    {book_bank_13 + 8560, BANK(book_bank_13), 226},
+    {book_bank_14 + 0, BANK(book_bank_14), 215},
+    {book_bank_14 + 4160, BANK(book_bank_14), 226},
+    {book_bank_14 + 8496, BANK(book_bank_14), 231},
+    {book_bank_15 + 0, BANK(book_bank_15), 215},
+    {book_bank_15 + 4160, BANK(book_bank_15), 220},
+    {book_bank_15 + 8400, BANK(book_bank_15), 218},
+    {book_bank_16 + 0, BANK(book_bank_16), 230},
+    {book_bank_16 + 4400, BANK(book_bank_16), 222},
+    {book_bank_16 + 8672, BANK(book_bank_16), 216},
+    {book_bank_17 + 0, BANK(book_bank_17), 217},
+    {book_bank_17 + 4192, BANK(book_bank_17), 224},
+    {book_bank_17 + 8496, BANK(book_bank_17), 224},
+    {book_bank_18 + 0, BANK(book_bank_18), 222},
 };
 static const uint16_t book_palette[] = {6338, 12743, 17336, 27615};
