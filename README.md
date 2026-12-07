@@ -154,9 +154,16 @@ python tests/playtest_podium.py
 python tests/playtest_tour.py
 python tests/playtest_quit.py
 python tests/playtest_challenge.py
+python tests/playtest_all_boards.py
+python tests/playtest_endurance.py
+python tests/playtest_groups.py
+python tests/playtest_terrain_stress.py
+python tests/playtest_twilight.py
 ```
 
 The playthroughs use joypad input. The Challenge physics test also moves each obstacle into the path of a controlled putt in isolated emulator memory. The multiplayer tests cover early finishers, ties, an outright match win despite a higher stroke total, restart, quit, separate boards and a cold save reload. They exercise the nine course and round combinations, the boards shown at the tee and after play, the individual course-book maps, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
+
+The extra checks cover all 18 leaderboards, recovery from damaged records, 72 consecutive round exits, and full sunset and night rounds on all three courses. Challenge tests track the aiming dots while the windmill turns, check result ribbons against the sprite limit, and verify each player's card in groups of two to four. Pass a ROM path as the first argument to test a separate export.
 
 ## Licence
 

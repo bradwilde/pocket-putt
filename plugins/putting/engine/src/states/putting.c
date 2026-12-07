@@ -316,34 +316,62 @@ static void charge_power_at(uint8_t tick) {
 }
 
 enum { BANK_SPACING = 16, NEAR_SPACING = 5, SIGHT_STEPS_PER_FRAME = 6 };
-static trajectory_t sight_path;
-static uint8_t sight_dot, sight_gap, sight_spacing, sight_banks, sight_dynamic;
+static trajectory_t sight_path, approach;
+static uint8_t sight_dot, sight_gap, sight_spacing, sight_banks;
+static uint8_t approach_dot, approach_gap, approach_banks, approach_phase;
 
 static void hide_sight(uint8_t first) {
     for (uint8_t i = first; i <= sight_count; i++) actors[i].flags |= ACTOR_FLAG_HIDDEN;
 }
 
+// A reflected line can take several ticks to compute. Publish its tail
+// in one sprite update so dots from two different bounces never mix.
+static uint8_t pending_x[7], pending_y[7];
+static void finish_sight(void) {
+    if (approach_dot) {
+        for (uint8_t i=approach_dot; i<sight_dot; ++i) {
+            position(&actors[i], pending_x[i], pending_y[i]);
+            actors[i].flags &= ~ACTOR_FLAG_HIDDEN;
+        }
+    }
+    hide_sight(sight_dot);
+    sight_dot = sight_count + 1;
+}
+
 static void trace_sight(uint8_t steps) {
     while (sight_dot <= sight_count && steps--) {
+        // Save the last step before entering the obstacle. The one-pixel
+        // margin covers the next advance, including a diagonal approach.
+        if (challenge && !approach_dot &&
+            (uint16_t)((sight_path.y >> 7) - feature.y + 9) < 18u &&
+            (uint16_t)((sight_path.x >> 7) - feature.x + 13) < 26u) {
+            approach = sight_path;
+            approach_dot = sight_dot;
+            approach_gap = sight_gap;
+            approach_banks = sight_banks;
+            approach_phase = phase;
+        }
         uint8_t bounced = advance_ball(&sight_path);
         if (challenge) {
-            // A changing hazard only invalidates a guide that reaches it.
-            if ((uint16_t)((sight_path.y >> 7) - feature.y + 8) < 16u &&
-                (uint16_t)((sight_path.x >> 7) - feature.x + 12) < 24u) sight_dynamic = TRUE;
-            uint8_t effect=contact(&sight_path);
-            if (effect==SPLASH) { hide_sight(sight_dot); sight_dot=sight_count+1; return; }
+            uint8_t effect=contact(&sight_path, approach_dot ? approach_phase : phase);
+            if (effect==SPLASH) { finish_sight(); return; }
             if (effect==REBOUND) bounced=TRUE;
         }
         if ((bounced && !sight_banks) || at_cup(&sight_path)) {
-            hide_sight(sight_dot);
-            sight_dot = sight_count + 1;
+            finish_sight();
             return;
         }
         if (bounced) --sight_banks;
         if (!--sight_gap) {
-            position(&actors[sight_dot], sight_path.x >> 7, sight_path.y >> 7);
-            actors[sight_dot].flags &= ~ACTOR_FLAG_HIDDEN;
+            if (approach_dot) {
+                pending_x[sight_dot] = sight_path.x >> 7;
+                pending_y[sight_dot] = sight_path.y >> 7;
+            } else {
+                position(&actors[sight_dot], sight_path.x >> 7, sight_path.y >> 7);
+                actors[sight_dot].flags &= ~ACTOR_FLAG_HIDDEN;
+            }
             ++sight_dot;
+            if (sight_dot>sight_count && approach_dot) finish_sight();
             sight_gap = sight_spacing;
         }
     }
@@ -355,7 +383,7 @@ static void sight(void) {
         sight_dot = sight_count + 1;
         return;
     }
-    sight_dynamic = FALSE;
+    approach_dot = 0;
     sight_path = ball;
     sight_banks = bank_read;
     sight_spacing = bank_read ? BANK_SPACING : NEAR_SPACING;
@@ -479,7 +507,7 @@ static void take_stroke(void) {
 static void roll_pixel(void) {
     uint8_t bounced = advance_ball(&ball);
     if (challenge) {
-        uint8_t effect=contact(&ball);
+        uint8_t effect=contact(&ball, phase);
         if (effect==SPLASH) { stop_ball(TRUE); return; }
         if (effect==REBOUND) bounced=TRUE;
         if (effect==LONG_GRASS && remaining>1) --remaining;
@@ -493,6 +521,9 @@ static void roll_pixel(void) {
         set_state(WIN);
         PLAYER.flags |= ACTOR_FLAG_HIDDEN;
         finished |= 1u<<current_player;
+        // The ribbon alone uses all ten sprites on a scanline. Park the
+        // hazard (including the far tunnel mouth) until the handoff.
+        for (uint8_t i=sight_count+1; i<=6; ++i) actors[i].flags |= ACTOR_FLAG_HIDDEN;
         celebrate_open(hole->par,strokes);
         // Wait for A between players even on the final green. Otherwise a
         // late acknowledgement can charge the next golfer's ball.
@@ -596,16 +627,17 @@ void putting_update(void) BANKED {
         return;
     }
     if (challenge && state!=WIN) {
-        uint8_t prior=phase;
         obstacle_tick();
-        // Recalculate the dotted line when a moving face changes direction.
-        if (prior!=phase && sight_dynamic && state==AIM && sight_dot>sight_count && !joy) {
-            // Keep the previous dots visible while refreshing the path.
-            sight_path = ball;
-            sight_dot = 1;
-            sight_gap = sight_spacing;
-            sight_banks = bank_read;
-            sight_dynamic = FALSE;
+        // Holding Down or A must not freeze a moving gate's prediction.
+        // Finish the current batch before refreshing only the affected
+        // dots, even if the phase changed while a long line was forming.
+        if ((state==AIM || state==CHARGE) && approach_dot &&
+            approach_phase!=phase && sight_dot>sight_count) {
+            sight_path = approach;
+            sight_dot = approach_dot;
+            sight_gap = approach_gap;
+            sight_banks = approach_banks;
+            approach_phase = phase;
         }
     }
     if (state == WIN) {
@@ -621,6 +653,7 @@ void putting_update(void) BANKED {
                 advance_requested = FALSE;
                 celebrate_close();
                 if (finished != (1u<<player_count)-1u) {
+                    for (uint8_t i=sight_count+1; i<=6; ++i) actors[i].flags &= ~ACTOR_FLAG_HIDDEN;
                     next_player();
                     draw_hud();
                     return;

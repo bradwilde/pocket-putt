@@ -346,7 +346,7 @@ static void clubhouse_page(uint8_t screen) {
         for (uint8_t i = 0; i < 9; ++i) {
             uint8_t y = 5 + i + i / 3;
             text(2, y, i % 3 == 0 ? "FRONT" : i % 3 == 1 ? "BACK" : "ALL 18", PAPER);
-            if (career.best[i] && career.best[i] != 65535u) number(17, y, career.best[i], GOLD);
+            if (career.best[i]) number(17, y, career.best[i], GOLD);
             else text(16, y, "--", PAPER);
         }
     }

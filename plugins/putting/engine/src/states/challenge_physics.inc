@@ -5,7 +5,7 @@ static const int8_t bridge_center[]={-6,-3,0,3,6,3,0,-3};
 static const int8_t axis_x[]={8,7,6,3,0,-3,-6,-7};
 static const int8_t axis_y[]={0,3,6,7,8,7,6,3};
 static const uint8_t tangent_angle[]={0,11,23,34,45,56,68,79};
-static uint8_t contact(trajectory_t *p) {
+static uint8_t contact(trajectory_t *p, uint8_t frame) {
     int16_t x=(p->x>>7)-feature.x, y=(p->y>>7)-feature.y;
     if (x < -12 || x > 11 || y < -8 || y > 7) {
         p->latched=FALSE;
@@ -25,9 +25,9 @@ static uint8_t contact(trajectory_t *p) {
         }
     } else if (feature.kind==MILL_GATE || feature.kind==ROTOR) {
         if (p->latched || ax>9 || ay>7) return CLEAR_PATH;
-        int16_t along=x*axis_x[phase]+y*axis_y[phase];
-        int16_t across=y*axis_x[phase]-x*axis_y[phase];
-        uint8_t face=tangent_angle[phase];
+        int16_t along=x*axis_x[frame]+y*axis_y[frame];
+        int16_t across=y*axis_x[frame]-x*axis_y[frame];
+        uint8_t face=tangent_angle[frame];
         if (across < -19 || across > 19) {
             if (feature.kind==ROTOR || along < -19 || along > 19) return CLEAR_PATH;
             face+=45;
@@ -41,7 +41,7 @@ static uint8_t contact(trajectory_t *p) {
     } else if (ax+ay*2u<=16 && ay<=7) {
         if (feature.kind==SAND) return DEEP_SAND;
         if (feature.kind==ROUGH) return LONG_GRASS;
-        if (feature.kind==BRIDGE && x>=bridge_center[phase]-4 && x<=bridge_center[phase]+3)
+        if (feature.kind==BRIDGE && x>=bridge_center[frame]-4 && x<=bridge_center[frame]+3)
             return CLEAR_PATH;
         return SPLASH;
     }
