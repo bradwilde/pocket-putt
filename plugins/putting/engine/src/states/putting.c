@@ -319,6 +319,14 @@ enum { BANK_SPACING = 16, NEAR_SPACING = 5, SIGHT_STEPS_PER_FRAME = 6 };
 static trajectory_t sight_path, approach;
 static uint8_t sight_dot, sight_gap, sight_spacing, sight_banks;
 static uint8_t approach_dot, approach_gap, approach_banks, approach_phase;
+static uint8_t sight_range, approach_range;
+
+// Keep the last reachable pixel eligible for a dot, just as for a putt.
+static inline uint8_t apply_drag(uint8_t energy, uint8_t effect) {
+    if (effect==LONG_GRASS && energy>1) return energy-1;
+    if (effect==DEEP_SAND) return energy>3 ? energy-3 : 1;
+    return energy;
+}
 
 static void hide_sight(uint8_t first) {
     for (uint8_t i = first; i <= sight_count; i++) actors[i].flags |= ACTOR_FLAG_HIDDEN;
@@ -328,7 +336,13 @@ static void hide_sight(uint8_t first) {
 // in one sprite update so dots from two different bounces never mix.
 static uint8_t pending_x[7], pending_y[7];
 static void finish_sight(void) {
-    if (approach_dot) {
+    // Even a clipped bank can have a useful short segment. Slot zero
+    // holds an actual point before the second rail, cup or water.
+    if (sight_dot==1 && bank_read && sight_gap<=BANK_SPACING-SIGHT_STEPS_PER_FRAME) {
+        position(&actors[1], pending_x[0], pending_y[0]);
+        actors[1].flags &= ~ACTOR_FLAG_HIDDEN;
+        sight_dot=2;
+    } else if (approach_dot) {
         for (uint8_t i=approach_dot; i<sight_dot; ++i) {
             position(&actors[i], pending_x[i], pending_y[i]);
             actors[i].flags &= ~ACTOR_FLAG_HIDDEN;
@@ -349,6 +363,7 @@ static void trace_sight(uint8_t steps) {
             approach_dot = sight_dot;
             approach_gap = sight_gap;
             approach_banks = sight_banks;
+            approach_range = sight_range;
             approach_phase = phase;
         }
         uint8_t bounced = advance_ball(&sight_path);
@@ -356,6 +371,15 @@ static void trace_sight(uint8_t steps) {
             uint8_t effect=contact(&sight_path, approach_dot ? approach_phase : phase);
             if (effect==SPLASH) { finish_sight(); return; }
             if (effect==REBOUND) bounced=TRUE;
+            // A nearby tunnel can put the entire bank line offscreen.
+            // Keep a point on the incoming path before drawing the exit.
+            if (effect==TRANSFERRED && bank_read && sight_dot==1 &&
+                sight_gap<=BANK_SPACING-SIGHT_STEPS_PER_FRAME) {
+                pending_x[1]=pending_x[0];
+                pending_y[1]=pending_y[0];
+                sight_dot=2;
+            }
+            sight_range=apply_drag(sight_range,effect)-1;
         }
         if ((bounced && !sight_banks) || at_cup(&sight_path)) {
             finish_sight();
@@ -363,6 +387,7 @@ static void trace_sight(uint8_t steps) {
         }
         if (bounced) --sight_banks;
         if (!--sight_gap) {
+            if (!bank_read) sight_banks = 0;
             if (approach_dot) {
                 pending_x[sight_dot] = sight_path.x >> 7;
                 pending_y[sight_dot] = sight_path.y >> 7;
@@ -373,8 +398,20 @@ static void trace_sight(uint8_t steps) {
             ++sight_dot;
             if (sight_dot>sight_count && approach_dot) finish_sight();
             sight_gap = sight_spacing;
+        } else if (sight_dot==1 && sight_gap==BANK_SPACING-SIGHT_STEPS_PER_FRAME) {
+            pending_x[0]=sight_path.x >> 7;
+            pending_y[0]=sight_path.y >> 7;
         }
+        if (!sight_range && sight_dot<=sight_count) { finish_sight(); return; }
     }
+}
+
+// A moving feature holds a pose for nine ticks. A cached refresh must
+// fit its longest possible tail (five 16px gaps) inside that window.
+static void continue_sight(void) {
+    uint8_t moving = approach_dot && (feature.kind==MILL_GATE ||
+                     feature.kind==ROTOR || feature.kind==BRIDGE);
+    trace_sight(moving ? 10 : SIGHT_STEPS_PER_FRAME);
 }
 
 static void sight(void) {
@@ -385,7 +422,11 @@ static void sight(void) {
     }
     approach_dot = 0;
     sight_path = ball;
-    sight_banks = bank_read;
+    sight_range = putt_lengths[POWER_LEVELS-1];
+    // If a rail is closer than the first near dot, follow the actual
+    // rebound instead of leaving the player with no direction cue.
+    // Near mode loses this allowance as soon as its first dot is drawn.
+    sight_banks = 1;
     sight_spacing = bank_read ? BANK_SPACING : NEAR_SPACING;
     sight_gap = sight_spacing;
     sight_dot = 1;
@@ -395,6 +436,18 @@ static void sight(void) {
     if (short_batch || bank_read) {
         hide_sight(1);
         trace_sight(short_batch ? SIGHT_STEPS_PER_FRAME : BANK_SPACING);
+        // A fast turn starts a fresh line each tick. On a six-step budget
+        // the first 16px bank dot would never appear. Show the last tested
+        // point until the regular markers replace it. A stop at the cup,
+        // water or the next rail has already terminated the trace.
+        if (sight_dot == 1) {
+            position(&actors[1], sight_path.x >> 7, sight_path.y >> 7);
+            actors[1].flags &= ~ACTOR_FLAG_HIDDEN;
+        } else if (approach_dot == 1 && !bank_read && sight_dot == 2) {
+            // A nearby obstacle can defer even the first 5px near dot.
+            position(&actors[1], pending_x[1], pending_y[1]);
+            actors[1].flags &= ~ACTOR_FLAG_HIDDEN;
+        }
     } else trace_sight(sight_count * NEAR_SPACING);
 }
 
@@ -510,8 +563,7 @@ static void roll_pixel(void) {
         uint8_t effect=contact(&ball, phase);
         if (effect==SPLASH) { stop_ball(TRUE); return; }
         if (effect==REBOUND) bounced=TRUE;
-        if (effect==LONG_GRASS && remaining>1) --remaining;
-        if (effect==DEEP_SAND) remaining=remaining>3 ? remaining-3 : 1;
+        remaining=apply_drag(remaining,effect);
     }
     if (at_cup(&ball)) {
         course_audio_stop();
@@ -637,6 +689,7 @@ void putting_update(void) BANKED {
             sight_dot = approach_dot;
             sight_gap = approach_gap;
             sight_banks = approach_banks;
+            sight_range = approach_range;
             approach_phase = phase;
         }
     }
@@ -683,7 +736,7 @@ void putting_update(void) BANKED {
         else {
             charge_power_at((uint8_t)sys_time);
             if (update_bank_read()) sight();
-            else trace_sight(SIGHT_STEPS_PER_FRAME);
+            else continue_sight();
         }
     } else if (state == AIM) {
         if (INPUT_SELECT_PRESSED || INPUT_START_PRESSED) {
@@ -730,7 +783,7 @@ void putting_update(void) BANKED {
             set_state(CHARGE);
         }
         if (refresh_sight) sight();
-        else if (state == AIM) trace_sight(SIGHT_STEPS_PER_FRAME);
+        else if (state == AIM) continue_sight();
     } else if (state == ROLL) {
         uint16_t travel = fraction + remaining + 24;
         fraction = travel & 63;

@@ -1,6 +1,6 @@
 // Collisions use the same phase and footprint as the course sprite. Both
 // the bank preview and the live trajectory sample this routine.
-enum { CLEAR_PATH, REBOUND, SPLASH, DEEP_SAND, LONG_GRASS };
+enum { CLEAR_PATH, REBOUND, SPLASH, DEEP_SAND, LONG_GRASS, TRANSFERRED };
 static const int8_t bridge_center[]={-6,-3,0,3,6,3,0,-3};
 static const int8_t axis_x[]={8,7,6,3,0,-3,-6,-7};
 static const int8_t axis_y[]={0,3,6,7,8,7,6,3};
@@ -17,6 +17,7 @@ static uint8_t contact(trajectory_t *p, uint8_t frame) {
             p->x=Q(feature.exit_x);
             p->y=Q(feature.exit_y);
             p->close_contacts=0;
+            return TRANSFERRED;
         }
     } else if (feature.kind==SLOPE) {
         // A rightward grade curves left-going and right-going shots alike.

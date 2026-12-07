@@ -10,6 +10,8 @@ Press **Enter** at the title, choose **Pocket Park**, **Magnolia National** or *
 
 Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. The in-app player uses **P** for Select. The standalone export uses **Shift**.
 
+The short guide follows a rebound if a rail is too close to fit the first dot. During quick turns, a short marker tracks your aim while the longer bank line forms. The line shows the obstacle’s current position and stops at the cup, water, or the limit of a full-power shot. A blade or bridge can move before your ball reaches it.
+
 ## Playing together
 
 On **Choose Course**, press **Select** for **Setup** to change the rules or set up one to four golfers. Use Up or Down to move through players, format, rules and ball colors. Left or Right changes the highlighted value. Choosing a color already in use swaps it with its current owner. Press **A or Start** anywhere to confirm and return to the course. **B** discards the edits.
@@ -159,6 +161,7 @@ python tests/playtest_endurance.py
 python tests/playtest_groups.py
 python tests/playtest_terrain_stress.py
 python tests/playtest_twilight.py
+python tests/playtest_aiming.py
 ```
 
 The playthroughs use joypad input. The Challenge physics test also moves each obstacle into the path of a controlled putt in isolated emulator memory. The multiplayer tests cover early finishers, ties, an outright match win despite a higher stroke total, restart, quit, separate boards and a cold save reload. They exercise the nine course and round combinations, the boards shown at the tee and after play, the individual course-book maps, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
