@@ -8,7 +8,7 @@ Play 54 holes on ModRetro Chromatic or Game Boy Color. Take on Classic or Challe
 
 ## Gameplay demo
 
-https://github.com/user-attachments/assets/e2202bf8-bff6-4459-9b94-1c1d287d707e
+https://github.com/user-attachments/assets/36b46cde-485b-4151-afa2-86b3d8205d4b
 
 See all 18 holes on each course from tee to cup. Select a gallery to zoom in.
 
