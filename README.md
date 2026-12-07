@@ -1,10 +1,14 @@
 # Pocket Putt 2.1
 
-**[Download PocketPutt.gbc](https://github.com/bradwilde/pocket-putt/releases/latest/download/PocketPutt.gbc)** · **[30-second gameplay demo with sound](https://github.com/bradwilde/pocket-putt/releases/download/v2.1.0/Pocket-Putt-Demo.mp4)**
+**[Download PocketPutt.gbc](https://github.com/bradwilde/pocket-putt/releases/latest/download/PocketPutt.gbc)** · **[Watch the 30-second demo](#gameplay-demo)**
 
-[![Animated Pocket Putt start screen with drifting clouds, a swinging sign and a bank shot into the cup](design/previews/Pocket-Putt-Title.gif)](https://github.com/bradwilde/pocket-putt/releases/download/v2.1.0/Pocket-Putt-Demo.mp4)
+[![Animated Pocket Putt start screen with drifting clouds, a swinging sign and a bank shot into the cup](design/previews/Pocket-Putt-Title.gif)](#gameplay-demo)
 
 Play 54 holes on ModRetro Chromatic or Game Boy Color. Take on Classic or Challenge solo, or pass the handheld between two to four golfers for stroke or match play.
+
+## Gameplay demo
+
+https://github.com/user-attachments/assets/e2202bf8-bff6-4459-9b94-1c1d287d707e
 
 See all 18 holes on each course from tee to cup. Select a gallery to zoom in.
 
