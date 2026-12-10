@@ -10,7 +10,7 @@ Play 54 holes on ModRetro Chromatic or Game Boy Color. Take on Classic or Challe
 
 https://github.com/user-attachments/assets/36b46cde-485b-4151-afa2-86b3d8205d4b
 
-See all 18 holes on each course from tee to cup. Select a gallery to zoom in.
+Choose a course for its overview, maps and a playing tip for each of its 18 holes. Select a map gallery to zoom in.
 
 [**Pocket Park**](#pocket-park) · [**Magnolia National**](#magnolia-national) · [**Pelican Bay**](#pelican-bay)
 
@@ -38,6 +38,8 @@ Share one handheld. After a putt, the header, ball and aim dots identify the nex
 
 Change **Rules** in the player setup. Classic has nine solo leaderboards, one per course and round length. Challenge adds one feature to each of the 54 holes and keeps nine separate boards. Both rules work in group play. Multiplayer scores are kept on the round podium and in the shared career.
 
+Back Nine starts at hole 10. In All 18, your score carries across the turn. Each putt counts as one stroke, and the scorecard shows each hole against par. **Park Records** keeps the five best solo scores for each board, with the earlier round ahead on a tie. When you enter initials, first place shows **New Record** and places two through five show your rank. Pocket Park’s Classic front nine keeps the par-36 records from the previous edition.
+
 | Feature | How to play it |
 | --- | --- |
 | Moving windmill | Time the putt to clear the turning blades. |
@@ -55,9 +57,13 @@ Career totals count every golfer’s completed card on this device. An outright 
 
 ## Pocket Park
 
-Both nines play to **par 36**, for **par 72** across all 18. Back Nine starts at Hole 10. All 18 carries the same score across the turn. Millpond opens with a chance at an ace, and the scrolling greens give you room to play for a landing spot.
+**18 holes · Par 72**
+
+Pocket Park opens with a bank shot beside the windmill at Millpond. The front nine winds through an orchard and a railway station before the lock gates. After the turn, you can take a shortcut through a mine shaft at Quarry or play around it, then finish through the trophy arch at Clubhouse.
 
 [![Pocket Park holes 1–18, with full layouts, names and pars](design/previews/Pocket-Park-18.png)](design/previews/Pocket-Park-18.png)
+
+### Front nine · Par 36
 
 | Hole | Par | What to look for |
 | --- | --- | --- |
@@ -70,6 +76,11 @@ Both nines play to **par 36**, for **par 72** across all 18. Back Nine starts at
 | 07 · Pinball | 4 | Three diamond bumpers offer caroms through the middle and a longer lane around the outside. |
 | 08 · Lockgate | 5 | Cross the first gate on the right. At the middle gate, choose the narrow left cut or wider right passage before approaching the upper lock. |
 | 09 · Eclipse | 4 | The violet well sends the ball out of the gold ring on the same heading. A well-placed entry skips a bend. |
+
+### Back nine · Par 36
+
+| Hole | Par | What to look for |
+| --- | --- | --- |
 | 10 · Viaduct | 4 | Play around the bridge pier and bank back onto the pin terrace. |
 | 11 · Apiary | 3 | Thread the gap between two hives for a chance at an ace. |
 | 12 · Foundry | 4 | Pick a side of the casting bed on the downhill approach. |
@@ -80,33 +91,77 @@ Both nines play to **par 36**, for **par 72** across all 18. Back Nine starts at
 | 17 · Lantern | 4 | The pointed stone lanterns can turn the ball toward the last dogleg. |
 | 18 · Clubhouse | 5 | Cross the terraces and line up the trophy arch in front of the home green. |
 
-Every putt counts as one stroke. The scorecard shows each hole against par. **Park Records** keeps five scores for each round type. Front Nine continues using the par-36 records from the previous edition. Earlier rounds keep their place on a tie. When you enter initials, first place shows **New Record** and positions two through five show your rank.
-
 ## Magnolia National
 
-This second par-72 course follows Augusta National’s botanical hole names, order, and par values. The miniature greens translate its doglegs, creek crossings, and bunker placements into putts. Raised bunker lips can bank the ball back into play. The in-game course book shows each hole’s layout and a suggested line. [Official Masters course map](https://www.masters.com/pdf/2026%20Masters%20Course%20Map.pdf)
+**18 holes · Par 72**
+
+Magnolia National follows Augusta National’s hole names and routing in miniature. On the front nine, raised bunker lips give you a bank onto greens such as Flowering Crab Apple. On the back nine, the stone bridge at Golden Bell is your way over Rae’s Creek, and Redbud’s high bank feeds the ball back toward a pond-side flag. [Official Masters course map](https://www.masters.com/pdf/2026%20Masters%20Course%20Map.pdf)
 
 [![Magnolia National holes 1–18, with full layouts, names and pars](design/previews/Magnolia-National-18.png)](design/previews/Magnolia-National-18.png)
 
-At **Golden Bell (12)**, line up the bridge over Rae’s Creek to reach a shallow green. **Azalea (13)** bends around the creek and rewards a well-placed second shot. At **Redbud (16)**, a bank on the high side gives you a route back toward the pond-side flag. **Holly (18)** finishes through a pine chute and around the left-side bunkers.
+### Front nine · Par 36
+
+| Hole | Par | What to look for |
+| --- | --- | --- |
+| 01 · Tea Olive | 4 | Stay left of the first bunker to leave room for the right turn toward the pin. |
+| 02 · Pink Dogwood | 5 | Follow the dogleg and enter the green through the gap between the two sand islands. |
+| 03 · Flowering Peach | 4 | Go wide of the sand cluster to leave a short approach onto the plateau. |
+| 04 · Flowering Crab Apple | 3 | Use the bank between the bunkers to reach the diagonal green. |
+| 05 · Magnolia | 4 | Swing wide of the two deep bunkers on the inside of the left turn. |
+| 06 · Juniper | 3 | Pass above the front trap to reach the high pocket on the right. |
+| 07 · Pampas | 4 | Keep your first putt in the pine chute. The opening onto the green is just right of center. |
+| 08 · Yellow Jasmine | 5 | Lay up left of the fairway bunker, then use the outer mounds to feed the ball onto the green. |
+| 09 · Carolina Cherry | 4 | Putt through the valley, then turn left above the twin bunker lips. |
+
+### Back nine · Par 36
+
+| Hole | Par | What to look for |
+| --- | --- | --- |
+| 10 · Camellia | 4 | Take the outside line around the long central trap to set up the final bank. |
+| 11 · White Dogwood | 4 | Keep the pond on your left, then turn back toward the narrow shelf. |
+| 12 · Golden Bell | 3 | Line up the stone bridge over Rae’s Creek. Leave enough pace to clear the sandy lip beyond it. |
+| 13 · Azalea | 5 | Follow the left dogleg and use the bend in the creek to bank toward the green. |
+| 14 · Chinese Fir | 4 | Bank off the shoulder of the swale to turn the ball toward the angled green. |
+| 15 · Firethorn | 5 | Lay up below the pond for a straight line through the narrow approach. |
+| 16 · Redbud | 3 | Aim for the high right bank to bring the ball back toward the pond-side flag. |
+| 17 · Nandina | 4 | Thread the pines and leave room for a final bank between the greenside bunkers. |
+| 18 · Holly | 4 | Start in the pine chute, clear the left bunkers and finish right on the clubhouse terrace. |
 
 ## Pelican Bay
 
-The third course takes you from the lighthouse at **First Light** to the harbor clubhouse at **Bay Club**. Each nine plays to par 36. The front nine weaves between staggered piers, a palm island, paired hulls and a mangrove channel. On the back nine, plan a two-stage approach through the fort, choose a side of the wreck and thread the gap between the sea stacks.
+**18 holes · Par 72**
+
+Pelican Bay runs from the lighthouse at First Light to the harbor clubhouse at Bay Club. The front nine weaves between staggered piers, a palm island and the twin hulls of a catamaran. On the back nine, the fort offers two offset gates, the wreck forces a turn past the stern, and the sea stacks leave a narrow shot through the arch.
 
 [![Pelican Bay holes 1–18, with full layouts, names and pars](design/previews/Pelican-Bay-18.png)](design/previews/Pelican-Bay-18.png)
 
-| Front nine | Par | Back nine | Par |
-| --- | --- | --- | --- |
-| 1 · First Light | 3 | 10 · Surf Break | 4 |
-| 2 · Twin Buoys | 4 | 11 · Coral Cut | 3 |
-| 3 · Palm Key | 4 | 12 · Fort Pelican | 5 |
-| 4 · Fishermans Pier | 5 | 13 · Sand Dollar | 4 |
-| 5 · Conch Cove | 3 | 14 · The Wreck | 4 |
-| 6 · Catamaran | 4 | 15 · Sea Arch | 3 |
-| 7 · Crab Walk | 4 | 16 · Salt Marsh | 5 |
-| 8 · Mangroves | 5 | 17 · Gull Point | 4 |
-| 9 · Marina | 4 | 18 · Bay Club | 4 |
+### Front nine · Par 36
+
+| Hole | Par | What to look for |
+| --- | --- | --- |
+| 01 · First Light | 3 | Aim left of the channel marker, then bank right toward the lighthouse. |
+| 02 · Twin Buoys | 4 | Pass the first buoy on the right and bank left to clear the second. |
+| 03 · Palm Key | 4 | Both lanes skirt the palm island. Take the left one for a line to the flag. |
+| 04 · Fishermans Pier | 5 | Bank right past the first pier, cut left of the second, then turn right again. |
+| 05 · Conch Cove | 3 | Hug the left curve and let the bank carry the ball around the conch and back to the right. |
+| 06 · Catamaran | 4 | Putt between the twin hulls and turn right once you clear the bows. |
+| 07 · Crab Walk | 4 | Move left at the bend. Once through the gap between the claws, head left again for the cup. |
+| 08 · Mangroves | 5 | Pass the first roots on the right and the next on the left. Give the last inside root a wide berth. |
+| 09 · Marina | 4 | Aim between the docks and wait until you clear the long pier to turn right. |
+
+### Back nine · Par 36
+
+| Hole | Par | What to look for |
+| --- | --- | --- |
+| 10 · Surf Break | 4 | Both sides of the breakwater are open. The left side is the shortcut. |
+| 11 · Coral Cut | 3 | The left edge of the reef gives you a gentle bank toward the cup. |
+| 12 · Fort Pelican | 5 | Enter through the left gate, then cross to the right for the opening in the second wall. |
+| 13 · Sand Dollar | 4 | Thread the openings in the middle or follow the sand rim around the outside. |
+| 14 · The Wreck | 4 | Stay left of the wreck and angle right as soon as you clear the stern. |
+| 15 · Sea Arch | 3 | Aim through the gap between the two sea stacks to leave a short finishing putt. |
+| 16 · Salt Marsh | 5 | Bank left, then right, leaving room to get around the final reed bed. |
+| 17 · Gull Point | 4 | Stay left of the spit and bank right near the last gull nest. |
+| 18 · Bay Club | 4 | Play through the opening, round the trophy and bank past the final V to reach the clubhouse cup. |
 
 ## Living courses
 
