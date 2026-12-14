@@ -92,7 +92,8 @@ def playtest(rom, rank):
         check_controls(2)
         tap("a", settle=55)
         row = 0x9800 + (7 + 2 * (rank - 1)) * 32
-        assert game.memory[0, row + 6:row + 9] == [115, 114, 114], "Lost initials"
+        expected = b"BCE" if all_18 else b"BAA"
+        assert game.memory[0, row + 6:row + 9] == [114 + c - 65 for c in expected], "Lost initials"
         assert game.memory[1, row + 2] == 13, "Wrong rank highlighted"
         assert game.memory[0, row + 2] == 104 + rank
     finally:

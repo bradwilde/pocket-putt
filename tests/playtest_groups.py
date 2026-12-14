@@ -209,6 +209,26 @@ def play(cart, course, count, match, mode=2):
     stats = unpack_from("<16H", bank, 0xc00+41+3)
     assert stats[:3] == (count, count*(stop-first), sum(totals)), (case, stats)
     assert stats[6] == 1 and not any(stats[7:]), (case, "wins or Classic bests", stats)
+    # Reload after the group started another game. Only the completed round
+    # belongs in the history, with the original tee order and match totals.
+    ram.seek(0)
+    game = PyBoy(str(cart), window="null", ram_file=ram)
+    game.set_emulation_speed(0)
+    try:
+        game.tick(180)
+        press("start start left")
+        label(10, 6, "CHALLENGE", True)
+        label(1, 7, "MATCH PLAY" if match else "STROKE PLAY", True)
+        label(15, 15, "1/1", True)
+        for p, name in enumerate(names):
+            label(2, 10 + p, name, True)
+            number(13 if match else 18, 10 + p, totals[p], True)
+            if match:
+                number(18, 10 + p, wins[p], True)
+        press("left")
+        number(17, 5 + 4 * course + mode, min(totals), True)
+    finally:
+        game.stop(save=False)
     print("Verified group Challenge", case, totals, flush=True)
 
 

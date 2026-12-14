@@ -1,4 +1,4 @@
-"""Draw the Pocket Putt 2.1 postcards and clubhouse screens in native CGB tiles."""
+"""Draw the Pocket Putt postcards and clubhouse screens in native CGB tiles."""
 from functools import lru_cache
 from random import Random
 from PIL import Image, ImageDraw, ImageColor
@@ -22,6 +22,8 @@ SCREENS = (
     ('SETTINGS', '< > CHANGE      B DONE', 'flag'),
     ('PAUSED', 'A CHOOSE     B RESUME', 'flag'),
     ('CONFIRM', 'A CONFIRM     B CANCEL', 'flag'),
+    ('CHALLENGE BESTS', '< > PAGE   A SETTINGS   B BACK', 'cup'),
+    ('RECENT ROUNDS', '< > PAGE   A SETTINGS   B BACK', 'cup'),
 )
 
 MEDALS = ('FINISH A ROUND', 'BREAK PAR', 'HOLE IN ONE', 'MAGNOLIA 18 <PAR',
@@ -285,16 +287,27 @@ def page(index):
             d.ellipse((9,y,15,y+6),G,T)
             d.line((10,y+3,11,y+4,12,y+4,14,y+2),D)
             label(d,(25,y),name,C,False,8)
-    if title=='CLASSIC BESTS':
+    if title.endswith(' BESTS'):
         for i,(name,color) in enumerate(COURSE_BANDS):
             y=32+i*32
             # Leave a dark scanline above the first score row.
             d.rectangle((8,y,151,y+6),color)
             center(d,y,name,D,True,80,7)
+    if title=='RECENT ROUNDS':
+        for y in (67,115):
+            d.line((8,y,151,y),T)
+        for x,top,tip in ((18,126,121), (28,121,126)):
+            d.line((x,top,x,tip),G)
+            stem = tip + (2 if tip < top else -2)
+            d.line((x-2,stem,x,tip,x+2,stem),G)
+        label(d,(38,121),'ROUND',C,True,6)
     d.line((4,129,155,129),T)
     center(d,134,helptext,C,True)
-    if title=='CLASSIC BESTS':
+    if title.endswith(' BESTS'):
         return im, BASE + [[D,T,C,color] for _,color in COURSE_BANDS] + [BALLS[0]]
+    if title=='RECENT ROUNDS':
+        # The live course name sits on its matching Bests band color.
+        return im, BASE + [[color,T,C,D] for _,color in COURSE_BANDS] + [BALLS[0]]
     if title=='TROPHIES':
         return im, [BASE[0]] + [[D,T,D,C]]*len(MEDALS)
     if title=='PAUSED':

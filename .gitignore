@@ -3,6 +3,7 @@
 __pycache__/
 .DS_Store
 /save-states/
+/captures/
 /artifacts/
 /generated_images/
 /design/confluence/

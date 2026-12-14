@@ -1,10 +1,12 @@
-# Pocket Putt 2.1
+# Pocket Putt 2.2
 
 **[Download PocketPutt.gbc](https://github.com/bradwilde/pocket-putt/releases/latest/download/PocketPutt.gbc)** · **[Watch the 30-second demo](#gameplay-demo)**
 
 [![Animated Pocket Putt start screen with drifting clouds, a swinging sign and a bank shot into the cup](design/previews/Pocket-Putt-Title.gif)](#gameplay-demo)
 
 Play 54 holes on ModRetro Chromatic or Game Boy Color. Take on Classic or Challenge solo, or pass the handheld between two to four golfers for stroke or match play.
+
+**New in 2.2** · [Compare Classic and Challenge scores](#leaderboards-and-saved-rounds) on one board. A gold ★ marks Challenge scores. Every completed round saves on the final putt, even if you miss the top five.
 
 ## Gameplay demo
 
@@ -16,7 +18,7 @@ Choose a course for its overview, maps and a playing tip for each of its 18 hole
 
 ## Play in your browser
 
-Press **Enter** at the title, choose **Pocket Park**, **Magnolia National** or **Pelican Bay** with the arrow keys, then press **Z** for **Next**. The selected course name and picture stay above the round choices. Pick **Front Nine**, **Back Nine**, or **All 18** to see that round’s five best scores. Press **Z** or **Enter** on the leaderboard to tee off, or **X** to pick another round.
+Press **Enter** at the title, choose **Pocket Park**, **Magnolia National** or **Pelican Bay** with the arrow keys, then press **Z** for **Next**. The selected course name and picture stay above the round choices. Pick **Front Nine**, **Back Nine**, or **All 18** to see the combined leaderboard. Press **Z** or **Enter** to tee off, or **X** to pick another round.
 
 Use **← / →** to aim. Hold **Z** to build power and release to putt. The first notch is a short tap and the eighth is a full stroke. Hold **↓** to preview the first bank. Hold **↑** to scout toward the cup on a scrolling hole, then release to return to the ball. Press **Select** at the tee to read that hole’s map, or open the book from the title for controls. In the standalone web export, add `?view=large` to the local player URL for a sharp, integer-scaled display. The in-app player uses **P** for Select. The standalone export uses **Shift**.
 
@@ -36,9 +38,7 @@ Share one handheld. After a putt, the header, ball and aim dots identify the nex
 
 ## Classic and Challenge
 
-Change **Rules** in the player setup. Classic has nine solo leaderboards, one per course and round length. Challenge adds one feature to each of the 54 holes and keeps nine separate boards. Both rules work in group play. Multiplayer scores are kept on the round podium and in the shared career.
-
-Back Nine starts at hole 10. In All 18, your score carries across the turn. Each putt counts as one stroke, and the scorecard shows each hole against par. **Park Records** keeps the five best solo scores for each board, with the earlier round ahead on a tie. When you enter initials, first place shows **New Record** and places two through five show your rank. Pocket Park’s Classic front nine keeps the par-36 records from the previous edition.
+Change **Rules** in Game Setup for solo or group play. Challenge adds one feature to each of the 54 holes. Back Nine starts at hole 10. In All 18, your score carries across the turn.
 
 | Feature | How to play it |
 | --- | --- |
@@ -51,9 +51,25 @@ Back Nine starts at hole 10. In All 18, your score carries across the turn. Each
 | Rough | Long grass costs distance, with less resistance than sand. |
 | Rotating bumper | Bank off the rotating face. Its angle changes during the shot. |
 
-Press **Start** on a postcard to visit the clubhouse. Left and Right cycle between statistics, seven trophies and Classic personal bests. A opens settings for sound, flyovers and day, sunset or night lighting. Any gameplay input skips the flyover. Background motion and game sounds return after closing the book or pause screen.
+## Leaderboards and saved rounds
 
-Career totals count every golfer’s completed card on this device. An outright multiplayer win counts once per game. Aces have their own category. Version 2.1 imports your 2.0 career, including settings and the original six personal bests. Pelican Bay has three additional Classic bests. Settings and career data alternate between two checksummed copies in save bank 3. The original leaderboards and legacy initials remain in place.
+| Leaderboard | Recent Rounds | Challenge Bests |
+| :---: | :---: | :---: |
+| ![Classic and starred Challenge scores on one board](design/previews/Combined-Leaderboard.png) | ![Four golfers’ scores and holes won in a match at Magnolia National](design/previews/Recent-Rounds.png) | ![Best Challenge scores for all nine course and round combinations](design/previews/Challenge-Bests.png) |
+
+**Compare scores.** Choose a course and round length to see the **All** leaderboard. It combines the five best solo scores from each mode, with a gold **★** beside Challenge scores. Press **Left / Right** to switch between All, Classic and Challenge. **Up / Down** turns the page when there are more than five scores. Filtering leaves your Game Setup rules unchanged. Check the footer before you tee off.
+
+If two scores tie in the same mode, the earlier round stays ahead. Classic appears first when scores tie across modes.
+
+**Save your score.** Pocket Putt saves the round when the last ball drops. The solo scorecard shows your rank for that mode or **Outside Top 5**. On an 18-hole card, press **A** to see the back nine first. Press **A** to edit initials for a top-five finish or **Select** for any finish. Confirm the third letter to update the same round, or press **Start** on the scorecard to keep your saved name.
+
+**Find a past round.** From a course postcard, press **Start** to open the Clubhouse, then **Left** for **Recent Rounds**. Use **Up / Down** to browse the last ten completed solo and multiplayer rounds, newest first. Each card shows the course, round length, rules and each golfer’s score. Match play also shows holes won. Press **Left** again for **Challenge Bests**, then **Left** for **Classic Bests**.
+
+Left and Right also take you to career statistics and seven trophies. A opens settings for sound, flyovers and day, sunset or night lighting. Any gameplay input skips the flyover. Background motion and game sounds return after closing the book or pause screen.
+
+Career totals count every golfer’s completed card on this device. An outright multiplayer win counts once per game. Aces have their own category.
+
+**Upgrading from 2.0 or 2.1?** With your existing save, Pocket Putt keeps your career, settings, initials and leaderboard scores. Earlier Challenge scores count toward Challenge Bests. Recent Rounds starts with your first finish in 2.2. Back up your save before replacing the game if your device supports it.
 
 ## Pocket Park
 
@@ -178,6 +194,8 @@ Each course has its own four-section score and cup fanfare. Listen for the rushi
 | Set up golfers and rules on a postcard | Select | P |
 | Open clubhouse on a postcard or pause while aiming | Start | Enter |
 | Tee off / return from the pre-round leaderboard | A or Start / B | Z or Enter / X |
+| Filter leaderboard / turn the page | Left or Right / Up or Down | ← or → / ↑ or ↓ |
+| Browse recent rounds from a course postcard | Start, Left, then Up or Down | Enter, ←, then ↑ or ↓ |
 | Aim in two-degree steps, or hold to sweep | Left / Right | ← / → |
 | Short putt | Tap A | Tap Z |
 | Choose one of eight strengths (one notch every 0.2 seconds, full at 1.4 seconds) | Hold A and release on the desired notch | Hold Z, then release |
@@ -187,7 +205,7 @@ Each course has its own four-section score and cup fanfare. Listen for the rushi
 | Turn pages / close the book | Left or Right / A or B | ← or → / Z or X |
 | Return to the tee, keeping the strokes already taken | B | X |
 | Advance after a hole, continue from the scorecard, or play again | A | Z |
-| Return to the round menu from Park Records | B | X |
+| Return to the round menu from the leaderboard | B | X |
 | Change a letter when entering initials | Up / Down | ↑ / ↓ |
 | Move between initials in Game Setup | Left / Right | ← / → |
 | Confirm a letter / go back one letter on the leaderboard | A / B | Z / X |
@@ -221,6 +239,7 @@ python tests/playtest_tour.py
 python tests/playtest_quit.py
 python tests/playtest_challenge.py
 python tests/playtest_all_boards.py
+python tests/playtest_round_history.py
 python tests/playtest_endurance.py
 python tests/playtest_groups.py
 python tests/playtest_terrain_stress.py
@@ -228,9 +247,11 @@ python tests/playtest_twilight.py
 python tests/playtest_aiming.py
 ```
 
-The playthroughs use joypad input. The Challenge physics test also moves each obstacle into the path of a controlled putt in isolated emulator memory. The multiplayer tests cover early finishers, ties, an outright match win despite a higher stroke total, restart, quit, separate boards and a cold save reload. They exercise the nine course and round combinations, the boards shown at the tee and after play, the individual course-book maps, the planter and diamond rebounds, both lock openings and the portal physics. The tests also check scorecard totals, replay, record ordering and earlier saves after a power cycle.
+The playthroughs use joypad input. The Challenge physics test also moves each obstacle into the path of a controlled putt in isolated emulator memory. The multiplayer tests cover early finishers, ties, an outright match win despite a higher stroke total, restart, quit and a cold save reload. The tests exercise all nine course and round combinations, the boards shown at the tee and after play, the individual course-book maps, the planter and diamond rebounds, both lock openings and the portal physics.
 
-The extra checks cover all 18 leaderboards, recovery from damaged records, 72 consecutive round exits, and full sunset and night rounds on all three courses. Challenge tests track the aiming dots while the windmill turns, check result ribbons against the sprite limit, and verify each player's card in groups of two to four. Pass a ROM path as the first argument to test a separate export.
+The leaderboard tests cover all 27 views across the All, Classic and Challenge filters, including both pages of the combined board, stars, ties and recovery from damaged records. The round history tests check autosaves before initials entry, name edits, scores outside the top five and the ten-round limit after a power cycle.
+
+Other checks cover 72 consecutive round exits and full sunset and night rounds on all three courses. Challenge tests track the aiming dots while the windmill turns, check result ribbons against the sprite limit, and verify each player's card in groups of two to four. Pass a ROM path as the first argument to test a separate export.
 
 ## Licence
 

@@ -312,7 +312,12 @@ def check_clubhouse(rom):
         press("right")
         bests = screen()
         press("right")
-        assert screen() == stats and len({im.tobytes() for im in (stats, trophies, bests)}) == 3
+        challenge_bests = screen()
+        press("right")
+        recent = screen()
+        press("right")
+        pages = (stats, trophies, bests, challenge_bests, recent)
+        assert screen() == stats and len({im.tobytes() for im in pages}) == len(pages)
         press("a right b b b")
         assert volume() <= 1, "Title sound did not mute"
     finally:

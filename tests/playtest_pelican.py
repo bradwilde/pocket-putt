@@ -111,7 +111,7 @@ def playtest(rom):
         # Each boot reuses the previous round's SRAM. All three Classic
         # records must survive independently, with the other courses untouched.
         data = ram.getvalue()[3 * 8192:]
-        saved[mode] = bytes((0xc5, 17 + mode, 0, total, 0)) + b"AAA"
+        saved[mode] = bytes((0xc5, 17 + mode, 0, total, 0)) + b"ACE"
         for index, record in saved.items():
             slot = 0x900 + 128 * index
             assert data[slot:slot+8] == record, ("Pelican Classic board", index)

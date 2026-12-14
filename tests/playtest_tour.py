@@ -26,6 +26,11 @@ def playtest(cart):
         if sp.on_screen:
             return sp.x+3, sp.y+8+game.memory[0xff42]
 
+    def mill_blades_visible():
+        # Millpond's Challenge obstacle uses sprite tiles 8–55.
+        sprites = (game.get_sprite(i) for i in range(18))
+        return any(sprite.on_screen and 8 <= sprite.tile_identifier < 56 for sprite in sprites)
+
     def row(x, y, word):
         expected = ["0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-+ ".index(c) for c in word]
         addr = 0x9800 + y*32+x
@@ -56,10 +61,26 @@ def playtest(cart):
     try:
         setup("start select down right start a a")
         addr = 0x9800 + 32*7 + 16
-        assert game.memory[0, addr:addr+2] == [108,112], "Challenge leaderboard"
+        assert game.memory[0, addr:addr+2] == [107,113], "Classic should rank first in All"
+        assert game.memory[0, addr+64:addr+66] == [108,112], "Missing Challenge score in All"
+        tap("right")
+        assert game.memory[0, addr:addr+2] == [107,113], "Classic filter"
+        assert game.memory[0, addr+65] == 140, "Extra score on the Classic board"
+        # Tee off from the opposite filter, then return to the same preview
+        # to continue setting up the three-player round.
+        preview = BytesIO()
+        game.save_state(preview)
+        tap("a", settle=150)
+        assert ball() == (69,129) and mill_blades_visible(), "Classic filter changed Challenge rules"
+        preview.seek(0)
+        game.load_state(preview)
         setup("b b select down right up right right start a a")
-        assert game.memory[0, addr:addr+2] == [107,113], "Classic leaderboard"
+        assert game.memory[0, addr+64:addr+66] == [108,112], "Filter persisted across visits"
+        tap("left")
+        assert game.memory[0, addr:addr+2] == [108,112], "Challenge filter"
+        assert game.memory[0, addr+65] == 140, "Extra score on the Challenge board"
         tap("a",settle=140)
+        assert not mill_blades_visible(), "Challenge filter changed Classic rules"
         tee = (69,129)
         badges = set()
         for _ in range(3):
@@ -119,4 +140,4 @@ def playtest(cart):
 
 if __name__ == "__main__":
     playtest(Path(sys.argv[1]) if len(sys.argv)>1 else ROOT / "build/PocketPutt.gbc")
-    print("Passed separate records, three-player quit/restart, four-player match win and career reload.")
+    print("Passed filter-independent tee off, three-player quit/restart, four-player match win and career reload.")

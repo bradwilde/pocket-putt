@@ -1,6 +1,7 @@
 #pragma bank 255
 
 #include <gb/cgb.h>
+#include <string.h>
 #include "bankdata.h"
 #include "input.h"
 #include "interrupts.h"
@@ -9,6 +10,7 @@
 #include "ui.h"
 #include "clubhouse_guide.h"
 #include "tour.h"
+#include "round_history.h"
 #include "v2_menus.h"
 
 typedef struct {
@@ -19,7 +21,8 @@ typedef struct {
 } menu_page_t;
 #include "v2_menu_art.inc"
 
-enum { PARK_CARD, MAGNOLIA_CARD, PELICAN_CARD, PLAYERS, STATS, TROPHIES, BESTS, SETTINGS, PAUSED, CONFIRM };
+enum { PARK_CARD, MAGNOLIA_CARD, PELICAN_CARD, PLAYERS, STATS, TROPHIES, BESTS,
+       SETTINGS, PAUSED, CONFIRM, CHALLENGE_BESTS, RECENT };
 enum { PAPER, ACTIVE, GOLD, MINT, BALL };
 enum { MAP_CELLS = 20 * 18, FONT_COUNT = 128 - FONT_START };
 
@@ -252,6 +255,7 @@ void v2_players(void) BANKED {
             player_count = count;
             match_play = count > 1 && match;
             challenge = hard;
+            if (memcmp(player_names[0], names[0], 3)) solo_name_set = TRUE;
             for (uint8_t i = 0; i < 4; ++i) {
                 ball_colors[i] = shades[i];
                 for (uint8_t j = 0; j < 4; ++j) player_names[i][j] = names[i][j];
@@ -319,7 +323,47 @@ static void stat(uint8_t y, const char *key, uint16_t value) {
     number(17, y, value, GOLD);
 }
 
-static void clubhouse_page(uint8_t screen) {
+static uint8_t recent_card(uint8_t index) {
+    static const char * const courses[] = {
+        "   POCKET PARK    ", "MAGNOLIA NATIONAL ", "   PELICAN BAY    "
+    };
+    static const char * const lengths[] = {"FRONT 9", "BACK 9", "ALL 18"};
+    recent_round_t round;
+    uint8_t size = history_read(index, &round);
+    if (!size) {
+        text(3, 6, "NO ROUNDS YET", GOLD);
+        text(3, 10, "FINISH A ROUND", PAPER);
+        text(3, 11, "TO SEE IT HERE", PAPER);
+        text(1, 15, "         ", PAPER);
+        return 0;
+    }
+    text(1, 4, courses[round.course], BALL + round.course);
+    text(1, 6, lengths[round.mode], PAPER);
+    if (round.hard) text(10, 6, "CHALLENGE", GOLD);
+    else text(12, 6, "CLASSIC", GOLD);
+    text(1, 7, round.count == 1 ? "SOLO" : round.match ? "MATCH PLAY" : "STROKE PLAY", MINT);
+    text(13, 7, round.mode == ROUND_ALL ? "PAR 72" : "PAR 36", MINT);
+
+    text(2, 9, "PLAYER", MINT);
+    if (round.match) {
+        text(9, 9, "SHOTS", MINT);
+        text(15, 9, "WINS", MINT);
+    } else text(12, 9, "STROKES", MINT);
+    for (uint8_t i = 0; i < round.count; ++i) {
+        text(2, 10 + i, round.names[i], PAPER);
+        number(round.match ? 13 : 18, 10 + i, round.scores[i], round.match ? PAPER : GOLD);
+        if (round.match) number(18, 10 + i, round.wins[i], GOLD);
+    }
+    if (size == 1) text(2, 15, "  ", PAPER);
+    uint8_t slash = size > 9 ? 15 : 16;
+    number(slash - 1, 15, index + 1, GOLD);
+    text(slash, 15, "/", MINT);
+    number(17, 15, size, PAPER);
+    return size;
+}
+
+static uint8_t clubhouse_page(uint8_t screen, uint8_t index) {
+    uint8_t recent_count = 0;
     page(screen);
     if (screen == STATS) {
         stat(5, "ROUNDS", career.rounds);
@@ -336,28 +380,36 @@ static void clubhouse_page(uint8_t screen) {
         uint16_t earned[] = {ink[0], ink[2], ink[2], ink[2]};
         for (uint8_t i = 0; i < 7; ++i)
             if (career.trophies & (1u << i)) set_bkg_palette(i+1, 1, earned);
+    } else if (screen == RECENT) {
+        recent_count = recent_card(index);
     } else {
         for (uint8_t i = 0; i < 9; ++i) {
             uint8_t y = 5 + i + i / 3;
+            uint16_t best = screen == BESTS ? career.best[i] : challenge_best(i);
             text(2, y, i % 3 == 0 ? "FRONT" : i % 3 == 1 ? "BACK" : "ALL 18", PAPER);
-            if (career.best[i]) number(17, y, career.best[i], GOLD);
+            if (best) number(17, y, best, GOLD);
             else text(16, y, "--", PAPER);
         }
     }
     DISPLAY_ON;
+    return recent_count;
 }
 
 void v2_clubhouse(void) BANKED {
-    uint8_t screen = STATS;
-    clubhouse_page(screen);
+    static const uint8_t screens[] = {STATS, TROPHIES, BESTS, CHALLENGE_BESTS, RECENT};
+    uint8_t tab = 0, index = 0;
+    uint8_t recent_count = clubhouse_page(screens[tab], index);
     while (TRUE) {
         poll();
         if (INPUT_PRESSED(J_B | J_START)) return;
         if (INPUT_A_PRESSED) settings();
-        else if (INPUT_PRESSED(J_LEFT | J_RIGHT))
-            screen = STATS + step(screen - STATS, 3, INPUT_LEFT_PRESSED);
-        else continue;
-        clubhouse_page(screen);
+        else if (INPUT_PRESSED(J_LEFT | J_RIGHT)) {
+            tab = step(tab, sizeof(screens), INPUT_LEFT_PRESSED);
+            index = 0;
+        } else if (recent_count > 1 && INPUT_PRESSED(J_UP | J_DOWN)) {
+            index = step(index, recent_count, INPUT_UP_PRESSED);
+        } else continue;
+        recent_count = clubhouse_page(screens[tab], index);
     }
 }
 

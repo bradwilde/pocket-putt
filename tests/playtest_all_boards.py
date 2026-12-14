@@ -1,4 +1,4 @@
-"""Exercise all 18 boards together, switching rules, courses and save generations."""
+"""Browse combined and filtered rankings across all 18 boards and save generations."""
 from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
@@ -49,14 +49,23 @@ def fixture(corrupt):
     return ram, expected
 
 
-def check_records(game, version, records):
-    for i, (value, name) in enumerate(records):
-        at = 0x9800 + 32 * (7 + 2*i)
-        assert game.memory[0, at+6:at+9] == [114 + c - 65 for c in name], (version, i, name)
+def check_records(game, records, first=0):
+    image = game.screen.image.convert("RGB")
+    for i, (value, name, challenge) in enumerate(records[first:first + 5]):
+        rank = first + i + 1
+        y = 7 + 2*i
+        at = 0x9800 + 32*y
+        position = [104 + int(c) for c in str(rank)]
+        assert game.memory[0, at+3-len(position):at+3] == position, (rank, name, "rank")
+        assert game.memory[0, at+6:at+9] == [114 + c - 65 for c in name], (rank, name)
         end = at + 18
         digits = [104 + int(c) for c in str(value)]
-        assert game.memory[0, end-len(digits):end] == digits, (version, i, value)
-        assert game.memory[1, at+2] == 12, (version, i, "preview highlighted a score")
+        assert game.memory[0, end-len(digits):end] == digits, (rank, name, value)
+        assert game.memory[1, at+2] == 12, (rank, name, "preview highlighted a score")
+        # Sample the gold star itself, excluding the top and bottom plank borders.
+        marker = image.crop((80, y*8 + 1, 88, y*8 + 15))
+        gold = any(r > 150 and r > g and g - b > 35 for _, (r, g, b) in marker.getcolors())
+        assert gold == challenge, (rank, name, "Challenge marker", gold)
 
 
 def browse(rom, corrupt):
@@ -64,30 +73,46 @@ def browse(rom, corrupt):
     game = PyBoy(str(rom), window="null", ram_file=BytesIO(ram))
     game.set_emulation_speed(0)
     saved = BytesIO()
-    headers = {}
     try:
         game.tick(180)
         tap(game, "start")
-        for rules, group in enumerate(BOARDS):
+        for rules in (0, 1):
+            headers = set()
             if rules:
                 for key in ("select", "down", "right", "start"):
                     tap(game, key)
             for course in range(3):
                 tap(game, "a")
                 for mode in range(3):
-                    _, version = group[3*course + mode]
+                    index = 3*course + mode
+                    classic = [(value, name, False) for value, name in expected[BOARDS[0][index][1]]]
+                    challenge = [(value, name, True) for value, name in expected[BOARDS[1][index][1]]]
+                    # Stable sorting keeps earlier entries first within each mode
+                    # and Classic first when both modes tie, including at 65535.
+                    combined = sorted(classic + challenge, key=lambda record: record[0])
                     selector = static_title(game, menu=True)
                     tap(game, "a", settle=55)
-                    check_records(game, version, expected[version])
-                    header = game.screen.image.crop((0, 24, 160, 48)).tobytes()
-                    assert header not in headers, (version, headers.get(header), "duplicate header")
-                    headers[header] = version
+                    check_records(game, combined)
+                    tap(game, "down")
+                    check_records(game, combined, first=5)
+                    tap(game, "up")
+                    check_records(game, combined)
+                    tap(game, "down")
+                    # Switching filters from page two resets the page. Exercise
+                    # both directions and wrap around to the combined board.
+                    filters = (challenge, classic, combined) if rules else (classic, challenge, combined)
+                    for records in filters:
+                        tap(game, "left" if rules else "right")
+                        check_records(game, records)
+                        header = game.screen.image.crop((0, 0, 160, 56)).tobytes()
+                        assert header not in headers, (index, rules, "duplicate header")
+                        headers.add(header)
                     tap(game, "b", held=2, settle=45)
-                    assert static_title(game, menu=True) == selector, (version, "wrong round after B")
+                    assert static_title(game, menu=True) == selector, (index, "wrong round after B")
                     tap(game, "down")
                 tap(game, "b")
                 tap(game, "right")
-        assert len(headers) == 18
+            assert len(headers) == 27
     finally:
         game.stop(save=True, ram_file=saved)
     assert saved.getvalue()[BANK:] == ram[BANK:], "Viewing boards wrote to save bank"
@@ -134,7 +159,7 @@ def settings_matrix(rom):
 def playtest(rom):
     for corrupt in (False, True):
         browse(rom, corrupt)
-    print("Verified 18 distinct headers, 90 ranks, ties, rollover, fallback and read-only browsing.")
+    print("Verified 27 views, both pages, 90 ranks, stars, ties, rollover, fallback and read-only browsing.")
     settings_matrix(rom)
     print("Verified all 12 audio, intro and lighting combinations after a cold boot.")
     # 0 means no best. The maximum round score of 65,535 is still a real result.

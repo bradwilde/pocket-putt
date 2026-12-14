@@ -4,6 +4,7 @@
 #include "park_results.h"
 extern uint8_t player_count, match_play, current_player, challenge;
 extern char player_names[4][4];
+extern uint8_t solo_name_set;
 extern uint8_t ball_colors[4], holes_won[4], course_pars[18];
 extern uint16_t totals[4], cards[4][18];
 typedef struct {

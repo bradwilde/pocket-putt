@@ -9,11 +9,13 @@
 #include "park_results.h"
 #include "tour.h"
 #include "celebrations.h"
-#include "scores.inc"
+#include "scores.h"
 #include "park_art.inc"
 
 BANKREF_EXTERN(score_labels)
-extern const uint8_t scorecard_names[], board_headers[], board_start_keys[], result_badges[], entry_keys[];
+extern const uint8_t scorecard_names[], board_headers[], result_badges[], entry_keys[];
+BANKREF_EXTERN(record_controls)
+extern const uint8_t board_keys[], save_status[], card_keys[], challenge_star[], board_columns[];
 
 // The title scene references this same tracker asset.
 BANKREF_EXTERN(song_first_light_Data)
@@ -22,7 +24,9 @@ extern const TRACK_T song_first_light_Data;
 enum { SUMMARY, ENTRY, RECORDS, PAGE_TILES = 20 * 18 };
 enum { WOOD = 4, GOLD = 5, ENAMEL = 6, PAPER = 7, BANK_ONE = 8 };
 enum { FONT = 64, ROW_TOP = 104, ROW_BOTTOM = 144, LARGE = 192, GLYPHS = 40 };
+enum { VIEW_ALL, VIEW_CLASSIC, VIEW_CHALLENGE };
 static uint8_t page, cursor, repeat_delay;
+static uint8_t filter, first_row, preview;
 static uint16_t round_score, round_par;
 static const uint16_t *round_card;
 static const uint8_t *round_pars;
@@ -131,74 +135,134 @@ static void draw_initials(void) {
 }
 
 // Headers and footer strips share the title-case sign lettering with the scorecard.
-static void draw_board_strip(uint8_t y, uint8_t base, const uint8_t *label) {
+static void draw_label(uint8_t x, uint8_t y, uint8_t width, uint8_t height,
+                       uint8_t base, const uint8_t *label, uint8_t bank) {
     uint8_t ids[20];
-    for (uint8_t i = 0; i < 20; ++i) ids[i] = base + i;
+    uint8_t count = width * height;
+    for (uint8_t i = 0; i < count; ++i) ids[i] = base + i;
     VBK_REG = 1;
-    SetBankedBkgData(base, 20, label, BANK(score_labels));
-    fill_bkg_rect(0, y, 20, 1, BANK_ONE | ENAMEL);
+    SetBankedBkgData(base, count, label, bank);
+    fill_bkg_rect(x, y, width, height, BANK_ONE | ENAMEL);
     VBK_REG = 0;
-    set_bkg_tiles(0, y, 20, 1, ids);
+    set_bkg_tiles(x, y, width, height, ids);
+}
+
+static void draw_strip(uint8_t y, uint8_t base, const uint8_t *label, uint8_t bank) {
+    draw_label(0, y, 20, 1, base, label, bank);
 }
 
 // The badges use the same enamel and gold as the surrounding sign.
 static void draw_badge(uint8_t y, uint8_t index) {
-    uint8_t ids[16];
-    for (uint8_t i=0; i<16; ++i) ids[i]=232+i;
-    VBK_REG = 1;
-    SetBankedBkgData(232, 16, result_badges + (uint16_t)index * 256u, BANK(score_labels));
-    fill_bkg_rect(11, y, 8, 2, BANK_ONE | ENAMEL);
-    VBK_REG = 0;
-    set_bkg_tiles(11, y, 8, 2, ids);
+    draw_label(11, y, 8, 2, 232, result_badges + (uint16_t)index * 256u, BANK(score_labels));
 }
 
 static void entry_controls(void) {
-    draw_board_strip(17, (uint8_t)(LARGE + 12u), entry_keys + (uint16_t)cursor * 320u);
+    draw_strip(17, LARGE + 12, entry_keys + (uint16_t)cursor * 320u, BANK(score_labels));
 }
 
-static void show_records(uint8_t preview) {
+// The filter changes only the view. Tee-off and replay always use Setup.
+static uint8_t row_index(uint8_t pos) {
+    if (filter == VIEW_ALL) return combined_order[pos];
+    return filter == VIEW_CLASSIC ? pos : pos + RANK_COUNT;
+}
+
+static uint8_t two_pages(void) {
+    return filter == VIEW_ALL && records[combined_order[RANK_COUNT]].total;
+}
+
+static void draw_records(void) {
     display_off();
-    // The summary borrows the top half of the rank letters for its header.
-    if (!preview) { VBK_REG = 1; load_letters(); }
     draw_page(RECORDS);
     uint8_t board = course_id * 3 + round_mode;
-    draw_board_strip(5, LARGE, board_headers + (uint16_t)board * 20u * 16u);
-    if (challenge) draw_badge(3, RANK_COUNT);
-    if (preview) draw_board_strip(17, (uint8_t)(LARGE + 20u), board_start_keys);
-    if (!records[0].total) {
+    draw_strip(5, LARGE, board_headers + (uint16_t)board * 320u, BANK(score_labels));
+    draw_badge(3, RANK_COUNT + 1 + filter);
+    if (filter != VIEW_ALL)
+        draw_label(5, 6, 8, 1, 248, board_columns, BANK(record_controls));
+    uint8_t footer = preview ? challenge * 3 : 6;
+    if (two_pages()) footer += first_row ? 2 : 1;
+    draw_strip(17, LARGE + 20, board_keys + (uint16_t)footer * 320u, BANK(record_controls));
+    if (!records[row_index(0)].total) {
         VBK_REG = 1;
         fill_bkg_rect(0, 6, 20, 11, BANK_ONE | ENAMEL);
         VBK_REG = 0;
         fill_bkg_rect(0, 6, 20, 11, FONT + glyph_index(' '));
         text_at(3, 9, "NO SCORES YET", ENAMEL);
-        text_at(1, 11, "SET THE FIRST SCORE", ENAMEL);
+        text_at(1, 11, "FINISH A SOLO ROUND", ENAMEL);
         DISPLAY_ON;
         return;
     }
+
     for (uint8_t i = 0; i < RANK_COUNT; ++i) {
         uint8_t y = 7 + 2*i;
-        uint8_t palette = i == rank ? GOLD : WOOD;
-        if (i == rank) {
+        uint8_t pos = first_row + i;
+        uint8_t index = row_index(pos);
+        const record_t *entry = &records[index];
+        uint8_t selected = rank < RANK_COUNT && index == rank + challenge * RANK_COUNT;
+        uint8_t palette = selected ? GOLD : WOOD;
+        if (selected) {
             uint8_t attrs[40];
             const uint8_t *original = park_attributes + RECORDS * PAGE_TILES + (uint16_t)y * 20;
             for (uint8_t j = 0; j < sizeof(attrs); ++j) attrs[j] = GOLD | (original[j] & BANK_ONE);
             VBK_REG = 1;
             set_bkg_tiles(0, y, 20, 2, attrs);
             VBK_REG = 0;
-            glyph_at(1, y, '>', GOLD, TRUE);
+            glyph_at(pos == 9 ? 0 : 1, y, '>', GOLD, TRUE);
         }
-        glyph_at(2, y, '1'+i, palette, TRUE);
-        if (records[i].total) {
+        number_at(2, y, pos + 1, palette, TRUE);
+        if (entry->total) {
             for (uint8_t j = 0; j < INITIALS_COUNT; ++j)
-                glyph_at(6+j, y, records[i].name[j], palette, TRUE);
-            number_at(17, y, records[i].total, palette, TRUE);
+                glyph_at(6+j, y, entry->name[j], palette, TRUE);
+            if (index >= RANK_COUNT) {
+                const uint8_t tiles[] = {184, 185};
+                VBK_REG = 1;
+                fill_bkg_rect(10, y, 1, 2, BANK_ONE | (selected ? GOLD : PAPER));
+                VBK_REG = 0;
+                set_bkg_tiles(10, y, 1, 2, tiles);
+            }
+            number_at(17, y, entry->total, palette, TRUE);
         } else {
             glyph_at(6, y, '-', WOOD, TRUE);
             glyph_at(17, y, '-', WOOD, TRUE);
         }
     }
     DISPLAY_ON;
+}
+
+static void show_records(uint8_t before_round) {
+    display_off();
+    preview = before_round;
+    filter = VIEW_ALL;
+    first_row = 0;
+    if (rank < RANK_COUNT) {
+        for (uint8_t i = RANK_COUNT; i < COMBINED_COUNT; ++i)
+            if (combined_order[i] == rank + challenge * RANK_COUNT) first_row = RANK_COUNT;
+    }
+    // Summary labels borrow rank glyphs. The records view can use the
+    // scorecard paper palette for gold stars on unselected green planks.
+    VBK_REG = 1;
+    if (!preview) load_letters();
+    SetBankedBkgData(184, 2, challenge_star, BANK(record_controls));
+    VBK_REG = 0;
+    uint16_t ink[] = {park_palette[WOOD * 4], RGB(31, 25, 9),
+                      park_palette[WOOD * 4 + 2], park_palette[WOOD * 4 + 3]};
+    set_bkg_palette(PAPER, 1, ink);
+    draw_records();
     if (!preview && career.sound) music_load(BANK(song_first_light_Data), &song_first_light_Data);
+}
+
+static void browse(void) {
+    if (INPUT_PRESSED(J_LEFT | J_RIGHT)) {
+        if (INPUT_LEFT_PRESSED) filter = filter == VIEW_ALL ? VIEW_CHALLENGE : filter - 1;
+        else filter = filter == VIEW_CHALLENGE ? VIEW_ALL : filter + 1;
+        first_row = 0;
+    } else if (INPUT_PRESSED(J_UP | J_DOWN) && two_pages()) {
+        first_row = first_row ? 0 : RANK_COUNT;
+    } else return;
+    draw_records();
+}
+
+void park_browse_records(void) BANKED {
+    browse();
 }
 
 static void draw_summary(uint8_t first) {
@@ -207,7 +271,7 @@ static void draw_summary(uint8_t first) {
     draw_page(SUMMARY);
     uint8_t side = round_mode == ROUND_ALL ? 9u + course_id * 2u + (first == SIDE_HOLES)
                                          : course_id * 3u + round_mode;
-    draw_board_strip(2, ROW_TOP, board_headers + (uint16_t)side * 320u);
+    draw_strip(2, ROW_TOP, board_headers + (uint16_t)side * 320u, BANK(score_labels));
     if (course_id != COURSE_PARK || first == SIDE_HOLES) {
         uint8_t group = course_id == COURSE_PARK ? 0 : course_id * 2 - 1 + (first == SIDE_HOLES);
         uint8_t ids[7], attrs[7];
@@ -237,8 +301,11 @@ static void draw_summary(uint8_t first) {
         uint8_t col = number_at(18, 3, margin, ENAMEL, FALSE);
         glyph_at(col, 3, round_score > round_par ? '+' : '-', ENAMEL, FALSE);
     }
-    if (round_mode == ROUND_ALL)
-        text_at(0, 17, first ? " B FRONT 9   A NEXT " : "     A BACK NINE    ", ENAMEL);
+    uint8_t status = challenge * (RANK_COUNT + 1) + rank;
+    draw_strip(16, ROW_TOP + 20, save_status + (uint16_t)status * 320u, BANK(record_controls));
+    uint8_t controls = rank < RANK_COUNT ? 1 : 3;
+    if (round_mode == ROUND_ALL) controls = first ? controls + 1 : 0;
+    draw_strip(17, ROW_BOTTOM, card_keys + (uint16_t)controls * 320u, BANK(record_controls));
     DISPLAY_ON;
 }
 
@@ -258,7 +325,6 @@ static void load_results_art(void) {
 
 void park_leaderboard_preview(void) BANKED {
     load_records();
-    rank = RANK_COUNT;
     load_results_art();
     show_records(TRUE);
 }
@@ -269,9 +335,6 @@ void park_results_open(const uint16_t *scorecard, uint16_t total, const uint8_t 
     round_score = total;
     round_par = 0;
     for (uint8_t i = ROUND_FIRST_HOLE; i <= ROUND_LAST_HOLE; ++i) round_par += pars[i];
-    load_records();
-    // Earlier rounds keep their position on ties.
-    for (rank = 0; rank < RANK_COUNT && records[rank].total && records[rank].total <= total; ++rank) {}
     load_results_art();
     draw_summary(ROUND_FIRST_HOLE);
     if (round_score < round_par) fireworks_open();
@@ -284,7 +347,10 @@ uint8_t park_results_update(void) BANKED {
             return_to_round_menu = TRUE;
             return RESULTS_MENU;
         }
-        if (!INPUT_A_PRESSED) return RESULTS_WAIT;
+        if (!INPUT_A_PRESSED) {
+            browse();
+            return RESULTS_WAIT;
+        }
         music_stop();
         return RESULTS_REPLAY;
     }
@@ -300,9 +366,9 @@ uint8_t park_results_update(void) BANKED {
                 return RESULTS_WAIT;
             }
         }
-        if (!INPUT_A_PRESSED) return RESULTS_WAIT;
+        if (!INPUT_PRESSED(J_A | J_START | J_SELECT)) return RESULTS_WAIT;
         if (round_score < round_par) celebrate_close();
-        if (rank == RANK_COUNT) show_records(FALSE);
+        if (INPUT_START_PRESSED || (rank == RANK_COUNT && !INPUT_SELECT_PRESSED)) show_records(FALSE);
         else {
             cursor = repeat_delay = 0;
             display_off();
@@ -316,7 +382,7 @@ uint8_t park_results_update(void) BANKED {
     }
     if (INPUT_A_PRESSED) {
         if (cursor == INITIALS_COUNT-1) {
-            save_record(round_score);
+            update_initials();
             show_records(FALSE);
         } else {
             ++cursor;

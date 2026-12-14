@@ -580,6 +580,12 @@ static void roll_pixel(void) {
         // Wait for A between players even on the final green. Otherwise a
         // late acknowledgement can charge the next golfer's ball.
         result_delay = (hole_index == ROUND_LAST_HOLE && finished == (1u<<player_count)-1u) ? 60 : 0;
+        // Commit the final card as the last ball drops. Even the victory
+        // ribbon and fanfare are safe points to switch off the handheld.
+        if (result_delay) {
+            tour_score_hole(hole_index);
+            tour_finish();
+        }
         return;
     }
     if (bounced) play_contact(rail_knock);
@@ -711,9 +717,10 @@ void putting_update(void) BANKED {
                     draw_hud();
                     return;
                 }
-                tour_score_hole(hole_index);
-                if (hole_index < ROUND_LAST_HOLE) trigger_activate_at(hole->cup_x >> 3, hole->cup_y >> 3, TRUE);
-                else {
+                if (hole_index < ROUND_LAST_HOLE) {
+                    tour_score_hole(hole_index);
+                    trigger_activate_at(hole->cup_x >> 3, hole->cup_y >> 3, TRUE);
+                } else {
                     state = SCORECARD;
                     // Results screens own the background map, starting at row
                     // zero. Resolve the last terrain scroll before replacing it.
@@ -722,7 +729,6 @@ void putting_update(void) BANKED {
                     scroll_update();
                     pending_w_i = pending_h_i = 0;
                     for (uint8_t i=1;i<=6;++i) actors[i].flags |= ACTOR_FLAG_HIDDEN;
-                    tour_finish();
                     if (player_count>1) podium_open();
                     else park_results_open(cards[0], totals[0], course_pars);
                     return;

@@ -170,7 +170,7 @@ def play_round(cart, course, mode):
         game.stop(save=True, ram_file=ram)
     data = ram.getvalue()[3*8192:]
     slot = 0x600 + board*128
-    assert data[slot:slot+8] == bytes((0xc5,11+board,0,total,0)) + b"AAA"
+    assert data[slot:slot+8] == bytes((0xc5,11+board,0,total,0)) + b"ACE"
     assert data[0x900:0xa80] == bytes(0x180), "Challenge changed Pelican Classic scores"
     print(("Park", "Magnolia", "Pelican Bay")[course], "Challenge", ("Front", "Back", "All 18")[mode], total, "strokes")
     assert data[0x200:0x500] == bytes(0x300), "Challenge changed Classic scores"

@@ -179,7 +179,7 @@ void title_update(void) BANKED {
     if (choosing == STANDINGS) {
         // A music interrupt can shift the engine's once-per-frame poll past
         // a short tap. Sample again during the visible part of the board.
-        if (!INPUT_PRESSED(J_A | J_START | J_B)) {
+        if (!INPUT_PRESSED(J_A | J_START | J_B | J_LEFT | J_RIGHT | J_UP | J_DOWN)) {
             if (LCDC_REG & LCDCF_ON) while (LY_REG >= 144 || LY_REG < 48) {}
             input_update();
         }
@@ -195,7 +195,7 @@ void title_update(void) BANKED {
             music_effective_mute = driver_set_mute_mask(music_global_mute_mask);
             trigger_activate_at(course_id * 2 + (round_mode == ROUND_BACK), 0, TRUE);
             return;
-        }
+        } else if (INPUT_PRESSED(J_LEFT | J_RIGHT | J_UP | J_DOWN)) park_browse_records();
     } else if (choosing == COURSES) {
         if (INPUT_B_PRESSED) {
             restore_title();

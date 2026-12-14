@@ -4,9 +4,12 @@
 #include "system.h"
 #include "bankdata.h"
 #include "tour.h"
+#include "round_history.h"
+#include "scores.h"
 
 uint8_t player_count, match_play, current_player, challenge;
 char player_names[4][4];
+uint8_t solo_name_set;
 uint8_t ball_colors[4], holes_won[4], course_pars[18];
 uint16_t totals[4], cards[4][18];
 tour_stats_t career;
@@ -127,4 +130,6 @@ void tour_finish(void) BANKED {
     }
     if (player_count>1 && !tied) { career.wins=add(career.wins,1); career.trophies |= 32; }
     tour_save();
+    if (player_count > 1) history_append(NULL);
+    else record_round(totals[0]);
 }

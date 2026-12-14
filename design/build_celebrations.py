@@ -111,7 +111,9 @@ def build():
                 for ray in range(5):
                     angle = (ray/5.0+j/10.0)*tau
                     x = cx + round(cos(angle)*min(22,t*2))
-                    y = (7 if compact else 18) + round(sin(angle)*min(6 if compact else 15,t*2))
+                    # The bright spark extends three pixels below its center.
+                    # Keep the entire burst above the scorecard text at y=16.
+                    y = (7 if compact else 18) + round(sin(angle)*min(5 if compact else 15,t*2))
                     if t == 0 and ray:
                         continue
                     fireworks.append((x-3,y-7,26 if t<5 else 28 if t<9 else 30,6+j))

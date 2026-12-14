@@ -161,7 +161,12 @@ def inspect(rom, ram, expected, *, edit=False, play=False):
     finally:
         game.stop(save=True, ram_file=result)
     saved = result.getvalue()
-    assert saved[BANK + 0x200:NEW] == ram[BANK + 0x200:NEW], "Changed old scores or career"
+    expected_bank = bytearray(ram[BANK:NEW])
+    if play:
+        # This run ends at the scorecard, before any initials input.
+        expected_bank[0xa00:0xa00+31] = (bytes((0xc5, 19, 0)) +
+            pack("<H3s", sum(map(len, QUICK_ROUTES)), b"ACE") + bytes(20) + b"ACE")
+    assert saved[BANK + 0x200:NEW] == expected_bank[0x200:], "Changed unrelated scores or career"
     return saved
 
 

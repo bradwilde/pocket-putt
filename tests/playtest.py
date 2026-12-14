@@ -177,7 +177,7 @@ def run_rounds(cart):
                 next_screen()
         return scores
 
-    def check_card(scores, board, player, prefill="AAA", initials="GJW"):
+    def check_card(scores, board, player, prefill="ACE", initials="GJW"):
         assert [number(17, y, 64) for y in (*range(5,14),15)] == scores + [sum(scores)]
         pars = [3, 4, 4, 4, 5, 3, 4, 5, 4]
         assert sum(pars) == 36
@@ -331,7 +331,7 @@ def check_record_recovery(cart):
         (first, slot(0, "NEW", [(1, "NEW")]), 1, 0, "OLD", previous),
         (first, slot(0, "NEW", [(12, "NEW"), (11, "OLD")]), 1, 0, "OLD", previous),
         (first, slot(0, "NEW", [(0, ""), (20, "NEW")]), 1, 0, "OLD", previous),
-        (slot(0, "?LD", previous), slot(1, "NEW", []), 0, 0, "AAA", []),
+        (slot(0, "?LD", previous), slot(1, "NEW", []), 0, 0, "ACE", []),
     ]
     for a, b, dest, generation, name, old in cases:
         ram = bytearray(32768)
@@ -374,8 +374,8 @@ def check_legacy_save(cart):
             historical_score = {2: 2, 3: 5, 4: 17}[version]
             record = struct.pack("<H3s", historical_score, initials.encode())
             ram[offset:offset+31] = bytes((0xc5,version,(slot-1)%256)) + record*5 + initials.encode()
-        save.write_bytes(ram)
         for finish in ((False, True) if version >= 3 else (True,)):
+            save.write_bytes(ram)
             game = PyBoy(str(cart), window="null", sound_emulated=False)
             game.set_emulation_speed(0)
             try:
@@ -395,8 +395,16 @@ def check_legacy_save(cart):
                 game.stop(save=True)
             data = save.read_bytes()
             assert data[bank:bank+512] == ram[bank:bank+512], "Overwrote legacy scores"
-            expected = bytes((0xc5,5,0)) if finish else bytes(3)
-            assert data[bank+512:bank+515] == expected, "Only fully confirmed initials may be saved"
+            auto = bank + 512
+            assert data[auto:auto+3] == bytes((0xc5,5,0))
+            assert data[auto+5:auto+8] == name.encode(), "Unconfirmed edits changed the automatic score"
+            edited = auto + 31
+            if finish:
+                assert data[edited:edited+3] == bytes((0xc5,5,1))
+                assert data[edited+5:edited+8] == new_name.encode()
+                assert not any(data[edited+8:edited+28]), "Editing duplicated a score"
+            else:
+                assert data[edited:edited+31] == bytes(31)
     print("Passed two-hole, five-hole and original front-nine save isolation, generation wrap, interrupted entry and initials carry-over.")
 
 
