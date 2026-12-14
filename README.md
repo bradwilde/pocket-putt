@@ -187,11 +187,13 @@ Each course has its own four-section score and cup fanfare. Listen for the rushi
 
 ## Controls
 
-| Action | Chromatic | GB Studio web preview |
+For **Select**, press **P** in the in-app player or **Shift** in the standalone GB Studio export.
+
+| Action | Chromatic | Browser |
 | --- | --- | --- |
 | Open course menu | Start | Enter |
 | Choose a course or round | Up or Down, then A | ↑ or ↓, then Z |
-| Set up golfers and rules on a postcard | Select | P |
+| Set up golfers and rules on a postcard | Select | P or Shift |
 | Open clubhouse on a postcard or pause while aiming | Start | Enter |
 | Tee off / return from the pre-round leaderboard | A or Start / B | Z or Enter / X |
 | Filter leaderboard / turn the page | Left or Right / Up or Down | ← or → / ↑ or ↓ |
@@ -201,14 +203,20 @@ Each course has its own four-section score and cup fanfare. Listen for the rushi
 | Choose one of eight strengths (one notch every 0.2 seconds, full at 1.4 seconds) | Hold A and release on the desired notch | Hold Z, then release |
 | Look ahead on a scrolling hole | Hold Up | Hold ↑ |
 | Preview the first bank | Hold Down | Hold ↓ |
-| Open the course book from the title or while aiming | Select | Select button in player |
+| Open the course book from the title or while aiming | Select | P or Shift |
 | Turn pages / close the book | Left or Right / A or B | ← or → / Z or X |
 | Return to the tee, keeping the strokes already taken | B | X |
-| Advance after a hole, continue from the scorecard, or play again | A | Z |
-| Return to the round menu from the leaderboard | B | X |
+| Advance after a hole | A | Z |
+| Show the back nine on an 18-hole solo scorecard | A or Right | Z or → |
+| Return to the front nine on that scorecard | B or Left | X or ← |
+| Keep the saved name and continue from a solo scorecard | Start | Enter |
+| Edit initials on any solo scorecard | Select | P or Shift |
+| Top five · Edit initials on the final scorecard page | A | Z |
+| Outside top five · Continue from the final scorecard page | A | Z |
 | Change a letter when entering initials | Up / Down | ↑ / ↓ |
 | Move between initials in Game Setup | Left / Right | ← / → |
-| Confirm a letter / go back one letter on the leaderboard | A / B | Z / X |
+| Confirm a letter / go back one letter on the Initials screen | A / B | Z / X |
+| Replay / return to the round menu from the final leaderboard | A / B | Z / X |
 
 ## Play or build
 

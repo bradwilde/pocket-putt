@@ -1,4 +1,6 @@
-# Pocket Putt · Holes 03–05
+# Pocket Putt · Early concepts for holes 03–05
+
+These sketches, pars and shot angles document the original single-screen prototype. The [current Pocket Park course](../README.md#pocket-park) plays Orchard, Station and Bandstand as par 4, 4 and 5. See the [front-nine layouts](championship.py) for the current geometry.
 
 Second concept pass for Windmill Hollow. Each screen uses the hole number in the HUD. The orchard splits the green around a tree, the railway sends the ball through a passenger carriage, and the bandstand overlooks a three-turn zigzag.
 
@@ -26,7 +28,7 @@ For par, a short putt reaches the first elbow, a second short putt sets up the a
 
 ![Revised layouts drawn at 160 by 144 pixels per screen and enlarged three times](reviews/Holes-03-05-layout-v2.png)
 
-The ROM uses this sheet for collision geometry and the upper sheet for scenic detail. The putting model uses the current two-degree aiming steps, a two-pixel ball inset, a three-pixel cup capture radius and the existing short and full distances. The aim guide and ball sample the same collision faces. The emulator playtests exercise all three par routes, the planter rebound, the carriage passage and the three-bank ace.
+The prototype used this sheet for collision geometry and the upper sheet for scenic detail. Its putting model used two-degree aiming steps, a two-pixel ball inset and a three-pixel cup capture radius. The aim guide and ball sampled the same collision faces. The original emulator playtests covered all three par routes, the planter rebound, the carriage passage and the three-bank ace.
 
 ![The three tees captured from the playable ROM](previews/Holes-03-05-playable.png)
 
